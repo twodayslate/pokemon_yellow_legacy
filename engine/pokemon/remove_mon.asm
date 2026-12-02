@@ -1,10 +1,22 @@
 _RemovePokemon::
-	ld hl, wPartyCount
+	ld hl, wBoxCount
 	ld a, [wRemoveMonFromBox]
 	and a
-	jr z, .usePartyCount
-	ld hl, wBoxCount
-.usePartyCount
+	jr nz, .remove
+	; Party data below the removed member shifts up one slot.
+	ld a, [wWhichPokemon]
+	inc a
+	ld hl, wPreferredFollowerSlot
+	cp [hl]
+	jr z, .clearFollower
+	jr nc, .party
+	dec [hl]
+	jr .party
+.clearFollower
+	ld [hl], 0
+.party
+	ld hl, wPartyCount
+.remove
 	ld a, [hl]
 	dec a
 	ld [hli], a

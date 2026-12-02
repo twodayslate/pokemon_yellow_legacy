@@ -367,28 +367,27 @@ DisplayFieldMoveMonMenu:
 	jr nz, .fieldMovesExist
 
 ; no field moves
-	hlcoord 11, 11
-	lb bc, 5, 7
+	hlcoord 11, 9
+	lb bc, 7, 7
 	call TextBoxBorder
 	call UpdateSprites
 	ld a, 12
 	ldh [hFieldMoveMonMenuTopMenuItemX], a
-	hlcoord 13, 12
-	ld de, PokemonMenuEntries
-	jp PlaceString
+	hlcoord 13, 10
+	jp PlacePartyMenuActions
 
 .fieldMovesExist
 	push af
 
 ; Calculate the text box position and dimensions based on the leftmost X coord
 ; of the field move names before adjusting for the number of field moves.
-	hlcoord 0, 11
+	hlcoord 0, 9
 	ld a, [wFieldMovesLeftmostXCoord]
 	dec a
 	ld e, a
 	ld d, 0
 	add hl, de
-	ld b, 5
+	ld b, 7
 	ld a, 18
 	sub e
 	ld c, a
@@ -413,7 +412,7 @@ DisplayFieldMoveMonMenu:
 	call UpdateSprites
 
 ; Calculate the position of the first field move name to print.
-	hlcoord 0, 12
+	hlcoord 0, 10
 	ld a, [wFieldMovesLeftmostXCoord]
 	inc a
 	ld e, a
@@ -462,21 +461,43 @@ DisplayFieldMoveMonMenu:
 	pop hl
 	ld a, [wFieldMovesLeftmostXCoord]
 	ldh [hFieldMoveMonMenuTopMenuItemX], a
-	hlcoord 0, 12
+	hlcoord 0, 10
 	ld a, [wFieldMovesLeftmostXCoord]
 	inc a
 	ld e, a
 	ld d, 0
 	add hl, de
-	ld de, PokemonMenuEntries
+
+PlacePartyMenuActions:
+	ld de, .actions
+	call PlaceString
+	; PlaceString leaves HL at the start of the FOLLOW / AUTO row.
+	ld a, [wPreferredFollowerSlot]
+	dec a
+	ld b, a
+	ld a, [wWhichPokemon]
+	cp b
+	ld de, .follow
+	jr nz, .print
+	ld de, .auto
+.print
+	call PlaceString
+	ld de, .cancel
 	jp PlaceString
-
-INCLUDE "data/moves/field_move_names.asm"
-
-PokemonMenuEntries:
+.actions
 	db   "STATS"
 	next "SWITCH"
-	next "CANCEL@"
+	next "@"
+.follow
+	db "FOLLOW"
+	next "@"
+.auto
+	db "AUTO"
+	next "@"
+.cancel
+	db "CANCEL@"
+
+INCLUDE "data/moves/field_move_names.asm"
 
 GetMonFieldMoves:
 	ld a, [wWhichPokemon]

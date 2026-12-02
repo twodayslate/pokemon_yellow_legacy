@@ -6,7 +6,9 @@ In **OPTION → INTRO**, press Left or Right to choose **YELLOW**, **RED**, or *
 
 On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs and the following Pokémon have separate palettes. Battles and the Pokédex use 151 species palettes. Original Game Boy mode displays the game in monochrome.
 
-All 151 Pokémon can follow you on foot. Open **POKéMON**, choose **SWITCH**, and move your preferred companion to the first party slot. The next Pokémon with HP takes over if the lead has fainted. Face your companion and press **A** to interact. Starter Pikachu keeps its original expressions. [Walking sprite credits](gfx/followers/CREDITS.md)
+All 151 Pokémon can follow you on foot. Open **POKéMON**, select any party member, and choose **FOLLOW**. Your battle lead stays in place. The game remembers your companion when you reorder the party or save and reload. To return to the first healthy party member, open your chosen companion’s menu and select **AUTO**. [See Lapras follow while Charmander leads in battle](docs/screenshots/Follower_Selection.png)
+
+If your companion faints, the first healthy party member walks with you until your companion recovers. Depositing, trading away, or leaving your companion at Day Care returns following to **AUTO**. Face your follower and press **A** to interact. Starter Pikachu keeps its original expressions. [Walking sprite credits](gfx/followers/CREDITS.md)
 
 Apply the BPS patch to a Yellow Legacy v1.0.10 ROM. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1)
 
