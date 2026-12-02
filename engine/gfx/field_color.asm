@@ -352,6 +352,24 @@ UpdateFieldOBJColors:
 .loop
 	push bc
 	push hl
+	ld a, [wFollowerPaletteSlot]
+	and a
+	jr z, .paletteReady
+	add b ; B counts down from eight as the hardware slot counts up
+	cp 8
+	jr nz, .paletteReady
+	ld a, [wFollowerDex]
+	and a
+	jr z, .paletteReady
+	dec a
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld de, FollowerColors
+	add hl, de
+.paletteReady
 	ldh a, [rOBP0]
 	cp %11010000 ; ordinary overworld mapping
 	jr nz, .mapped

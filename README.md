@@ -4,7 +4,9 @@
 
 In **OPTION → INTRO**, press Left or Right to choose **YELLOW**, **RED**, or **BLUE**. The choice is stored immediately in cartridge RAM, even before starting an adventure. Return from the main menu with B to see the selected title. Reset to see its full opening movie. Yellow is the default.
 
-On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs and the following Pikachu have separate palettes. Battles and the Pokédex use 151 species palettes. Original Game Boy mode displays the game in monochrome.
+On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs and the following Pokémon have separate palettes. Battles and the Pokédex use 151 species palettes. Original Game Boy mode displays the game in monochrome.
+
+All 151 Pokémon can follow you on foot. Open **POKéMON**, choose **SWITCH**, and move your preferred companion to the first party slot. The next Pokémon with HP takes over if the lead has fainted. Face your companion and press **A** to interact. Starter Pikachu keeps its original expressions. [Walking sprite credits](gfx/followers/CREDITS.md)
 
 Build this fork with RGBDS 0.6.1 and `make yellow`. Its base is Yellow Legacy v1.0.10, whose unmodified ROM has SHA-1 `2ac87de42afc70ef6016805acb3b206644417f97`. To continue an adventure in a file-based emulator, copy the original battery save and give the copy the same base filename as the new ROM.
 

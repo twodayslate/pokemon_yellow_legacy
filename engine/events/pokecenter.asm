@@ -35,7 +35,7 @@ DisplayPokemonCenterDialogue_::
 	call PrintText
 .skipHealingText
 	call SetLastBlackoutMap
-	callfar IsStarterPikachuInOurParty
+	callfar IsStarterPikachuFollowing
 	jr nc, .notHealingPlayerPikachu
 	call CheckPikachuFollowingPlayer
 	jr nz, .notHealingPlayerPikachu
@@ -54,7 +54,7 @@ DisplayPokemonCenterDialogue_::
 	call CheckPikachuFollowingPlayer
 	jr nz, .playerPikachuNotOnScreen
 	call DisablePikachuOverworldSpriteDrawing
-	callfar IsStarterPikachuInOurParty
+	callfar IsStarterPikachuFollowing
 	call c, Func_6eaa
 .playerPikachuNotOnScreen
 	lb bc, 1, 8
@@ -73,7 +73,7 @@ DisplayPokemonCenterDialogue_::
 	call PlaySound
 	call CheckPikachuFollowingPlayer
 	jr nz, .doNotReturnPikachu
-	callfar IsStarterPikachuInOurParty
+	callfar IsStarterPikachuFollowing
 	call c, Func_6eaa
 	ld a, $5
 	ld [wPikachuSpawnState], a
@@ -90,7 +90,7 @@ DisplayPokemonCenterDialogue_::
 	; ld hl, PokemonFightingFitShortText
 	; call PrintText
 ; .skiptext3
-	callfar IsStarterPikachuInOurParty
+	callfar IsStarterPikachuFollowing
 	jr nc, .notInParty
 	lb bc, 15, 0
 	call Func_6ebb

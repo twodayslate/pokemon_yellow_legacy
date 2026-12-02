@@ -73,6 +73,9 @@ PrepareOAMData::
 	ldh a, [hSpriteOffset2]
 	cp $f0 ; the follower uses a fixed slot and a synthetic picture ID
 	jr nz, .pictureColor
+	ld a, [wFollowerPaletteSlot]
+	and a
+	jr nz, .combineColor
 	ld a, 6
 	jr .combineColor
 .pictureColor
@@ -266,6 +269,59 @@ _IsTilePassable::
 	ret
 
 INCLUDE "data/tilesets/collision_tile_ids.asm"
+
+; Allocate one of the CGB's eight OBJ palettes to the follower. Include
+; hidden NPCs so revealing a scripted sprite cannot change its colors.
+SelectFollowerPaletteSlot::
+	ld b, 1 ; slot zero is used by the player and field effects
+	ld c, 14
+	ld de, wSprite01StateData1PictureID
+.scan
+	ld a, [de]
+	and a
+	jr z, .next
+	ld hl, FieldSpritePalettes
+	add l
+	ld l, a
+	jr nc, .picture
+	inc h
+.picture
+	ld a, [hl]
+	ld hl, .masks
+	add l
+	ld l, a
+	jr nc, .mask
+	inc h
+.mask
+	ld a, [hl]
+	or b
+	ld b, a
+.next
+	ld a, e
+	add $10
+	ld e, a
+	dec c
+	jr nz, .scan
+	ld c, 8
+.find
+	dec c
+	rlc b
+	jr nc, .use
+	ld a, c
+	and a
+	jr nz, .find
+.use
+	ld hl, wFollowerPaletteSlot
+	ld a, c
+	cp [hl]
+	ret z
+	ld [hl], a
+	ldh a, [rOBP0]
+	cpl
+	ld [wLastOBP0], a
+	ret
+.masks
+	db 1, 2, 4, 8, 16, 32, 64, 128
 
 FieldSpritePalettes:
 	table_width 1, FieldSpritePalettes

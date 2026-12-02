@@ -6,8 +6,9 @@ ShouldPikachuSpawn::
 	ld a, [wPikachuOverworldStateFlags]
 	bit 7, a
 	jr nz, .hide
-	call IsStarterPikachuInOurParty
-	jr nc, .hide
+	ld a, [wFollowerSpecies]
+	and a
+	jr z, .hide
 	ld a, [wWalkBikeSurfState]
 	and a
 	jr nz, .hide
@@ -959,8 +960,11 @@ ResetPikachuStepVector:
 	ret
 
 GetPikachuWalkingAnimationSpeed:
+	ld d, 2
+	ld a, [wd472]
+	bit 7, a
+	jr z, .happy
 	call ComparePikachuHappinessTo80
-	ld d, $2
 	jr nc, .happy
 	ld d, $5
 .happy
@@ -1281,8 +1285,8 @@ Func_fcc23:
 	ld a, [wPikachuOverworldStateFlags]
 	bit 7, a
 	jr nz, .asm_fcc40
-	ld a, [wd472]
-	bit 7, a
+	ld a, [wFollowerSpecies]
+	and a
 	jr z, .asm_fcc40
 	ld a, [wWalkBikeSurfState]
 	and a

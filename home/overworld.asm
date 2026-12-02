@@ -1873,8 +1873,7 @@ asm_0dbd:
 	res 7, a
 	ld [wCurMapTileset], a
 	ldh [hPreviousTileset], a
-	bit 7, b
-	ret nz
+	push bc ; bit 7 marks a map restored from a battery save
 	call GetMapHeaderPointer
 	ld de, wCurMapHeader
 	ld c, wCurMapHeaderEnd - wCurMapHeader
@@ -1918,6 +1917,13 @@ asm_0dbd:
 	ld [wObjectDataPointerTemp], a
 	ld a, [hli]
 	ld [wObjectDataPointerTemp + 1], a
+	pop bc
+	bit 7, b
+	jr z, .loadObjects
+	; Battery saves contain absolute ROM pointers. Rebind them to this build
+	; while preserving the saved NPC positions, warp position and map script.
+	farjp RefreshTilesetPointers
+.loadObjects
 	push hl
 	ld a, [wObjectDataPointerTemp]
 	ld l, a

@@ -75,7 +75,12 @@ wTempoModifier:: db
 
 wc0f3:: dw
 
-	ds 11
+; Field cache, rebuilt from the party on entry. These bytes are outside save data.
+wFollowerSpecies:: db
+wFollowerDex:: db
+wFollowerPartySlot:: db
+wFollowerPaletteSlot:: db
+	ds 7
 
 
 SECTION "Sprite State Data", WRAM0

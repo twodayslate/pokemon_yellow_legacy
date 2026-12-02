@@ -90,7 +90,6 @@ INCLUDE "engine/battle/move_effects/haze.asm"
 SECTION "bank5", ROMX
 
 INCLUDE "engine/gfx/load_pokedex_tiles.asm"
-INCLUDE "engine/overworld/map_sprites.asm"
 
 
 SECTION "Battle Engine 2", ROMX
@@ -429,6 +428,7 @@ SECTION "Overworld Pikachu", ROMX
 INCLUDE "data/maps/songs.asm"
 INCLUDE "data/maps/map_header_pointers.asm"
 INCLUDE "data/maps/map_header_banks.asm"
+INCLUDE "engine/overworld/party_follower.asm"
 INCLUDE "engine/pikachu/pikachu_follow.asm"
 INCLUDE "engine/pikachu/pikachu_status.asm"
 INCLUDE "engine/pikachu/pikachu_emotions.asm"
@@ -453,6 +453,12 @@ ClassicTitleAttributes:
 SECTION "Field Color", ROMX, BANK[$41]
 INCLUDE "engine/gfx/field_color.asm"
 INCLUDE "data/cgb/field_tilesets.asm"
+INCLUDE "data/pokemon/follower_colors.asm"
 
 SECTION "Palette Engine", ROMX, BANK[$42]
 INCLUDE "engine/gfx/palettes.asm"
+
+INCLUDE "gfx/followers.asm"
+
+SECTION "Map sprites", ROMX, BANK[$43]
+INCLUDE "engine/overworld/map_sprites.asm"

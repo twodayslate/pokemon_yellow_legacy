@@ -270,5 +270,5 @@ RepelWoreOffUseAnotherText::
 	text_end
 
 DisplayPikachuEmotion::
-	callfar TalkToPikachu
+	callfar TalkToPartyFollower
 	jp CloseTextDisplay
