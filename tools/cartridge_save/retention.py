@@ -154,9 +154,13 @@ def main():
         if backup[:0x200000] != portable_rom:
             source = current_game(source)
             portable_rom = patch(source, PROFILES[sha(source)], portable=True)
-            if backup[:0x200000] != portable_rom:
-                # Support the previous Options Save release in an archived dump.
-                portable_rom = patch(source, PROFILES[sha(source)], portable=True, install_marker=False)
+            # Recognize archived portable builds before the live save display
+            # and before automatic board detection, respectively.
+            for marked in (True, False):
+                if backup[:0x200000] == portable_rom:
+                    break
+                portable_rom = patch(source, PROFILES[sha(source)], portable=True,
+                                     install_marker=marked, live_save=False)
         data = stage(
             backup,
             before,

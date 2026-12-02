@@ -1,6 +1,6 @@
 # Classic Color Followers with portable saves
 
-Use the **2 MiB game ending in `_PortableSave.gbc`** and the normal in-game **SAVE**. The distributed ROM has SHA-256 `3b76111d02e928bb581a0fcd12d80973da51e3c2da3595af1ff4d20e3e20509d`. On compatible Game Boy and Game Boy Color carts, EverDrive and emulators, it uses ordinary 32 KiB save RAM. Flashcarts that manage saves on an SD card follow their usual backup procedure.
+Use the **2 MiB game ending in `_PortableSave.gbc`** and the normal in-game **SAVE**. The distributed ROM has SHA-256 `c44657168a53457f340aec32e57b06dc5552aaa317843b75ebd3bb24230337dc`. On compatible Game Boy and Game Boy Color carts, EverDrive and emulators, it uses ordinary 32 KiB save RAM. Flashcarts that manage saves on an SD card follow their usual backup procedure.
 
 ### On the red reproduction cartridge
 
@@ -17,6 +17,8 @@ On the identified 4 MiB red board, the installer places a 16-byte marker at 0x20
 On Game Boy Color or Chromatic, the first completed **SAVE** on this board already has a verified flash backup. At startup the game validates the newest record, keeps matching SRAM bytes and restores differences. An empty journal preserves existing SRAM. Saving uses no storage-selection menu or battery test. A plain ROM copy through a different programmer uses ordinary SRAM on a board without a marker. Missing or dead batteries on other cartridge designs cannot be detected by immediate readback.
 
 ## Saving options
+
+On the red cartridge, the dots in **Saving...** animate while the game verifies the flash backup. The music advances between flash operations. A long sector erase temporarily silences the music until the chip can read the music data again. Wait for the save confirmation before powering off.
 
 Press Left or Right on **INTRO** to cycle through Yellow, Red and Blue. Use the bottom row to choose **SAVE** or **CANCEL** and press **A**. Pressing **B** or **Start** also discards the edits. Choosing **SAVE** at the title menu stores preferences even before starting a game. During regular play it also saves your adventure and uses the game's usual overwrite prompt. Where the Cable Club restricts saving, it stores preferences only.
 

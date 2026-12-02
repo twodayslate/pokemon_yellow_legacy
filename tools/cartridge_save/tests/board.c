@@ -13,6 +13,8 @@ static uint8_t *rom;
 static unsigned phase, id_mode, busy, busy_at, busy_value, writes, fault, cut,
     wrong, unsafe;
 static unsigned marker_count, erased, programs, unlocks, sram_writes, rom_size;
+static unsigned frames_run, mask_start, measuring, masked_frames, music_ticks;
+static unsigned erase_busy_reads = 4, busy_muted, dot_writes, resumed_notes;
 static unsigned bank = 1;
 static uint32_t pixels[160 * 144];
 static uint32_t color(GB_gameboy_t *g, uint8_t r, uint8_t green, uint8_t b) {
@@ -21,6 +23,8 @@ static uint32_t color(GB_gameboy_t *g, uint8_t r, uint8_t green, uint8_t b) {
 }
 static uint8_t on_read(GB_gameboy_t *g, uint16_t a, uint8_t value) {
   (void)g;
+  if (measuring && bank == 2 && a == 0x50af)
+    music_ticks++;  // Audio1_UpdateMusic in the verified Followers release
   if (a >= 0x8000)
     return value;
   if (busy) {
@@ -42,7 +46,24 @@ static uint8_t on_read(GB_gameboy_t *g, uint16_t a, uint8_t value) {
   return value;
 }
 static bool on_write(GB_gameboy_t *g, uint16_t a, uint8_t v) {
-  (void)g;
+  if (a == 0xffff && bank == 127) {
+    if (v == 0 && (GB_read_memory(g, 0xffff) & 1)) {
+      measuring = 1;
+      mask_start = frames_run;
+      music_ticks = busy_muted = dot_writes = resumed_notes = 0;
+    }
+    else if (measuring && (v & 1)) {
+      masked_frames = frames_run - mask_start;
+      measuring = 0;
+    }
+  }
+  if (measuring && busy && a == 0xff25 && v == 0)
+    busy_muted++;
+  if (measuring && busy_muted && !busy &&
+      (a == 0xff13 || a == 0xff18 || a == 0xff1d) && GB_read_memory(g, 0xff25))
+    resumed_notes++;
+  if (measuring && (a & 0xfbff) >= 0x99c7 && (a & 0xfbff) <= 0x99c9)
+    dot_writes++;
   if (a >= 0xa000 && a < 0xc000)
     sram_writes++;
   if (a >= 0x8000)
@@ -82,7 +103,7 @@ static bool on_write(GB_gameboy_t *g, uint16_t a, uint8_t v) {
     }
     busy_value = erase ? 255 : v;
     busy_at = at;
-    busy = 4;
+    busy = erase ? erase_busy_reads : 4;
     return true;
   }
   if (a == 0 && v == 0xf0) {
@@ -139,6 +160,8 @@ void start_as(const uint8_t *image, const char *boot, const uint8_t *sram,
   memcpy(ram, sram, size);
   phase = id_mode = busy = writes = fault = cut = wrong = unsafe = 0;
   marker_count = erased = programs = unlocks = sram_writes = 0;
+  measuring = masked_frames = music_ticks = frames_run = busy_muted = dot_writes = 0;
+  erase_busy_reads = 4;
   bank = 1;
   GB_set_turbo_mode(gb, true, false);
   GB_set_read_memory_callback(gb, on_read);
@@ -153,9 +176,12 @@ void stop(void) {
   gb = NULL;
 }
 void frames(unsigned n) {
-  while (n-- && !cut)
+  while (n-- && !cut) {
     GB_run_frame(gb);
+    frames_run++;
+  }
 }
+void slow_erase(unsigned reads) { erase_busy_reads = reads; }
 void key(unsigned k, int v) { GB_set_key_state(gb, k, v); }
 unsigned peek(unsigned a) { return GB_read_memory(gb, a); }
 unsigned vram(unsigned a) {
@@ -192,7 +218,8 @@ unsigned stat(unsigned i) {
                   programs,
                   GB_get_registers(gb)->pc,
                   unlocks,
-                  sram_writes};
+                  sram_writes, masked_frames, music_ticks, busy_muted, dot_writes,
+                  resumed_notes, busy};
   return s[i];
 }
 // Test a transaction entry in isolation after a *real* Color bootstrap.

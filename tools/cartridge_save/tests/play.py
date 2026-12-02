@@ -39,12 +39,14 @@ for name, types in {
     "stat": [C.c_uint],
     "run_until": [C.c_uint] * 2,
     "set_fault": [C.c_uint],
+    "slow_erase": [C.c_uint],
 }.items():
     getattr(lib, name).argtypes = types
 rom = args.rom.read_bytes()
 portable = rom[0x143] == 0x80
+live_save = installer.digest(rom) in (installer.AUTO_ROM, installer.RESPONSIVE_DEDICATED)
 if portable and installer.INSTALL_MARK in rom:
-    assert installer.digest(rom) == installer.AUTO_ROM, "Installer SHA-256 differs from the built portable ROM"
+    assert installer.digest(rom) in installer.AUTO_RELEASES, "Installer SHA-256 differs from the built portable ROM"
 image = rom.ljust(0x400000, b"\xff")
 fixture = Path(__file__).with_name("overworld.gz")
 seed = args.seed.read_bytes() if args.seed else gzip.decompress(fixture.read_bytes())
@@ -285,7 +287,7 @@ def edit_options(action):
     press({"back": 5, "start": 7}.get(action, 4), 4)
 
 
-def verify_options_commit(message):
+def verify_options_commit(message, slow_erase=False):
     wait_text("Saving")
     for _ in range(600):
         if lib.stat(4):
@@ -299,8 +301,25 @@ def verify_options_commit(message):
     visible = [bytes(lib.vram(bg + 32*y + x) for x in range(20)) for y in range(18)]
     saving = bytes([0x92, 0xA0, 0xB5, 0xA8, 0xAD, 0xA6])  # Saving
     assert any(saving in row for row in visible), (hex(bg), screen())
+    if live_save:
+        observed, while_busy = set(), set()
+        for _ in range(1600):
+            if lib.stat(3):
+                break
+            dots = bytes(lib.vram(bg + 14*32 + x) for x in (7, 8, 9))
+            observed.add(dots)
+            if lib.stat(14):
+                while_busy.add(dots)
+            lib.frames(2)
+        animation = {b"\xe8\x7f\x7f", b"\xe8\xe8\x7f", b"\xe8\xe8\xe8"}
+        assert animation <= observed, observed
+        if slow_erase:
+            assert len(while_busy & animation) >= 2 and lib.stat(11) == 1
     wait_text(message, 1000)
     assert lib.stat(3) == lib.stat(4) == 1 and lib.stat(2) == 0
+    if live_save:
+        assert lib.stat(9) > 0 and lib.stat(10) >= lib.stat(9) * (0.7 if slow_erase else 0.9)
+        assert lib.stat(12) > 0
 
 
 def test_options_menu():
@@ -343,8 +362,12 @@ def test_options_menu():
     open_field_options(continue_to_start_menu())
     # Change a real adventure field so the test distinguishes a full save.
     lib.poke(0xD3AF, 9)
+    if live_save:
+        lib.slow_erase(40000)
     edit_options("save")
-    verify_options_commit("saved")
+    verify_options_commit("saved", slow_erase=live_save)
+    if live_save:
+        assert lib.stat(13) > 0, "music did not resume on an audible channel after the erase"
     progress = flash()
     payload = record(progress, A)[1]
     assert payload[0x25A3 + 0xD3AF - 0xD2F6] == 9
@@ -524,6 +547,19 @@ assert r[1][0x3523] == (~sum(r[1][0x2598:0x3523]) & 255)
 lib.stop()
 power_restore(one, r[1])
 direct_restore(one, r[1])
+if live_save:
+    start(one, seed)
+    finish_boot()
+    success(COMMIT)
+    redundant = flash()
+    assert record(redundant, B) == (2, r[1]) and record(redundant, A) == r
+    lib.stop()
+    start(redundant, seed)
+    finish_boot()
+    success(COMMIT)
+    assert lib.stat(0) == 0 and flash() == redundant
+    lib.stop()
+    print("PASS identical save restores missing redundancy and skips flash writes with two valid copies", flush=True)
 if installer.digest(rom) == installer.AUTO_ROM:
     start(one, r[1])
     finish_boot()

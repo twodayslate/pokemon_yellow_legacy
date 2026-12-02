@@ -23,7 +23,8 @@ LOCAL_BACKEND = Path(__file__).resolve().parent.parent / "work/flashgbx-runtime"
 LOGO_SHA1 = "0745fdef34132d1b3d488cfbdf0379a39fd54b4c"
 DUMP = ("--dmg-mbc", "5", "--dmg-romsize", "4mb")
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
-AUTO_ROM = "3b76111d02e928bb581a0fcd12d80973da51e3c2da3595af1ff4d20e3e20509d"
+AUTO_ROM = "c44657168a53457f340aec32e57b06dc5552aaa317843b75ebd3bb24230337dc"
+AUTO_RELEASES = {AUTO_ROM, "3b76111d02e928bb581a0fcd12d80973da51e3c2da3595af1ff4d20e3e20509d"}
 GAME_SIZE = 0x200000
 SECTOR = 0x10000
 INSTALL_MARK = b"YL/S29GL/MBC5/v1"
@@ -34,7 +35,9 @@ EARLIER_PORTABLE = {
     "3b249cc96726b1352edfbb331bca2124ddf9e1dfcd6e13217fe1407b660ec210",
     "96f42259d9ff1ec80983f7284c17abe4fdf16a515fc46db73b24071cd1c39365",
 }
+RESPONSIVE_DEDICATED = "971a64e0a99e56626370e7541260e5f063790e32ad4107b3f85d7a643810b6f1"
 DEDICATED = {
+    RESPONSIVE_DEDICATED,
     "afb16daef69a0efa3be45c0dd72b6c6d68a47ff1020a988412121b29f3e48112",
     "30433f998abaf3b7639de0d8c99e7552a1646a73138e91c243d89905b0de2223",
     "4c0c4aa37ae779816bc4be4891449aa5bc397000fb815ef2f27b7c53d30ac6c9",
@@ -68,7 +71,7 @@ def load_image(path):
     print(f"SHA-256 {digest(data)}")
     if data[0x147] not in (0, 8, 9, 0x19, 0x1a, 0x1b):
         print("This ROM requests mapper features beyond those established on this MBC5 board.")
-    if digest(data) == AUTO_ROM:
+    if digest(data) in AUTO_RELEASES:
         print("Automatic saves: ordinary cartridge SRAM, with a flash backup on the verified red board.")
     elif data[0x149]:
         print("The existing game saves to flash. Persistence for a new game's save depends on its save code and the board.")
@@ -163,7 +166,7 @@ def committed(sector):
 
 def automatic_image(image, original):
     """Called only after live chip ID/profile validation and two full reads."""
-    if len(original) != CAPACITY or digest(image) != AUTO_ROM:
+    if len(original) != CAPACITY or digest(image) not in AUTO_RELEASES:
         raise ValueError("Unexpected game or cartridge size for automatic installation.")
     erased = b"\xff" * SECTOR
     profile = original[GAME_SIZE:GAME_SIZE + SECTOR]
@@ -178,9 +181,9 @@ def automatic_image(image, original):
             raise RuntimeError("Could not confirm an MBC5 game on this unmarked board. Kept the backups.")
     slots = [original[i:i+SECTOR] for i in SLOTS]
     old_game = digest(original[:GAME_SIZE])
-    previously_marked = old_game == AUTO_ROM and profile == PROFILE_SECTOR
+    previously_marked = old_game in AUTO_RELEASES and profile == PROFILE_SECTOR
     tagged = [s[0x8020:0x8030] == SAVE_TAG for s in slots]
-    previous_portable = old_game in EARLIER_PORTABLE or old_game == AUTO_ROM
+    previous_portable = old_game in EARLIER_PORTABLE or old_game in AUTO_RELEASES
     if any(s != erased for s in slots):
         # An inactive journal from another installation must not replace a
         # current native save, even if its CRC happens to be valid.
@@ -218,7 +221,7 @@ def install(image, backend, target, backup_root):
     print(f"Backup directory: {folder}", flush=True)
     with tempfile.TemporaryDirectory(dir=folder) as scratch:
         tmp = Path(scratch)
-        automatic = digest(image) == AUTO_ROM
+        automatic = digest(image) in AUTO_RELEASES
         if automatic:
             backup_sram(run, folder, tmp)
         print("Reading the full flash chip twice for a verified backup…", flush=True)

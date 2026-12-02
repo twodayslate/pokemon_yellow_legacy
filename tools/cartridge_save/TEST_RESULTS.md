@@ -1,6 +1,21 @@
 # Save verification, December 2, 2026
 
-## Automatic selection for Classic Color Followers
+## Music and animation during a flash save
+
+The portable SHA-256 is `c44657168a53457f340aec32e57b06dc5552aaa317843b75ebd3bb24230337dc`. The dedicated Followers SHA-256 is `971a64e0a99e56626370e7541260e5f063790e32ad4107b3f85d7a643810b6f1`.
+
+SameBoy ran a title-screen Options save on the simulated red board with initially empty flash slots. The frame counts cover the flash writer and exclude the confirmation sound. The older build was commit `10ffb8c`.
+
+| Initial SRAM | Previous frames | Updated frames | Previous music updates | Updated music updates |
+|---|---:|---:|---:|---:|
+| Blank | 688 | 257 | 0 | 257 |
+| Existing adventure | 915 | 571 | 0 | 569 |
+
+The displayed dots cycled through all three states. In a separate field Options test, a deliberately slow erase kept the flash busy for 40,000 status reads. The dots continued animating while the chip was busy. The mixer muted the held note, then the native sound driver resumed updating the APU. The bus recorded zero unexpected ROM accesses during busy periods. An unchanged 32 KiB snapshot required zero erase or program commands once both backup records were valid. Repeating a save with only one valid record created the second copy.
+
+Cold reload, interrupted writes, a corrupt newest copy, deletion, box switching, trades and Hall of Fame were tested using the same on-cartridge journal format. Timing on the physical reproduction has not been measured for this build.
+
+## Previous release with automatic selection for Classic Color Followers
 
 The distributed 2 MiB portable ROM has SHA-256 `3b76111d02e928bb581a0fcd12d80973da51e3c2da3595af1ff4d20e3e20509d`. The BPS patch applied to the original Yellow Legacy v1.0.10 ROM reproduced these bytes. Both the clean ROM and the installer support ordinary in-game Save without choosing a storage mode.
 

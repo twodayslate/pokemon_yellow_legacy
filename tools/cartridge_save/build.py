@@ -2,6 +2,7 @@
 """Build an offline, hash-locked Yellow Legacy cartridge image."""
 
 import argparse
+import binascii
 import hashlib
 import os
 import struct
@@ -110,12 +111,13 @@ def offset(bank, address):
     return bank * 0x4000 + address % 0x4000
 
 
-def patch(original, profile, portable=False, *, install_marker=True):
+def patch(original, profile, portable=False, *, install_marker=True, live_save=True):
     data = bytearray(original)
     if len(data) != 0x200000 or data[0x147:0x14A] != bytes([0x1B, 6, 3]):
         raise ValueError("Unsupported geometry; expected 2 MiB MBC5 + 32 KiB SRAM")
     with tempfile.TemporaryDirectory() as temp:
         t = Path(temp)
+        live_save = live_save and profile.options_save
         defines = {
             "ORIGINAL_DMA": profile.dma,
             "ORIGINAL_CLOSE": profile.close,
@@ -124,12 +126,20 @@ def patch(original, profile, portable=False, *, install_marker=True):
             "ORIGINAL_STYLE_CLOSE": profile.style_close,
             "PORTABLE": portable,
             "AUTO_INSTALL": portable and profile.options_save and install_marker,
+            "LIVE_SAVE": live_save,
         }
         args = [f"-D{k}={int(v)}" for k, v in defines.items()]
+        if live_save:
+            # UpdateMusicCTimes(1) uses the native banked sound driver.
+            if original[0x2180:0x218e] != bytes.fromhex("c5 e5 06 02 21 af 50 c7 e1 c1 0d 20 f3 c9"):
+                raise ValueError("Unexpected native music update routine")
+            table = [binascii.crc_hqx(bytes([n]), 0) for n in range(256)]
+            (t / "crc-table.bin").write_bytes(bytes(n & 255 for n in table) + bytes(n >> 8 for n in table))
+        if live_save or portable:
+            args += ["-I", str(t) + "/", "-I", str(ROOT) + "/"]
         if portable:
             # Uppercase letters from the verified input's native 1bpp font.
             (t / "letters.1bpp").write_bytes(original[0x10600 : 0x10600 + 26 * 8])
-            args += ["-I", str(t) + "/", "-I", str(ROOT) + "/"]
         subprocess.run(
             [
                 os.environ.get("RGBASM", "rgbasm"),

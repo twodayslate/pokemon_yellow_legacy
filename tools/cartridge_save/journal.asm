@@ -167,6 +167,12 @@ Enter:
     ; Mask interrupts without changing IME (boot and gameplay enter differently).
     ldh a, [$ffff]
     push af
+IF LIVE_SAVE
+    bit 0, a
+    jr z, .mask
+    set 7, e ; music can run when the caller normally uses VBlank
+.mask
+ENDC
     xor a
     ldh [$ffff], a
     ldh a, [$ff70]
@@ -207,6 +213,15 @@ ENDC
     or c
     jr nz, .copy
     pop de
+IF LIVE_SAVE
+    ld a, d
+    ld [GameBank], a
+    ld hl, sp+2 ; saved BC is the original stack below the saved IE
+    ld a, [hli]
+    ld [GameSP], a
+    ld a, [hl]
+    ld [GameSP+1], a
+ENDC
     call Worker
     pop de
     pop hl
@@ -226,7 +241,17 @@ WorkerImage:
 LOAD "Resident flash code", WRAMX[$d000], BANK[7]
 Worker::
     ld a, e
+IF LIVE_SAVE
+    and $7f
+ENDC
     ld [Mode], a
+IF LIVE_SAVE
+    and a
+    jr z, .ready
+    bit 7, e
+    call nz, InitSaveFrames
+.ready
+ENDC
 IF PORTABLE
 IF AUTO_INSTALL
     ; Only the hardware-verified installer places this marker in bank 128,
@@ -267,11 +292,26 @@ ENDC
 IF !PORTABLE
     call CheckBoard
 ENDC
+IF LIVE_SAVE
+    ld a, [Mode]
+    cp 1
+    jr nz, .commit ; deletion must still replace both records
+    ld a, [ValidSlots]
+    cp 2
+    jr nz, .commit ; replenish a missing or damaged second copy
+    ld a, [Active]
+    call MatchesCommittedSRAM
+    jr z, .done
+.commit
+ENDC
     call WriteNext
     ld a, [Mode]
     cp 2
     call z, WriteNext ; after confirmed deletion BOTH records contain cleared SRAM
 .done
+IF LIVE_SAVE
+    call RestoreMixer
+ENDC
     xor a
     ld [RAMSEL], a
     ld [RAMG], a
@@ -404,6 +444,10 @@ ENDC
     ld a, [HeaderCRC+1]
     cp d
     ret nz
+IF LIVE_SAVE
+    ld hl, ValidSlots
+    inc [hl]
+ENDC
     ld a, [Active]
     and a
     jr z, .use
@@ -433,6 +477,20 @@ SeedCRC:
     call CRCByte
     ld a, [HeaderGen+1]
 CRCByte:
+IF LIVE_SAVE
+    ; Two aligned pages implement the same CCITT-FALSE update in one lookup.
+    xor d
+    ld c, a
+    ld b, HIGH(CRCTable)
+    ld a, [bc]
+    ld d, a
+    inc b
+    ld a, [bc]
+    xor e
+    ld e, d
+    ld d, a
+    ret
+ELSE
     xor d
     ld d, a
     ld c, 8
@@ -450,6 +508,7 @@ CRCByte:
     dec c
     jr nz, .bit
     ret
+ENDC
 
 FlashCRC:
     call SeedCRC
@@ -459,10 +518,18 @@ FlashCRC:
     inc a
 .bank
     ld [ROMSEL], a
+IF LIVE_SAVE
+    ld [ReadBank], a
+ENDC
     ld hl, $4000
 .byte
     ld a, [hli]
     call CRCByte
+IF LIVE_SAVE
+    ld a, l
+    and $7f
+    call z, IdleFrame
+ENDC
     bit 7, h
     jr z, .byte
     ret
@@ -475,6 +542,9 @@ Window:
     ld hl, Slot
     add [hl]
     ld [ROMSEL], a
+IF LIVE_SAVE
+    ld [ReadBank], a
+ENDC
     ld de, $4000
     bit 0, b
     jr z, .even
@@ -544,6 +614,9 @@ ENDC
     ld [HeaderGen+1], a
     call Erase
     call SeedCRC
+IF LIVE_SAVE
+    call WritePayload
+ELSE
     ld b, 0
 .bank
     push de ; running CRC
@@ -580,6 +653,7 @@ ENDC
     inc b
     bit 2, b
     jr z, .bank
+ENDC
     ld a, e
     ld [HeaderCRC], a
     ld a, d
@@ -648,12 +722,20 @@ Erase:
     ld a, [Slot]
 .bank
     ld [ROMSEL], a
+IF LIVE_SAVE
+    ld [ReadBank], a
+ENDC
     push af
     ld hl, $4000
 .byte
     ld a, [hli]
     inc a
     jp nz, Failed
+IF LIVE_SAVE
+    ld a, l
+    and a
+    call z, IdleFrame
+ENDC
     bit 7, h
     jr z, .byte
     pop af
@@ -694,6 +776,13 @@ Poll:
     jr z, .ok
 .busy
     dec hl
+IF LIVE_SAVE
+    ; Ordinary byte writes finish between ticks. A long erase has no safe
+    ; ROM access window, so its feedback runs entirely in internal memory.
+    ld a, l
+    and a
+    call z, BusyFrame
+ENDC
     ld a, h
     or l
     jr nz, .wait
@@ -708,6 +797,10 @@ Poll:
 Failed::
     ; Do not return into a potentially busy flash chip or print "Game saved".
     ; Error display lives in internal memory and needs no banked game font.
+IF LIVE_SAVE
+    xor a
+    ldh [$ff25], a
+ENDC
     ld hl, ErrorTiles
     jp ShowErrorRAM
 
@@ -730,6 +823,9 @@ Slot: db 0
 Mode: db 0
 Value: db 0
 FlashHigh: db 0
+IF LIVE_SAVE
+    INCLUDE "save_frames.asm"
+ENDC
 
 ; These routines and font bytes also execute from WRAM (or ROM on DMG).
 
@@ -737,7 +833,26 @@ FlashHigh: db 0
 ShowErrorRAM: error_display
 ErrorTiles: error_font
 WorkerEnd:
+    ASSERT WorkerEnd < $df00 ; reserve the top of bank 7 for the worker stack
 ENDL
+IF LIVE_SAVE
+; The array is idle and ROM bank 127 is selected whenever this executes.
+; Restore the game's WRAM bank and stack for its existing music engine.
+TickMusicROM:
+    ld a, b
+    ldh [$ff70], a
+    ld sp, hl
+    ld c, 1
+    call $2180 ; UpdateMusicCTimes (verified by the builder)
+    ld a, WRK_BANK
+    ldh [$ff70], a
+    ld a, [WorkerSP]
+    ld l, a
+    ld a, [WorkerSP+1]
+    ld h, a
+    ld sp, hl
+    jp AfterMusicTick
+ENDC
 ShowErrorROM: error_display
 ErrorImage: error_font
 AliasSignature: db "YLR127v1"

@@ -50,7 +50,7 @@ yellow_debug: pokeyellow_debug.gbc
 yellow_vc:    pokeyellow.patch
 yellow_portable: pokeyellow_portable.gbc
 
-pokeyellow_portable.gbc: pokeyellow.gbc tools/cartridge_save/build.py tools/cartridge_save/journal.asm tools/cartridge_save/battery_test.asm
+pokeyellow_portable.gbc: pokeyellow.gbc tools/cartridge_save/build.py tools/cartridge_save/journal.asm tools/cartridge_save/battery_test.asm tools/cartridge_save/save_frames.asm
 	@set -e; tmp=$$(mktemp -d .portable-build.XXXXXX); trap 'rm -rf "$$tmp"' EXIT; \
 	  RGBASM="$(RGBASM)" RGBLINK="$(RGBLINK)" python3 tools/cartridge_save/build.py "$<" --mode portable --output "$$tmp/$@"; \
 	  mv -f "$$tmp/$@" "$@"
