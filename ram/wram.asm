@@ -75,7 +75,13 @@ wTempoModifier:: db
 
 wc0f3:: dw
 
-	ds 11
+; Runtime follower and party icon data, rebuilt from the party as needed.
+wFollowerSpecies:: db
+wFollowerDex:: db
+wFollowerPartySlot:: db
+wFollowerPaletteSlot:: db
+wPartyIconColorsActive:: db
+wPartyIconDex:: ds PARTY_LENGTH
 
 
 SECTION "Sprite State Data", WRAM0
@@ -1040,7 +1046,7 @@ wStandingOnWarpPadOrHole::
 wOAMBaseTile::
 wGymTrashCanIndex:: db
 
-wSymmetricSpriteOAMAttributes:: db
+wPartySpriteOAMAttributes:: db
 
 wMonPartySpriteSpecies:: db
 
@@ -1964,7 +1970,8 @@ wOptions:: db
 
 wObtainedBadges:: flag_array NUM_BADGES
 
-	ds 1
+; 0 selects the first healthy party member. Otherwise this is a one-based slot.
+wPreferredFollowerSlot:: db
 
 ; bit 0: If 0, limit the delay to 1 frame. Note that this has no effect if
 ;        the delay has been disabled entirely through bit 1 of this variable

@@ -5,6 +5,8 @@ Audio3_PlaySound::
 	ld a, [wSoundID]
 	cp SFX_STOP_ALL_MUSIC
 	jp z, .stopAllAudio
+	cp MUSIC_INTRO_BATTLE
+	jr z, .playMusic
 	cp MAX_SFX_ID_3
 	jp z, .playSfx
 	jp c, .playSfx

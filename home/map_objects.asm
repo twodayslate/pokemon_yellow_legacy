@@ -72,7 +72,7 @@ IsItemInBag::
 
 IsSurfingPikachuInParty::
 ; set bit 6 of wd472 if true
-; also calls Func_3467, which is a bankswitch to IsStarterPikachuInOurParty
+; Bit 7 identifies the starter when it is the active field companion.
 	ld a, [wd472]
 	and $3f
 	ld [wd472], a
@@ -115,7 +115,7 @@ IsSurfingPikachuInParty::
 Func_3467::
 	push hl
 	push bc
-	callfar IsStarterPikachuInOurParty
+	callfar SyncPartyFollower
 	pop bc
 	pop hl
 	ret nc

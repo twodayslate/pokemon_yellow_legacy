@@ -36,7 +36,7 @@ OptionMenuJumpTable:
 	dw OptionsMenu_BattleStyle
 	dw OptionsMenu_SpeakerSettings
 	dw OptionsMenu_GBPrinterBrightness
-	dw OptionsMenu_Dummy
+	dw OptionsMenu_IntroStyle
 	dw OptionsMenu_Dummy
 	dw OptionsMenu_Cancel
 
@@ -334,6 +334,53 @@ Func_41e7b:
 	lb de, $60, $0
 	ret
 
+OptionsMenu_IntroStyle:
+	ldh a, [hJoy5]
+	and D_RIGHT | D_LEFT
+	jr z, .display
+	bit 4, a
+	ldh a, [hIntroStyle]
+	jr nz, .forward
+	add 2
+	jr .wrap
+.forward
+	inc a
+.wrap
+	cp 3
+	jr c, .save
+	sub 3
+.save
+	ldh [hIntroStyle], a
+	ld a, BANK(sIntroStyle)
+	call SwitchSRAMBankAndLatchClockData
+	ld hl, sIntroStyleMagic
+	ld [hl], $59
+	inc hl
+	ld [hl], $4c
+	inc hl
+	ldh a, [hIntroStyle]
+	ld [hl], a
+	call PrepareRTCDataAndDisableSRAM
+.display
+	ldh a, [hIntroStyle]
+	ld c, a
+	ld b, 0
+	ld hl, .names
+	add hl, bc
+	add hl, bc
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	hlcoord 9, 12
+	call PlaceString
+	and a
+	ret
+.names
+	dw .yellow, .red, .blue
+.yellow db "YELLOW@"
+.red    db "RED   @"
+.blue   db "BLUE  @"
+
 OptionsMenu_Dummy:
 	and a
 	ret
@@ -365,7 +412,7 @@ OptionsControl:
 	scf
 	ret
 .doNotWrapAround
-	cp $4
+	cp $5
 	jr c, .regularIncrement
 	ld [hl], $6
 .regularIncrement
@@ -376,7 +423,7 @@ OptionsControl:
 	ld a, [hl]
 	cp $7
 	jr nz, .doNotMoveCursorToPrintOption
-	ld [hl], $4
+	ld [hl], $5
 	scf
 	ret
 .doNotMoveCursorToPrintOption
@@ -416,7 +463,9 @@ InitOptionsMenu:
 	call PlaceString
 	xor a
 	ld [wOptionsCursorLocation], a
-	ld c, 5 ; the number of options to loop through
+	xor a
+	ldh [hJoy5], a
+	ld c, 6 ; the number of options to loop through
 .loop
 	push bc
 	call GetOptionPointer ; updates the next option
@@ -437,7 +486,8 @@ AllOptionsText:
 	next "ANIMATION  :"
 	next "BATTLESTYLE:"
 	next "SOUND:"
-	next "PRINT:@"
+	next "PRINT:"
+	next "INTRO:@"
 
 OptionMenuCancelText:
 	db "CANCEL@"

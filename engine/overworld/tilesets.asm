@@ -1,22 +1,7 @@
 LoadTilesetHeader:
 	call GetPredefRegisters
 	push hl
-	ld d, 0
-	ld a, [wCurMapTileset]
-	add a
-	add a
-	ld e, a
-	ld hl, Tilesets
-	add hl, de
-	add hl, de
-	add hl, de
-	ld de, wTilesetBank
-	ld bc, $b
-	call CopyData
-	ld a, [hl]
-	ldh [hTileAnimations], a
-	xor a
-	ldh [hMovingBGTilesCounter1], a
+	call RefreshTilesetPointers
 	pop hl
 	ld a, [wCurMapTileset]
 	push hl
@@ -44,6 +29,25 @@ LoadTilesetHeader:
 	and $1
 	ld [wXBlockCoord], a
 .done
+	ret
+
+RefreshTilesetPointers::
+	ld d, 0
+	ld a, [wCurMapTileset]
+	add a
+	add a
+	ld e, a
+	ld hl, Tilesets
+	add hl, de
+	add hl, de
+	add hl, de
+	ld de, wTilesetBank
+	ld bc, $b
+	call CopyData
+	ld a, [hl]
+	ldh [hTileAnimations], a
+	xor a
+	ldh [hMovingBGTilesCounter1], a
 	ret
 
 INCLUDE "data/tilesets/dungeon_tilesets.asm"

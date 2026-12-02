@@ -15,6 +15,14 @@ LoadBGMapAttributes::
 	ld a, e
 	ld l, a
 
+	ldh a, [hIntroStyle]
+	and a
+	jr z, .attributesReady
+	ld a, c
+	cp 7 ; BlkPacket_Titlescreen
+	jr nz, .attributesReady
+	ld hl, ClassicTitleAttributes
+.attributesReady
 	di
 	ld a, $1
 	ldh [rVBK], a

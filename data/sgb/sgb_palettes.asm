@@ -87,3 +87,5 @@ GBCBasePalettes:
 	RGB 31,31,31, 31,18,00, 19,07,01, 03,03,03 ; PAL_PIKACHU_PORTRAIT
 	RGB 31,31,31, 09,09,09, 31,21,00, 03,03,03 ; PAL_PIKACHUS_BEACH_TITLE
 	assert_table_length NUM_SGB_PALS
+	INCLUDE "data/cgb/species_palettes.asm"
+	assert_table_length NUM_SGB_PALS + NUM_POKEMON

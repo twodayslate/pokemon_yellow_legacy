@@ -82,8 +82,8 @@ LoadSpriteSetFromMapHeader:
 
 .isFourTileSprite
 ; loop through the space reserved for regular picture IDs
-	ld de, wSpriteSet
-	ld b, 9
+	ld de, wSpriteSet + 1 ; keep map NPCs independent of the party companion
+	ld b, 8
 	call CheckIfPictureIDAlreadyLoaded
 .continue
 	ld de, wSprite02StateData1 - wSprite01StateData1
@@ -217,8 +217,22 @@ SpriteVRAMAddresses:
 	dw vChars0 + (10 * 12) tiles ; 4-tile sprites
 	dw vChars0 + (10 * 12 + 4) tiles ; 4-tile sprites
 
+; Only called from the field loop after menus have released the font tiles.
+ReloadFollowerTiles::
+	xor a
+	ldh [hVRAMSlot], a
+	call LoadStillTilePattern
+	jp LoadWalkingTilePattern
+
 ReadSpriteSheetData:
 	ldh a, [hVRAMSlot]
+	and a
+	jr nz, .mapSprite
+	ld a, [wFollowerDex]
+	and a
+	jr z, .mapSprite ; no party yet, use the ordinary Pikachu placeholder
+	jr GetFollowerSheet
+.mapSprite
 	ld e, a
 	ld d, 0
 	ld hl, wSpriteSet
@@ -247,7 +261,98 @@ ReadSpriteSheetData:
 	scf
 	ret
 
+GetFollowerSheet:
+	; 32 sheets per ROM bank, 24 tiles ($180 bytes) per species.
+	dec a
+	ld e, a
+	rlca
+	rlca
+	rlca
+	and 7
+	add BANK(FollowerSheets1)
+	ld b, a
+	ld a, e
+	and 31
+	ld e, a
+	add a
+	add e
+	srl a
+	ld d, a
+	ld a, 0
+	rra
+	ld e, a
+	set 6, d ; ROMX starts at $4000
+	ld c, 12
+	scf
+	ret
+
+; Party slots use the same forward-facing standing and step frames as the field.
+LoadMonPartySpriteGfxWithLCDDisabled::
+	call DisableLCD
+	ld hl, wPartySpecies
+	ld de, vSprites
+	ld c, 0
+.loop
+	ld a, [wPartyCount]
+	cp c
+	jr z, .done
+	ld a, [hli]
+	push hl
+	push bc
+	push de
+	and a
+	jr z, .gotDex
+	cp NUM_POKEMON_INDEXES + 1
+	jr c, .lookupDex
+	xor a
+	jr .gotDex
+.lookupDex
+	ld e, a
+	ld d, 0
+	ld hl, PokedexOrder - 1
+	add hl, de
+	ld a, BANK(PokedexOrder)
+	call GetFarByte
+.gotDex
+	ld hl, wPartyIconDex
+	ld b, 0
+	add hl, bc
+	ld [hl], a
+	and a
+	jr z, .blank
+	call GetFollowerSheet
+	ld h, d
+	ld l, e
+	pop de
+	ld a, b
+	push af ; source bank
+	ld bc, 4 tiles
+	call FarCopyData
+	ld bc, 8 tiles ; skip the standing up and side frames
+	add hl, bc
+	pop af
+	ld bc, 4 tiles
+	call FarCopyData
+	jr .next
+.blank
+	pop hl ; blank unused internal species IDs
+	xor a
+	ld bc, 8 tiles
+	call FillMemory
+	ld d, h
+	ld e, l
+.next
+	pop bc
+	pop hl
+	inc c
+	ld a, c
+	cp PARTY_LENGTH
+	jr c, .loop
+.done
+	jp EnableLCD
+
 Func_14150:
+	farcall SelectFollowerPaletteSlot
 	ld a, $1
 	ld [wSpritePlayerStateData2ImageBaseOffset], a ; vram slot for player
 	ld a, $2
@@ -277,8 +382,8 @@ Func_14179:
 	push de
 	push bc
 	ld c, a  ; c = picture ID
-	ld b, 11
-	ld de, wSpriteSet
+	ld b, 10
+	ld de, wSpriteSet + 1
 .findSpriteImageBaseOffsetLoop
 	ld a, [de] ; a = sprite set picture ID
 	cp c ; have we found a match?

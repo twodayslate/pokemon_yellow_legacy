@@ -2120,8 +2120,7 @@ HideSubstituteShowMonAnim:
 	ld [wcf91], a
 	ld [wd0b5], a
 	call GetMonHeader
-	ld de, vFrontPic
-	jp LoadMonFrontSprite
+	farjp LoadRedFrontPic
 .monIsMinimized
 	ld hl, wTempPic
 	push hl
@@ -2177,8 +2176,7 @@ ChangeMonPic:
 	xor a
 	ld [wSpriteFlipped], a
 	call GetMonHeader
-	hlcoord 12, 0
-	call LoadFrontSpriteByMonIndex
+	farcall DrawRedEnemyPortrait
 	jr .done
 .playerTurn
 	ld a, [wBattleMonSpecies2]

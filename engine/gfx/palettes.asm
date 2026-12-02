@@ -5,6 +5,17 @@ _RunPaletteCommand:
 	jr nz, .not_default
 	ld a, [wDefaultPaletteCommand]
 .not_default
+	cp SET_PAL_OVERWORLD
+	jr nz, .legacy
+	ldh a, [hGBC]
+	and a
+	jr z, .sgbOverworld
+	ld a, SET_PAL_OVERWORLD
+	ld [wDefaultPaletteCommand], a
+	farjp LoadFieldColors
+.sgbOverworld
+	ld a, SET_PAL_OVERWORLD
+.legacy
 	cp SET_PAL_PARTY_MENU_HP_BARS
 	jp z, UpdatePartyMenuBlkPacket
 	ld l, a
@@ -116,7 +127,37 @@ SetPal_Slots:
 	ld de, BlkPacket_Slots
 	ret
 
+RefreshClassicMonColor:
+	ldh a, [hGBC]
+	and a
+	ret z
+	ld a, [wTitleMonSpecies]
+	call DeterminePaletteIDOutOfBattle
+	call GetGBCBasePalAddress
+	ld a, e
+	ld [wGBCBasePalPointers + 6], a
+	ld a, d
+	ld [wGBCBasePalPointers + 7], a
+	xor a
+	call DMGPalToGBCPal
+	ld a, 3
+	jp TransferCurBGPData
+
 SetPal_TitleScreen:
+	ldh a, [hIntroStyle]
+	and a
+	jr z, .yellow
+	ld hl, PalPacket_ClassicTitle
+	ld de, wPalPacket
+	ld bc, 16
+	call CopyData
+	ld a, [wTitleMonSpecies]
+	call DeterminePaletteIDOutOfBattle
+	ld [wPalPacket + 7], a
+	ld hl, wPalPacket
+	ld de, BlkPacket_Titlescreen
+	ret
+.yellow
 	ld hl, PalPacket_Titlescreen
 	ld de, BlkPacket_Titlescreen
 	ret
@@ -128,7 +169,12 @@ SetPal_Generic:
 	ret
 
 SetPal_NidorinoIntro:
+	ldh a, [hIntroStyle]
+	cp 2
+	ld hl, PalPacket_BlueIntro
+	jr z, .ready
 	ld hl, PalPacket_NidorinoIntro
+.ready
 	ld de, BlkPacket_NidorinoIntro
 	ret
 
@@ -320,6 +366,15 @@ DeterminePaletteIDOutOfBattle:
 	ld a, [wd11e]
 .skipDexNumConversion
 	ld e, a
+	ldh a, [hGBC]
+	and a
+	ld a, e
+	jr z, .legacyPalette
+	and a
+	jr z, .legacyPalette
+	add NUM_SGB_PALS - 1 ; one native palette per Pokédex entry
+	ret
+.legacyPalette
 	ld d, 0
 	ld hl, MonsterPalettes ; not just for Pokemon, Trainers use it too
 	add hl, de
@@ -762,11 +817,28 @@ SendSGBPackets:
 	jp SendSGBPacket
 
 InitGBCPalettes:
+	xor a
+	ldh [hMapColorActive], a
+	ldh [hColorTransferReady], a
 	ld a, [hl]
 	and $f8
 	cp $20
 	jp z, TranslatePalPacketToBGMapAttributes
 
+	; The party uses six independent OBJ palettes. Other palette packets
+	; (including battle and stats) restore the usual SGB-derived OBJ layout.
+	ld a, h
+	cp HIGH(PalPacket_PartyMenu)
+	jr nz, .ordinaryIcons
+	ld a, l
+	cp LOW(PalPacket_PartyMenu)
+	jr nz, .ordinaryIcons
+	ld a, 1
+	jr .iconMode
+.ordinaryIcons
+	xor a
+.iconMode
+	ld [wPartyIconColorsActive], a
 	inc hl
 
 	FOR index, NUM_ACTIVE_PALS
@@ -803,7 +875,11 @@ InitGBCPalettes:
 		call TransferCurOBPData
 	ENDR
 
-	ret
+	ld a, [wPartyIconColorsActive]
+	and a
+	ret z
+	ld c, CONVERT_OBP0
+	farjp UpdatePartyIconColors
 
 GetGBCBasePalAddress::
 ; Input: a = palette ID
@@ -1002,6 +1078,11 @@ _UpdateGBCPal_BGP_CheckDMG::
 ; fall through
 
 _UpdateGBCPal_BGP::
+	ldh a, [hMapColorActive]
+	and a
+	jr z, .legacy
+	farjp UpdateFieldBGColors
+.legacy
 	FOR index, NUM_ACTIVE_PALS
 		ld a, [wGBCBasePalPointers + index * 2]
 		ld e, a
@@ -1017,6 +1098,16 @@ _UpdateGBCPal_BGP::
 	ret
 
 _UpdateGBCPal_OBP::
+	ldh a, [hMapColorActive]
+	and a
+	jr z, .menu
+	farjp UpdateFieldOBJColors
+.menu
+	ld a, [wPartyIconColorsActive]
+	and a
+	jr z, .legacy
+	farjp UpdatePartyIconColors
+.legacy
 	FOR index, NUM_ACTIVE_PALS
 		ld a, [wGBCBasePalPointers + index * 2]
 		ld e, a

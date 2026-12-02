@@ -34,7 +34,7 @@ StartMenu_Pokemon::
 	ld [wTextBoxID], a
 	call DisplayTextBoxID ; display pokemon menu options
 	ld hl, wFieldMoves
-	lb bc, 2, 12 ; max menu item ID, top menu item Y
+	lb bc, 3, 10 ; max menu item ID, top menu item Y
 	ld e, 5
 .adjustMenuVariablesLoop
 	dec e
@@ -75,6 +75,9 @@ StartMenu_Pokemon::
 	jp z, .exitMenu ; if the player chose Cancel
 	dec b
 	cp b
+	jr z, .choseFollower
+	dec b
+	cp b
 	jr z, .choseSwitch
 	dec b
 	cp b
@@ -84,6 +87,16 @@ StartMenu_Pokemon::
 	ld hl, wFieldMoves
 	add hl, bc
 	jp .choseOutOfBattleMove
+.choseFollower
+	ld a, [wWhichPokemon]
+	inc a
+	ld hl, wPreferredFollowerSlot
+	cp [hl]
+	jr nz, .setFollower
+	xor a ; AUTO restores the first healthy party member
+.setFollower
+	ld [hl], a
+	jp .goBackToMap
 .choseSwitch
 	ld a, [wPartyCount]
 	cp 2 ; is there more than one pokemon in the party?
@@ -758,6 +771,22 @@ SwitchPartyMon_InitVarOrSwapData:
 	ld [wMenuItemToSwap], a
 	push hl
 	push de
+	; Keep the chosen companion attached to its party data as it moves.
+	ld a, [wPreferredFollowerSlot]
+	dec a
+	cp b
+	jr z, .followDestination
+	ld hl, wCurrentMenuItem
+	cp [hl]
+	jr nz, .swapPartyData
+	ld a, b
+	jr .saveFollowerSlot
+.followDestination
+	ld a, [wCurrentMenuItem]
+.saveFollowerSlot
+	inc a
+	ld [wPreferredFollowerSlot], a
+.swapPartyData
 	ld hl, wPartySpecies
 	ld d, h
 	ld e, l

@@ -1,5 +1,28 @@
 # Pokémon Yellow Legacy
 
+## Classic openings and Game Boy Color edition
+
+In **OPTION → INTRO**, press Left or Right to choose **YELLOW**, **RED**, or **BLUE**. The choice is stored immediately in cartridge RAM, even before starting an adventure. Return from the main menu with B to see the selected title. Reset to see its full opening movie. Yellow is the default.
+
+On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs and the following Pokémon have separate palettes. For all 151 species, battles use Red Full Color’s opponent fronts and player backs, and the Pokédex uses its front portraits. The sprites use Red Full Color’s species palettes on Game Boy Color. Original Game Boy mode displays the artwork in monochrome. [Portrait artwork and palettes](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93)
+
+All 151 Pokémon can follow you on foot. The party list shows each Pokémon’s walking sprite and uses its field colors on Game Boy Color. Open **POKéMON**, select any party member, and choose **FOLLOW**. Your battle lead stays in place. The game remembers your companion when you reorder the party or save and reload. To return to the first healthy party member, open your chosen companion’s menu and select **AUTO**. [See Lapras follow while Charmander leads in battle](docs/screenshots/Follower_Selection.png)
+
+If your companion faints, the first healthy party member walks with you until your companion recovers. Depositing, trading away, or leaving your companion at Day Care returns following to **AUTO**. Face your follower and press **A** to interact. Starter Pikachu keeps its original expressions. [Walking sprite credits](gfx/followers/CREDITS.md)
+
+Apply the BPS patch to a Yellow Legacy v1.0.10 ROM. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1)
+
+Compare all 151 Pokémon in one image, ordered by Pokédex number. Each row shows the opponent’s battle front, the player’s battle back, and the Pokédex portrait. Each group runs left to right from unmodified Yellow Legacy to Red Full Color to this build. [Open the full-resolution sprite comparison](docs/screenshots/Kanto_Sprite_Comparison.png?raw=1)
+
+Compare every follower with the artwork Red Full Color uses on its maps. The chart shows front, back and side poses for all 151. Download the animated viewer and open it locally to turn any Pokémon in four directions. [Walking sprite chart](docs/screenshots/Kanto_Walking_Sprites.png?raw=1) · [Animated viewer](docs/screenshots/Walking_Sprites.html?raw=1) · [Six examples in motion](docs/screenshots/Walking_Sprite_Preview.gif)
+
+The gallery compares 15 scenes, including Bulbasaur facing Gyarados and Bulbasaur’s Pokédex entry. Download the HTML and open it locally to browse all 51 captures. [Screenshot gallery](docs/screenshots/Gallery.html?raw=1) · [Three-way map comparison](docs/screenshots/Kanto.png) · [Follower screenshots](docs/screenshots/Following_Pokemon.png) · [Follower animation](docs/screenshots/Followers_Preview.gif)
+
+Build this fork with RGBDS 0.6.1 and `make yellow`. Its base is Yellow Legacy v1.0.10, whose unmodified ROM has SHA-1 `2ac87de42afc70ef6016805acb3b206644417f97`. To continue an adventure in a file-based emulator, copy the original battery save and give the copy the same base filename as the new ROM.
+
+The classic animation, title sequences and artwork come from [pret/pokered](https://github.com/pret/pokered/tree/1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7). The field assignments, map palettes and species colors were adapted from the colorization by FroggestSpirit, Drenn and dannye. [pokered-gbc source](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93)
+
+
 The Yellow Legacy project is the prequel to [Crystal Legacy](https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy) by content creator Patrick Smith ([TheSmithPlays](https://www.youtube.com/@TheSmithPlays)), and the second project in his planned Legacy series. It is based on [the Pokémon Yellow Disassembly](https://github.com/pret/pokeyellow). The Legacy project is focused on changing the base game in a way that adds quality of life additions and better balancing with the benefit of twenty years of hindsight. The primary goal of each mod is to keep the original feeling of the game while still making meaningful improvements for the player. This means that certain idiosyncrasies of the first generation of Pokémon games will remain, as they are considered an essential aspect to the core experience.
 
 Pokémon Yellow exists in a unique role in the Pokémon franchise – it was the first truly significant revision of existing Pokémon games, and it still exists as the only core Pokémon game to be influenced by the anime. Furthermore, Pokémon Yellow introduced greater use of color, more challenging boss fights, availability for all three starters, and Pikachu as your companion. As a project to improve this game, Yellow Legacy seeks to find balance between furthering the unique niche of anime-influence while still representing the first generation of Pokémon as a whole.

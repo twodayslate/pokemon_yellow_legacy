@@ -7,6 +7,9 @@
 
 # Denote all files that are truly binary and should not be modified.
 *.png binary
+*.gif binary
+*.zip binary
+*.bps binary
 *.2bpp binary
 *.1bpp binary
 *.rle binary

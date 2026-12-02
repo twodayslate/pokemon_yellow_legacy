@@ -20,6 +20,12 @@ PrepareTitleScreen::
 	ld [wAudioSavedROMBank], a
 
 DisplayTitleScreen:
+	ldh a, [hIntroStyle]
+	and a
+	jr z, .yellowTitle
+	farcall ClassicTitleScreen
+	jp .leaveTitle
+.yellowTitle
 	call GBPalWhiteOut
 	ld a, $1
 	ldh [hAutoBGTransferEnabled], a
@@ -179,6 +185,7 @@ ENDC
 .go_to_main_menu
 	ld e, $a
 	call TitleScreen_PlayPikachuPCM
+.leaveTitle
 	call GBPalWhiteOutWithDelay3
 	call ClearSprites
 	xor a

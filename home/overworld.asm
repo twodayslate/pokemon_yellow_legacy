@@ -1509,7 +1509,7 @@ ScheduleNorthRowRedraw::
 	ld a, [wMapViewVRAMPointer + 1]
 	ldh [hRedrawRowOrColumnDest + 1], a
 	ld a, REDRAW_ROW
-	ldh [hRedrawRowOrColumnMode], a
+	call ScheduleFieldStrip
 	ret
 
 CopyToRedrawRowOrColumnSrcTiles::
@@ -1539,7 +1539,7 @@ ScheduleSouthRowRedraw::
 	ld a, l
 	ldh [hRedrawRowOrColumnDest], a
 	ld a, REDRAW_ROW
-	ldh [hRedrawRowOrColumnMode], a
+	call ScheduleFieldStrip
 	ret
 
 ScheduleEastColumnRedraw::
@@ -1557,7 +1557,7 @@ ScheduleEastColumnRedraw::
 	ld a, [wMapViewVRAMPointer + 1]
 	ldh [hRedrawRowOrColumnDest + 1], a
 	ld a, REDRAW_COL
-	ldh [hRedrawRowOrColumnMode], a
+	call ScheduleFieldStrip
 	ret
 
 ScheduleColumnRedrawHelper::
@@ -1588,7 +1588,7 @@ ScheduleWestColumnRedraw::
 	ld a, [wMapViewVRAMPointer + 1]
 	ldh [hRedrawRowOrColumnDest + 1], a
 	ld a, REDRAW_COL
-	ldh [hRedrawRowOrColumnMode], a
+	call ScheduleFieldStrip
 	ret
 
 ; function to write the tiles that make up a tile block to memory
@@ -1873,8 +1873,7 @@ asm_0dbd:
 	res 7, a
 	ld [wCurMapTileset], a
 	ldh [hPreviousTileset], a
-	bit 7, b
-	ret nz
+	push bc ; bit 7 marks a map restored from a battery save
 	call GetMapHeaderPointer
 	ld de, wCurMapHeader
 	ld c, wCurMapHeaderEnd - wCurMapHeader
@@ -1918,6 +1917,13 @@ asm_0dbd:
 	ld [wObjectDataPointerTemp], a
 	ld a, [hli]
 	ld [wObjectDataPointerTemp + 1], a
+	pop bc
+	bit 7, b
+	jr z, .loadObjects
+	; Battery saves contain absolute ROM pointers. Rebind them to this build
+	; while preserving the saved NPC positions, warp position and map script.
+	farjp RefreshTilesetPointers
+.loadObjects
 	push hl
 	ld a, [wObjectDataPointerTemp]
 	ld l, a
@@ -2390,4 +2396,22 @@ LoadDestinationWarpPosition::
 	pop af
 	ldh [hLoadedROMBank], a
 	ld [MBC1RomBank], a
+	ret
+
+ScheduleFieldStrip::
+	push af
+	ldh a, [hMapColorActive]
+	and a
+	jr z, .publish
+	pop af
+	push af
+	push bc
+	push hl
+	ld c, a
+	farcall ColorFieldStrip
+	pop hl
+	pop bc
+.publish
+	pop af
+	ldh [hRedrawRowOrColumnMode], a
 	ret

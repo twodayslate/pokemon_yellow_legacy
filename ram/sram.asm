@@ -23,6 +23,10 @@ sTileAnimations:: db
 sGameDataEnd::
 sMainDataCheckSum:: db
 
+; Independent of the adventure checksum so Options works before New Game.
+sIntroStyleMagic:: dw
+sIntroStyle:: db
+
 
 ; The PC boxes will not fit into one SRAM bank,
 ; so they use multiple SECTIONs

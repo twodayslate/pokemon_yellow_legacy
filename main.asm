@@ -90,7 +90,6 @@ INCLUDE "engine/battle/move_effects/haze.asm"
 SECTION "bank5", ROMX
 
 INCLUDE "engine/gfx/load_pokedex_tiles.asm"
-INCLUDE "engine/overworld/map_sprites.asm"
 
 
 SECTION "Battle Engine 2", ROMX
@@ -286,7 +285,6 @@ INCLUDE "engine/battle/battle_transitions.asm"
 INCLUDE "engine/items/town_map.asm"
 INCLUDE "engine/gfx/mon_icons.asm"
 INCLUDE "engine/events/in_game_trades.asm"
-INCLUDE "engine/gfx/palettes.asm"
 INCLUDE "engine/menus/save.asm"
 INCLUDE "engine/items/tm_prices.asm"
 
@@ -430,9 +428,41 @@ SECTION "Overworld Pikachu", ROMX
 INCLUDE "data/maps/songs.asm"
 INCLUDE "data/maps/map_header_pointers.asm"
 INCLUDE "data/maps/map_header_banks.asm"
+INCLUDE "engine/overworld/party_follower.asm"
 INCLUDE "engine/pikachu/pikachu_follow.asm"
 INCLUDE "engine/pikachu/pikachu_status.asm"
 INCLUDE "engine/pikachu/pikachu_emotions.asm"
 INCLUDE "engine/pikachu/pikachu_movement.asm"
 INCLUDE "engine/pikachu/pikachu_pic_animation.asm"
 INCLUDE "engine/debug/debug_menu.asm"
+
+SECTION "Classic Opening", ROMX, BANK[$40]
+INCLUDE "engine/movie/classic_intro.asm"
+INCLUDE "engine/movie/classic_title.asm"
+
+SECTION "Classic Title Attributes", ROMX, BANK[$2f], ALIGN[4]
+ClassicTitleAttributes:
+	db $23
+	dw 13
+	ds 13
+	ds 8 * BG_MAP_WIDTH, 0 ; logo
+	ds 2 * BG_MAP_WIDTH, 1 ; version
+	ds 7 * BG_MAP_WIDTH, 3 ; featured Pokémon
+	ds BG_MAP_WIDTH, 1 ; copyright
+
+SECTION "Field Color", ROMX, BANK[$41]
+INCLUDE "engine/gfx/field_color.asm"
+INCLUDE "data/cgb/field_tilesets.asm"
+INCLUDE "data/pokemon/follower_colors.asm"
+
+SECTION "Palette Engine", ROMX, BANK[$42]
+INCLUDE "engine/gfx/palettes.asm"
+
+INCLUDE "gfx/followers.asm"
+
+SECTION "Map sprites", ROMX, BANK[$43]
+INCLUDE "engine/overworld/map_sprites.asm"
+
+SECTION "Red portrait loader", ROMX, BANK[$49]
+INCLUDE "engine/gfx/red_portraits.asm"
+INCLUDE "data/pokemon/red_portrait_pointers.asm"

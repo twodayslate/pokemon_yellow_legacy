@@ -600,8 +600,7 @@ DrawDexEntryOnScreen:
 	call Delay3
 	call GBPalNormal
 	call GetMonHeader ; load pokemon picture location
-	hlcoord 1, 1
-	call LoadFlippedFrontSpriteByMonIndex ; draw pokemon picture
+	farcall DrawRedDexPortrait
 	ld a, [wcf91]
 	call PlayCry ; play pokemon cry
 

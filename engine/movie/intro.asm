@@ -10,8 +10,17 @@ PlayIntro:
 	ldh [hJoyHeld], a
 	inc a
 	ldh [hAutoBGTransferEnabled], a
+	call ReadIntroStyle
 	call PlayShootingStar
+	ldh a, [hIntroStyle]
+	and a
+	jr z, .yellow
+	callfar PlayClassicIntro
+	call GBFadeOutToWhite
+	jr .finish
+.yellow
 	callfar PlayIntroScene
+.finish
 	xor a
 	ldh [hSCX], a
 	ldh [hAutoBGTransferEnabled], a
@@ -19,6 +28,27 @@ PlayIntro:
 	call DelayFrame
 	ret
 
+ReadIntroStyle:
+	ld a, BANK(sIntroStyle)
+	call SwitchSRAMBankAndLatchClockData
+	ld hl, sIntroStyleMagic
+	ld a, [hli]
+	cp $59
+	jr nz, .default
+	ld a, [hli]
+	cp $4c
+	jr nz, .default
+	ld a, [hl]
+	cp 3
+	jr c, .ready
+.default
+	xor a
+.ready
+	ldh [hIntroStyle], a
+	jp PrepareRTCDataAndDisableSRAM
+
+InitClassicIntroOAM:
+	ld b, 6
 InitIntroNidorinoOAM:
 	ld hl, wShadowOAM
 	ld d, 0
@@ -35,7 +65,7 @@ InitIntroNidorinoOAM:
 	ld [hli], a ; X
 	ld a, d
 	ld [hli], a ; tile
-	ld a, OAM_BEHIND_BG
+	ld a, OAM_BEHIND_BG | 2 ; classic foreground monster
 	ld [hli], a ; attributes
 	inc d
 	dec c
