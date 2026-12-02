@@ -101,8 +101,7 @@ InitWildBattle:
 	ld [wcf91], a
 	jr .spriteLoaded
 .isNoGhost
-	ld de, vFrontPic
-	call LoadMonFrontSprite ; load mon sprite
+	farcall LoadRedFrontPic
 .spriteLoaded
 	xor a
 	ld [wTrainerClass], a
@@ -189,11 +188,18 @@ LoadMonBackPic:
 	hlcoord 1, 5
 	lb bc, 7, 8
 	call ClearScreenArea
+	ld a, [wIsInBattle]
+	and a
+	jr z, .legacyBack ; Hall of Fame
+	farcall LoadRedBackPic
+	jr c, .copyToSprites
+.legacyBack
 	ld hl,  wMonHBackSprite - wMonHeader
 	call UncompressMonSprite
 	predef ScaleSpriteByTwo
 	ld de, vBackPic
 	call InterlaceMergeSpriteBuffers ; combine the two buffers to a single 2bpp sprite
+.copyToSprites
 	ld hl, vSprites
 	ld de, vBackPic
 	ld c, (2 * SPRITEBUFFERSIZE) / 16 ; count of 16-byte chunks to be copied

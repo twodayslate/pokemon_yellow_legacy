@@ -1501,8 +1501,7 @@ EnemySendOutFirstMon:
 	ld [wcf91], a
 	ld [wd0b5], a
 	call GetMonHeader
-	ld de, vFrontPic
-	call LoadMonFrontSprite
+	farcall LoadRedFrontPic
 	ld a, -$31
 	ldh [hStartTileID], a
 	hlcoord 15, 6
@@ -2564,8 +2563,7 @@ PartyMenuOrRockOrRun:
 	ld [wcf91], a
 	ld [wd0b5], a
 	call GetMonHeader
-	ld de, vFrontPic
-	call LoadMonFrontSprite
+	farcall LoadRedFrontPic
 	jr .enemyMonPicReloaded
 .doEnemyMonAnimation
 	ld b, BANK(AnimationSubstitute) ; BANK(AnimationMinimizeMon)

@@ -4,7 +4,7 @@
 
 In **OPTION → INTRO**, press Left or Right to choose **YELLOW**, **RED**, or **BLUE**. The choice is stored immediately in cartridge RAM, even before starting an adventure. Return from the main menu with B to see the selected title. Reset to see its full opening movie. Yellow is the default.
 
-On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs and the following Pokémon have separate palettes. Battles and the Pokédex use 151 species palettes. Original Game Boy mode displays the game in monochrome.
+On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs and the following Pokémon have separate palettes. For all 151 species, battles use Red Full Color’s opponent fronts and player backs, and the Pokédex uses its front portraits. The sprites use Red Full Color’s species palettes on Game Boy Color. Original Game Boy mode displays the artwork in monochrome. [Portrait artwork and palettes](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93)
 
 All 151 Pokémon can follow you on foot. The party list shows each Pokémon’s walking sprite and uses its field colors on Game Boy Color. Open **POKéMON**, select any party member, and choose **FOLLOW**. Your battle lead stays in place. The game remembers your companion when you reorder the party or save and reload. To return to the first healthy party member, open your chosen companion’s menu and select **AUTO**. [See Lapras follow while Charmander leads in battle](docs/screenshots/Follower_Selection.png)
 
@@ -14,7 +14,7 @@ Apply the BPS patch to a Yellow Legacy v1.0.10 ROM. [Download the patch](patches
 
 Compare all 151 Pokémon in one image, ordered by Pokédex number. Each row shows the opponent’s battle front, the player’s battle back, and the Pokédex portrait. Each group runs left to right from unmodified Yellow Legacy to Red Full Color to this build. [Open the full-resolution sprite comparison](docs/screenshots/Kanto_Sprite_Comparison.png?raw=1)
 
-The gallery compares 15 scenes in Yellow Legacy, Red Full Color, and this build. Bulbasaur currently shows excess orange-red in battle and in the Pokédex. Download the HTML and open it locally to browse all 51 captures. [Screenshot gallery](docs/screenshots/Gallery.html?raw=1) · [Three-way map comparison](docs/screenshots/Kanto.png) · [Follower screenshots](docs/screenshots/Following_Pokemon.png) · [Follower animation](docs/screenshots/Followers_Preview.gif)
+The gallery compares 15 scenes, including Bulbasaur facing Gyarados and Bulbasaur’s Pokédex entry. Download the HTML and open it locally to browse all 51 captures. [Screenshot gallery](docs/screenshots/Gallery.html?raw=1) · [Three-way map comparison](docs/screenshots/Kanto.png) · [Follower screenshots](docs/screenshots/Following_Pokemon.png) · [Follower animation](docs/screenshots/Followers_Preview.gif)
 
 Build this fork with RGBDS 0.6.1 and `make yellow`. Its base is Yellow Legacy v1.0.10, whose unmodified ROM has SHA-1 `2ac87de42afc70ef6016805acb3b206644417f97`. To continue an adventure in a file-based emulator, copy the original battery save and give the copy the same base filename as the new ROM.
 

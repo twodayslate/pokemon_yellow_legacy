@@ -391,3 +391,5 @@ RedPicBack::       INCBIN "gfx/player/redb.pic"
 GreenPicBack::     INCBIN "gfx/player/greenb.pic"
 OldManPicBack::    INCBIN "gfx/battle/oldmanb.pic"
 ProfOakPicBack::   INCBIN "gfx/battle/prof.oakb.pic"
+
+INCLUDE "gfx/red_portraits.asm"
