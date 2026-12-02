@@ -14,6 +14,8 @@ Apply the BPS patch to a Yellow Legacy v1.0.10 ROM. [Download the patch](patches
 
 Compare all 151 Pokémon in one image, ordered by Pokédex number. Each row shows the opponent’s battle front, the player’s battle back, and the Pokédex portrait. Each group runs left to right from unmodified Yellow Legacy to Red Full Color to this build. [Open the full-resolution sprite comparison](docs/screenshots/Kanto_Sprite_Comparison.png?raw=1)
 
+Compare every follower with the artwork Red Full Color uses on its maps. The chart shows front, back and side poses for all 151. Download the animated viewer and open it locally to turn any Pokémon in four directions. [Walking sprite chart](docs/screenshots/Kanto_Walking_Sprites.png?raw=1) · [Animated viewer](docs/screenshots/Walking_Sprites.html?raw=1) · [Six examples in motion](docs/screenshots/Walking_Sprite_Preview.gif)
+
 The gallery compares 15 scenes, including Bulbasaur facing Gyarados and Bulbasaur’s Pokédex entry. Download the HTML and open it locally to browse all 51 captures. [Screenshot gallery](docs/screenshots/Gallery.html?raw=1) · [Three-way map comparison](docs/screenshots/Kanto.png) · [Follower screenshots](docs/screenshots/Following_Pokemon.png) · [Follower animation](docs/screenshots/Followers_Preview.gif)
 
 Build this fork with RGBDS 0.6.1 and `make yellow`. Its base is Yellow Legacy v1.0.10, whose unmodified ROM has SHA-1 `2ac87de42afc70ef6016805acb3b206644417f97`. To continue an adventure in a file-based emulator, copy the original battery save and give the copy the same base filename as the new ROM.
