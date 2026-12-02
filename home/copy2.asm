@@ -192,6 +192,14 @@ CopyScreenTileBufferToVRAM::
 ; Copy wTileMap to the BG Map starting at b * $100.
 ; This is done in thirds of 6 rows, so it takes 3 frames.
 
+	ldh a, [hMapColorActive]
+	and a
+	jr z, .tiles
+	push bc
+	ld c, b
+	farcall ColorExplicitWindow
+	pop bc
+.tiles
 	ld c, 6
 
 	ld hl, $600 * 0

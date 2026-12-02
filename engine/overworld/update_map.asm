@@ -102,7 +102,7 @@ RedrawMapView:
 	ld a, l
 	ldh [hRedrawRowOrColumnDest], a
 	ld a, REDRAW_ROW
-	ldh [hRedrawRowOrColumnMode], a
+	call ScheduleFieldStrip
 	call DelayFrame
 	ld hl, hRedrawMapViewRowOffset
 	inc [hl]

@@ -25,9 +25,18 @@ VBlank::
 	ldh [rWY], a
 .ok
 
+	ldh a, [hMapColorActive]
+	and a
+	jr z, .noAttributes
+	farcall TransferFieldWindowColors
+.noAttributes
 	call AutoBgMapTransfer
 	call VBlankCopyBgMap
-	call RedrawRowOrColumn
+	ldh a, [hRedrawRowOrColumnMode]
+	and a
+	jr z, .noStrip
+	farcall RedrawRowOrColumn
+.noStrip
 	call VBlankCopy
 	call VBlankCopyDouble
 	call UpdateMovingBgTiles
@@ -67,6 +76,11 @@ VBlank::
 	call Audio1_UpdateMusic
 
 	call SerialFunction
+	ldh a, [hMapColorActive]
+	and a
+	jr z, .noFieldWindow
+	farcall PrepareFieldWindowColors
+.noFieldWindow
 
 	ld a, [wVBlankSavedROMBank]
 	ldh [hLoadedROMBank], a
