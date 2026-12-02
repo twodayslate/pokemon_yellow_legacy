@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT = Path.home() / "Downloads/Pokemon_Yellow_Legacy.gbc"
 FOLLOWERS = DEFAULT.with_name("Pokemon_Yellow_Legacy_Classic_Color_Followers.gbc")
 PREVIOUS_FOLLOWERS = "332dcc1931510bc1179899be98f5841250b5ae27f506b92150b2d464303d9d68"
-CURRENT_FOLLOWERS = "ee42de69ab0d41e343b8528ca8f9865514362ab7394df85f96935ca6b95da86f"
+OPTIONS_FOLLOWERS = "ee42de69ab0d41e343b8528ca8f9865514362ab7394df85f96935ca6b95da86f"
+CURRENT_FOLLOWERS = "f6920a8c0099d789c23bf67f1e932628ccd5064620b68c75cfe9ef79176b4e16"
 SLOTS = (0x3E0000, 0x3F0000)
 SECTOR = 65536
 
@@ -77,6 +78,8 @@ PROFILES = {
         "21 b9 c4 11 f7 5b cd 63 17 3e 50 cd b3 3e", True,
     ),
 }
+# The title portrait update left the cartridge hook addresses unchanged.
+PROFILES[OPTIONS_FOLLOWERS] = PROFILES[CURRENT_FOLLOWERS]
 
 
 def sha(data):
@@ -94,7 +97,7 @@ def current_game(source):
         subprocess.run(["make", "-C", str(checkout), "pokeyellow.gbc"], check=True)
     data = rom.read_bytes()
     if sha(data) != CURRENT_FOLLOWERS:
-        raise ValueError("The rebuilt Followers game did not match the Options Save release SHA-256")
+        raise ValueError("The rebuilt Followers game did not match the current release SHA-256")
     return data
 
 

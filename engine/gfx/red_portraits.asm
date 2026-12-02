@@ -1,3 +1,7 @@
+DrawRedTitlePortrait::
+	hlcoord 5, 10
+	jr DrawRedPortrait
+
 DrawRedDexPortrait::
 	ld a, 1
 	ld [wSpriteFlipped], a

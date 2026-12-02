@@ -1,5 +1,13 @@
 # Save verification, December 2, 2026
 
+## Classic title portrait update
+
+The portable release has SHA-256 `c55c56c10274eff390c451882d7a54c15434b311dd6022ac1cdcf8ba69a3d839`. The dedicated Followers release has SHA-256 `6b556ebf783e41261cb353979e7a7945386aa29182c4d5f48277c892eea6ef48`. A clean RGBDS 0.6.1 build and applying the published BPS to Yellow Legacy v1.0.10 produced identical portable ROMs.
+
+PyBoy compared all 16 settled Red title portraits and all 16 Blue title portraits against the corresponding Full Color ROMs. Every pixel in each 56 × 56 portrait matched. To repeat the comparison after building both reference ROMs, run `python3 tools/compare_title_portraits.py pokeyellow_portable.gbc pokeyellow.sym /path/to/pokered-gbc` from the game checkout with PyBoy 2.x installed.
+
+The offline SameBoy cartridge suite passed on the portable and dedicated releases, including Options, cold reload, interrupted writes, corrupt newest records, deletion, box switches, trades and Hall of Fame. These results are from emulation and the simulated flash bus.
+
 ## Music and animation during a flash save
 
 The portable SHA-256 is `c44657168a53457f340aec32e57b06dc5552aaa317843b75ebd3bb24230337dc`. The dedicated Followers SHA-256 is `971a64e0a99e56626370e7541260e5f063790e32ad4107b3f85d7a643810b6f1`.

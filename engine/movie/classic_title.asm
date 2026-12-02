@@ -328,9 +328,8 @@ ClearBothBGMaps:
 LoadTitleMonSprite:
 	ld [wcf91], a
 	ld [wd0b5], a
-	hlcoord 5, 10
 	call GetMonHeader
-	jp LoadFrontSpriteByMonIndex
+	farjp DrawRedTitlePortrait
 
 ClassicTitleCopyMap:
 	ldh [hAutoBGTransferDest + 1], a

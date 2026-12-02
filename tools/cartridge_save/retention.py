@@ -7,13 +7,20 @@ import json
 import struct
 from pathlib import Path
 
-from build import FOLLOWERS, PROFILES, SECTOR, SLOTS, current_game, patch, publish, sha
+from build import FOLLOWERS, PREVIOUS_FOLLOWERS, PROFILES, SECTOR, SLOTS, current_game, patch, publish, sha
 from recover import PAYLOAD, inspect, newest
 
 PROBE = slice(0x3FF0, 0x4000)
 MARKS = {"A": b"YL-SRAM-A-7gH92!", "B": b"YL-SRAM-B-9vQ65?"}
 TAG = b"YL/S29GL032/RAM1"
 TAG_OFFSET = 0x8020
+# These releases were built from the original Followers input before the
+# classic titles switched portraits. Their hashes authenticate the dumped game.
+ARCHIVED_OPTIONS_ROMS = {
+    "96f42259d9ff1ec80983f7284c17abe4fdf16a515fc46db73b24071cd1c39365",
+    "3b76111d02e928bb581a0fcd12d80973da51e3c2da3595af1ff4d20e3e20509d",
+    "c44657168a53457f340aec32e57b06dc5552aaa317843b75ebd3bb24230337dc",
+}
 
 
 def assess(before, written, cold, power_off):
@@ -151,7 +158,10 @@ def main():
         if profile is None:
             parser.error("Unknown source ROM SHA-256")
         portable_rom = patch(source, profile, portable=True)
-        if backup[:0x200000] != portable_rom:
+        installed_game = backup[:0x200000]
+        if sha(source) == PREVIOUS_FOLLOWERS and sha(installed_game) in ARCHIVED_OPTIONS_ROMS:
+            portable_rom = installed_game
+        elif installed_game != portable_rom:
             source = current_game(source)
             portable_rom = patch(source, PROFILES[sha(source)], portable=True)
             # Recognize archived portable builds before the live save display

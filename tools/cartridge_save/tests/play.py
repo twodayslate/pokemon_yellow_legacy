@@ -44,7 +44,7 @@ for name, types in {
     getattr(lib, name).argtypes = types
 rom = args.rom.read_bytes()
 portable = rom[0x143] == 0x80
-live_save = installer.digest(rom) in (installer.AUTO_ROM, installer.RESPONSIVE_DEDICATED)
+live_save = installer.digest(rom) in (installer.RESPONSIVE_PORTABLE | installer.RESPONSIVE_DEDICATED)
 if portable and installer.INSTALL_MARK in rom:
     assert installer.digest(rom) in installer.AUTO_RELEASES, "Installer SHA-256 differs from the built portable ROM"
 image = rom.ljust(0x400000, b"\xff")
@@ -178,7 +178,7 @@ assert code[:2] == b"\xaf\x18" and code[3:5] == b"\x3e\x01" and code[7:9] == b"\
 COMMIT, DELETE = 0x4003, 0x4007
 (p,) = [
     p
-    for p in PROFILES.values()
+    for p in set(PROFILES.values())
     if image[p.trade_address : p.trade_address + 14]
     == bytes.fromhex(p.trade_instructions)[9:] + bytes.fromhex(p.trade_instructions)[:9]
     and image[0x1C * 0x4000 + p.full_save % 0x4000 - 4:
@@ -515,7 +515,7 @@ if portable:
         "PASS enrolled cold boot restores the backup; unmarked older journal ignored; unknown sectors refused",
         flush=True,
     )
-    if installer.digest(rom) == installer.AUTO_ROM:
+    if installer.digest(rom) in installer.RESPONSIVE_PORTABLE:
         # Identical firmware, blank journal: only the installer's board marker
         # distinguishes this save path from the native SRAM tests above.
         image = checked_install(rom, image, seed)
@@ -560,7 +560,7 @@ if live_save:
     assert lib.stat(0) == 0 and flash() == redundant
     lib.stop()
     print("PASS identical save restores missing redundancy and skips flash writes with two valid copies", flush=True)
-if installer.digest(rom) == installer.AUTO_ROM:
+if installer.digest(rom) in installer.RESPONSIVE_PORTABLE:
     start(one, r[1])
     finish_boot()
     assert ram() == r[1] and lib.stat(8) == 0
