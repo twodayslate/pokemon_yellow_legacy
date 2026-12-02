@@ -8,6 +8,10 @@ On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs a
 
 All 151 Pokémon can follow you on foot. Open **POKéMON**, choose **SWITCH**, and move your preferred companion to the first party slot. The next Pokémon with HP takes over if the lead has fainted. Face your companion and press **A** to interact. Starter Pikachu keeps its original expressions. [Walking sprite credits](gfx/followers/CREDITS.md)
 
+Apply the BPS patch to a Yellow Legacy v1.0.10 ROM. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1)
+
+The gallery compares 15 scenes in Yellow Legacy, Red Full Color, and this build. Bulbasaur currently shows excess orange-red in battle and in the Pokédex. Download the HTML and open it locally to browse all 51 captures. [Screenshot gallery](docs/screenshots/Gallery.html?raw=1) · [Three-way map comparison](docs/screenshots/Kanto.png) · [Follower screenshots](docs/screenshots/Following_Pokemon.png) · [Follower animation](docs/screenshots/Followers_Preview.gif)
+
 Build this fork with RGBDS 0.6.1 and `make yellow`. Its base is Yellow Legacy v1.0.10, whose unmodified ROM has SHA-1 `2ac87de42afc70ef6016805acb3b206644417f97`. To continue an adventure in a file-based emulator, copy the original battery save and give the copy the same base filename as the new ROM.
 
 The classic animation, title sequences and artwork come from [pret/pokered](https://github.com/pret/pokered/tree/1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7). The field assignments, map palettes and species colors were adapted from the colorization by FroggestSpirit, Drenn and dannye. [pokered-gbc source](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93)
