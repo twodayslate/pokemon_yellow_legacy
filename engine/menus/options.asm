@@ -1,21 +1,39 @@
+; Carry is set only when the player chooses SAVE. The caller owns the save
+; context (title screen, active adventure or link session).
 DisplayOptionMenu_:
+	ld a, [wOptions]
+	ld [wPendingOptions], a
+	ld a, [wPrinterSettings]
+	ld [wPendingPrinterSettings], a
+	ldh a, [hIntroStyle]
+	ld [wPendingIntroStyle], a
 	call InitOptionsMenu
 .optionMenuLoop
 	call JoypadLowSensitivity
 	ldh a, [hJoy5]
 	and START | B_BUTTON
-	jr nz, .exitOptionMenu
+	jr nz, .cancel
 	call OptionsControl
 	jr c, .dpadDelay
+	ld a, [wOptionsCursorLocation]
+	cp OPTIONS_SAVE
+	jr c, .edit
+	ldh a, [hJoy5]
+	and A_BUTTON
+	jr z, .dpadDelay
+	ld a, [wOptionsCursorLocation]
+	cp OPTIONS_CANCEL ; carry only on SAVE
+	ret
+.edit
 	call GetOptionPointer
-	jr c, .exitOptionMenu
 .dpadDelay
 	call OptionsMenu_UpdateCursorPosition
 	call DelayFrame
 	call DelayFrame
 	call DelayFrame
 	jr .optionMenuLoop
-.exitOptionMenu
+.cancel
+	and a
 	ret
 
 GetOptionPointer:
@@ -37,8 +55,8 @@ OptionMenuJumpTable:
 	dw OptionsMenu_SpeakerSettings
 	dw OptionsMenu_GBPrinterBrightness
 	dw OptionsMenu_IntroStyle
-	dw OptionsMenu_Dummy
-	dw OptionsMenu_Cancel
+DEF OPTIONS_SAVE EQU (@ - OptionMenuJumpTable) / 2
+DEF OPTIONS_CANCEL EQU OPTIONS_SAVE + 1
 
 OptionsMenu_TextSpeed:
 	call GetTextSpeed
@@ -67,10 +85,10 @@ OptionsMenu_TextSpeed:
 	ld a, d
 .save
 	ld b, a
-	ld a, [wOptions]
+	ld a, [wPendingOptions]
 	and $f0
 	or b
-	ld [wOptions], a
+	ld [wPendingOptions], a
 .nonePressed
 	ld b, $0
 	ld hl, TextSpeedStringsPointerTable
@@ -97,7 +115,7 @@ SlowText:
 	db "SLOW@"
 
 GetTextSpeed:
-	ld a, [wOptions]
+	ld a, [wPendingOptions]
 	and $f
 	cp $5
 	jr z, .slowTextOption
@@ -120,13 +138,13 @@ OptionsMenu_BattleAnimations:
 	ldh a, [hJoy5]
 	and D_RIGHT | D_LEFT
 	jr nz, .asm_41d33
-	ld a, [wOptions]
+	ld a, [wPendingOptions]
 	and $80 ; mask other bits
 	jr .asm_41d3b
 .asm_41d33
-	ld a, [wOptions]
+	ld a, [wPendingOptions]
 	xor $80
-	ld [wOptions], a
+	ld [wPendingOptions], a
 .asm_41d3b
 	ld bc, $0
 	sla a
@@ -155,13 +173,13 @@ OptionsMenu_BattleStyle:
 	ldh a, [hJoy5]
 	and D_LEFT | D_RIGHT
 	jr nz, .asm_41d6b
-	ld a, [wOptions]
+	ld a, [wPendingOptions]
 	and $40 ; mask other bits
 	jr .asm_41d73
 .asm_41d6b
-	ld a, [wOptions]
+	ld a, [wPendingOptions]
 	xor $40
-	ld [wOptions], a
+	ld [wPendingOptions], a
 .asm_41d73
 	ld bc, $0
 	sla a
@@ -188,7 +206,7 @@ BattleStyleSetText:
 	db "SET  @"
 
 OptionsMenu_SpeakerSettings:
-	ld a, [wOptions]
+	ld a, [wPendingOptions]
 	and $30
 	swap a
 	ld c, a
@@ -211,12 +229,10 @@ OptionsMenu_SpeakerSettings:
 	ld c, a
 	swap a
 	ld b, a
-	xor a
-	ldh [rNR51], a
-	ld a, [wOptions]
+	ld a, [wPendingOptions]
 	and $cf
 	or b
-	ld [wOptions], a
+	ld [wPendingOptions], a
 .asm_41dca
 	ld b, $0
 	ld hl, SpeakerOptionStringsPointerTable
@@ -272,7 +288,7 @@ OptionsMenu_GBPrinterBrightness:
 	ld a, d
 .asm_41e2e
 	ld b, a
-	ld [wPrinterSettings], a
+	ld [wPendingPrinterSettings], a
 .asm_41e32
 	ld b, $0
 	ld hl, GBPrinterOptionStringsPointerTable
@@ -305,7 +321,7 @@ DarkestPrintText:
 	db "DARKEST @"
 
 Func_41e7b:
-	ld a, [wPrinterSettings]
+	ld a, [wPendingPrinterSettings]
 	and a
 	jr z, .asm_41e93
 	cp $20
@@ -339,7 +355,7 @@ OptionsMenu_IntroStyle:
 	and D_RIGHT | D_LEFT
 	jr z, .display
 	bit 4, a
-	ldh a, [hIntroStyle]
+	ld a, [wPendingIntroStyle]
 	jr nz, .forward
 	add 2
 	jr .wrap
@@ -350,19 +366,9 @@ OptionsMenu_IntroStyle:
 	jr c, .save
 	sub 3
 .save
-	ldh [hIntroStyle], a
-	ld a, BANK(sIntroStyle)
-	call SwitchSRAMBankAndLatchClockData
-	ld hl, sIntroStyleMagic
-	ld [hl], $59
-	inc hl
-	ld [hl], $4c
-	inc hl
-	ldh a, [hIntroStyle]
-	ld [hl], a
-	call PrepareRTCDataAndDisableSRAM
+	ld [wPendingIntroStyle], a
 .display
-	ldh a, [hIntroStyle]
+	ld a, [wPendingIntroStyle]
 	ld c, a
 	ld b, 0
 	ld hl, .names
@@ -381,73 +387,73 @@ OptionsMenu_IntroStyle:
 .red    db "RED   @"
 .blue   db "BLUE  @"
 
-OptionsMenu_Dummy:
-	and a
-	ret
-
-OptionsMenu_Cancel:
-	ldh a, [hJoy5]
-	and A_BUTTON
-	jr nz, .pressedCancel
-	and a
-	ret
-.pressedCancel
-	scf
-	ret
-
 OptionsControl:
 	ld hl, wOptionsCursorLocation
 	ldh a, [hJoy5]
-	cp D_DOWN
-	jr z, .pressedDown
-	cp D_UP
-	jr z, .pressedUp
-	and a
-	ret
-.pressedDown
+	bit BIT_D_DOWN, a
+	jr nz, .down
+	bit BIT_D_UP, a
+	jr nz, .up
+	and D_LEFT | D_RIGHT
+	ret z
 	ld a, [hl]
-	cp $7
-	jr nz, .doNotWrapAround
-	ld [hl], $0
-	scf
-	ret
-.doNotWrapAround
-	cp $5
-	jr c, .regularIncrement
-	ld [hl], $6
-.regularIncrement
+	cp OPTIONS_SAVE
+	ccf
+	ret nc ; a setting handles its own left/right input
+	ldh a, [hJoy5]
+	bit BIT_D_LEFT, a
+	ld [hl], OPTIONS_SAVE
+	jr nz, .moved
+	ld [hl], OPTIONS_CANCEL
+	jr .moved
+.down
+	ld a, [hl]
+	cp OPTIONS_SAVE
+	jr nc, .first
 	inc [hl]
-	scf
-	ret
-.pressedUp
+	jr .moved
+.first
+	ld [hl], 0
+	jr .moved
+.up
 	ld a, [hl]
-	cp $7
-	jr nz, .doNotMoveCursorToPrintOption
-	ld [hl], $5
-	scf
-	ret
-.doNotMoveCursorToPrintOption
 	and a
-	jr nz, .regularDecrement
-	ld [hl], $8
-.regularDecrement
+	jr z, .wrap
+	cp OPTIONS_SAVE
+	jr c, .previous
+	ld [hl], OPTIONS_SAVE - 1
+	jr .moved
+.previous
 	dec [hl]
+	jr .moved
+.wrap
+	ld [hl], OPTIONS_SAVE
+.moved
 	scf
 	ret
 
 OptionsMenu_UpdateCursorPosition:
-	hlcoord 1, 1
-	ld de, SCREEN_WIDTH
-	ld c, 16
-.loop
+	hlcoord 1, 2
+	ld de, SCREEN_WIDTH * 2
+	ld c, OPTIONS_SAVE
+.clear
 	ld [hl], " "
 	add hl, de
 	dec c
-	jr nz, .loop
+	jr nz, .clear
+	ld a, " "
+	ldcoord_a 1, 16
+	ldcoord_a 10, 16
+	ld a, [wOptionsCursorLocation]
+	cp OPTIONS_SAVE
+	hlcoord 1, 16
+	jr z, .draw
+	hlcoord 10, 16
+	jr nc, .draw
 	hlcoord 1, 2
 	ld bc, SCREEN_WIDTH * 2
-	ld a, [wOptionsCursorLocation]
 	call AddNTimes
+.draw
 	ld [hl], "▶"
 	ret
 
@@ -459,13 +465,12 @@ InitOptionsMenu:
 	ld de, AllOptionsText
 	call PlaceString
 	hlcoord 2, 16
-	ld de, OptionMenuCancelText
+	ld de, OptionMenuActionsText
 	call PlaceString
 	xor a
 	ld [wOptionsCursorLocation], a
-	xor a
 	ldh [hJoy5], a
-	ld c, 6 ; the number of options to loop through
+	ld c, OPTIONS_SAVE ; number of editable rows
 .loop
 	push bc
 	call GetOptionPointer ; updates the next option
@@ -489,5 +494,5 @@ AllOptionsText:
 	next "PRINT:"
 	next "INTRO:@"
 
-OptionMenuCancelText:
-	db "CANCEL@"
+OptionMenuActionsText:
+	db "SAVE     CANCEL@"

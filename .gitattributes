@@ -9,6 +9,7 @@
 *.png binary
 *.gif binary
 *.zip binary
+*.gz binary
 *.bps binary
 *.2bpp binary
 *.1bpp binary

@@ -702,6 +702,15 @@ StartMenu_Option::
 	call ClearScreen
 	call UpdateSprites
 	callfar DisplayOptionMenu
+	jr nc, .done
+	ld a, [wd72e]
+	bit 6, a ; full adventure saving is disabled during a link session
+	jr nz, .settingsOnly
+	farcall SaveOptionsAndAdventure
+	jr .done
+.settingsOnly
+	farcall SaveOptionsOnly
+.done
 	call LoadScreenTilesFromBuffer2 ; restore saved screen
 	call LoadTextBoxTilePatterns
 	call UpdateSprites

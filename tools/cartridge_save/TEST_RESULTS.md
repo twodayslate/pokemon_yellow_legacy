@@ -1,0 +1,69 @@
+# Save verification, December 2, 2026
+
+## Classic Color Followers with the Options Save button
+
+| Release | SHA-256 |
+|---|---|
+| Native SRAM | `ee42de69ab0d41e343b8528ca8f9865514362ab7394df85f96935ca6b95da86f` |
+| Portable | `96f42259d9ff1ec80983f7284c17abe4fdf16a515fc46db73b24071cd1c39365` |
+| Dedicated red cart | `f1b078baf6b604b4b047d3e880296e2a3353af5716ea9a20043591c84287e418` |
+
+SameBoy executed the game ROM through the title and in-game Options menus. The test cartridge counted writes to the SRAM address range and flash commands. Results for the Options Save release follow.
+
+| Check | Observed result |
+|---|---|
+| Arrow input | Tapping and holding Left or Right changed the displayed intro. Editing options and moving the cursor issued zero SRAM writes and zero flash commands. |
+| Cancel | CANCEL, B and Start discarded changes. Reopening the menu showed the previous preferences. Declining the adventure overwrite prompt also discarded the edits. |
+| Title menu | SAVE committed once. New Game remained the only adventure choice on a fresh file. On an existing adventure, the adventure data and checksum stayed intact. Red and the changed text speed loaded after a cold boot. |
+| Field menu | The active display tile map contained “Saving” when the simulated erase began. The save confirmation appeared after the record completed. A cold Continue restored the changed player position. The restricted Cable Club path saved only preferences. |
+| Ordinary SRAM | Preferences survived cold restarts on simulated Game Boy and Game Boy Color with retained SRAM. Both issued zero NOR commands. |
+| Compatibility | The Followers fixture made with the previous three-byte intro format loaded and saved. Normal saving, interrupted commits, corrupt newest records, and intentional deletion passed on both flash-capable ROMs. |
+
+Applying the distributed BPS file to Yellow Legacy v1.0.10 reproduced the portable SHA-256 above. Both 2 MiB outputs passed the Chromatic installer's offline file check. These tests used emulation and a simulated flash bus. Physical cartridge timing and retention remain unverified.
+
+## Earlier portable Classic Color Followers edition
+
+The 2 MiB output SHA-256 is `3b249cc96726b1352edfbb331bca2124ddf9e1dfcd6e13217fe1407b660ec210`. RGBDS 0.6.1 and 1.0.4 produced identical bytes from the original Followers input. The existing installer's offline file check passed.
+
+| Check | Observed result |
+|---|---|
+| Native SRAM | In-game save and cold reload passed in SameBoy on a DMG with 2 MiB mapped, a CGB with a 2 MiB mirror, and a CGB with an unenrolled 4 MiB board. The simulated bus saw zero NOR unlocks, erases or writes. |
+| Battery-test screen | On both emulated models, Select + B displayed the current mark without changing SRAM. Pressing A verified mark A, then a separate visit verified B. Only the 16 spare bytes could differ. Retained SRAM showed its mark on cold boot; deliberately lost SRAM showed NONE. |
+| Flash activation | The offline helper refused retained SRAM, a warm-only restart, or a failed probe write. A simulated lost-SRAM result prepared a same-board snapshot with two verified copies of the pre-test save. A cold boot loaded that adventure. An unenrolled old journal left native SRAM intact, and the helper rejected an unknown occupied sector. |
+| Legacy migration | When the previous journal and SRAM differed, the helper required an explicit choice. Each choice recovered the selected full payload and preserved all bytes outside the reserved sectors. |
+| Enrolled writer | The portable game passed the in-game save/reload, interrupted erase/program, corrupt newest record, deletion and interrupted deletion, rollover, PC box, post-trade, Hall of Fame, intro preference and incorrect-chip tests. |
+
+The cartridge bus and power loss were simulated. No physical cartridge access, writes, power cycles or battery-retention verdict for the user's board were part of this run. [Portable build and test instructions](PORTABLE.md)
+
+## Earlier dedicated red-cart editions
+
+
+The three red-cart outputs were built independently from the three SHA-256-identified inputs. A second build produced identical output bytes for each edition. The ordinary SRAM outputs matched the respective original ROMs byte for byte. The [build guide](README.md) lists all six hashes and the commands to repeat the checks.
+
+## SameBoy CGB CPU with simulated cartridge flash
+
+| Check | Observed result |
+|---|---|
+| In-game Save and cold reload | Passed on all three. Used START → SAVE, observed the save confirmation, and started a new emulator with all 32 KiB of SRAM overwritten. The real boot hook restored all 32,768 bytes. Continue loaded the saved player, map and coordinates, and the overworld START menu opened. |
+| Interrupted save with both sectors previously occupied | Passed on all three. Simulated a partial sector erase, interrupted the first and middle payload programming operations, and interrupted the penultimate and final programming operations. In every case a fresh console restored the preceding generation byte for byte. |
+| Corrupt newest copy | Passed on all three. Separately damaged a payload byte, generation, CRC and completion marker in the newer sector. Each cold boot recovered the older copy. |
+| Intentional deletion | Passed on all three. Ran the original ClearSAV routine. Both committed payloads became 32 KiB of 0xFF. The next boot showed New Game without Continue. Corrupting the newest deletion record still restored an empty save. |
+| Interrupted deletion | Passed on all three. A cut during the first erase retained the preceding save. A cut during the second erase recovered the already committed deletion. |
+| Empty journal and generation rollover | Passed on all three. Blank flash preserved an existing SRAM image. Generation 0 correctly followed generation 65535. |
+| PC box change | Passed on all three. Ran the native post-confirmation switch from box 1 to box 7 and verified changes in both box SRAM banks against the committed snapshot. |
+| Link trade | Passed on all three. Ran the native post-trade party save from its call site. The snapshot contained the updated party before execution reached the completion text. A second console and live link were outside this test. |
+| Hall of Fame | Passed on all three. The induction writer committed the supplied team to the correct offset of SRAM bank 0. |
+| Intro preference | Passed on Classic Color and Followers. The Options routine changed Yellow to Red and committed the independent SRAM preference. |
+| Unrecognized chip | Passed on all three. The writer displayed FLASH ERROR and issued zero program/erase operations. |
+
+The fixture was generated in an emulator. The flash model implements the observed ID/unlock protocol, 1-to-0 byte programming, sector erase, status polling and deliberate partial operations. It rejects writes outside the two sectors and counts unexpected reads while flash is busy. Timing and analog power-failure behavior on the actual PCB remain unmeasured.
+
+## Other offline checks
+
+- **Standard saves.** PyBoy ran the original SRAM save and load routines on all three input ROMs. A fresh instance loaded the saved player name and rejected a deliberately corrupted game checksum.
+- **Installer.** The existing installer's offline `--check` passed for all three outputs. Exercising the pinned FlashGBX sector planner with the installed profile and a 2 MiB input selected 39 sectors from 0x000000 through 0x1FFFFF. It selected sector erase. The two journal sectors start at 0x3E0000 and 0x3F0000. This was an offline check of the installer and backend.
+- **Recovery.** The offline extractor selected generation 0 over generation 65535 in a constructed full-chip backup. The extracted file matched the 32 KiB fixture byte for byte. Both archived physical-cart images had entirely erased journal sectors. The Red backup's original save windows also contained only 0xFF.
+
+## Physical cartridge
+
+No hardware access, flash programming, live SRAM write, USB disconnection or power cycling was performed in this task. Battery retention, live SRAM contents, end-to-end saving on the physical PCB and a physical reinstall remain unverified. The attached guide describes the backup and power-off procedure for an explicitly authorized hardware test.

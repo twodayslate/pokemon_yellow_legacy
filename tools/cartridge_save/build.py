@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Build an offline, hash-locked Yellow Legacy cartridge image."""
+
+import argparse
+import hashlib
+import os
+import struct
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import NamedTuple
+
+ROOT = Path(__file__).resolve().parent
+DEFAULT = Path.home() / "Downloads/Pokemon_Yellow_Legacy.gbc"
+FOLLOWERS = DEFAULT.with_name("Pokemon_Yellow_Legacy_Classic_Color_Followers.gbc")
+PREVIOUS_FOLLOWERS = "332dcc1931510bc1179899be98f5841250b5ae27f506b92150b2d464303d9d68"
+CURRENT_FOLLOWERS = "ee42de69ab0d41e343b8528ca8f9865514362ab7394df85f96935ca6b95da86f"
+SLOTS = (0x3E0000, 0x3F0000)
+SECTOR = 65536
+
+
+class Profile(NamedTuple):
+    name: str
+    boot_call: int
+    dma: int
+    full_save: int  # Immediately after SaveSAVtoSRAM2's final CALL/RET
+    pad: int  # Immediately after ClearSAV's final CALL/RET
+    close: int
+    style_close: int  # zero for stock
+    hall: int
+    trade_address: int
+    trade_instructions: str
+    options_save: bool = False
+
+
+PROFILES = {
+    "ef8908fe2650f671160c89cebf4e361aa79a81ddca63e23eb9cd3132adb5c893": Profile(
+        "Yellow Legacy v1.0.10",
+        0x1CFB,
+        0x4A84,
+        0x7B06,
+        0x7E06,
+        0x7E1F,
+        0,
+        0x7DA3,
+        0x5AC8,
+        "21 b9 c4 11 f3 5a cd 2f 17 3e 50 cd b7 3e",
+    ),
+    "7c96e29e02ab49258bc9c8a586f245e7efa6abc2e016e8241be5a364303129fb": Profile(
+        "Classic Color",
+        0x1CCE,
+        0x4AC3,
+        0x602C,
+        0x632C,
+        0x6345,
+        0x3E9D,
+        0x62C9,
+        0x5B7F,
+        "21 b9 c4 11 aa 5b cd 58 17 3e 50 cd a8 3e",
+    ),
+    PREVIOUS_FOLLOWERS: Profile(
+        "Classic Color Followers (4546dec)",
+        0x1CD9,
+        0x4AC9,
+        0x5FC6,
+        0x62C6,
+        0x62DF,
+        0x3EA8,
+        0x6263,
+        0x5BCC,
+        "21 b9 c4 11 f7 5b cd 63 17 3e 50 cd b3 3e",
+    ),
+    CURRENT_FOLLOWERS: Profile(
+        "Classic Color Followers (Options Save)",
+        0x1CD9, 0x4AC9, 0x6089, 0x6389, 0x63A2, 0, 0x6326, 0x5BCC,
+        "21 b9 c4 11 f7 5b cd 63 17 3e 50 cd b3 3e", True,
+    ),
+}
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def current_game(source):
+    if sha(source) != PREVIOUS_FOLLOWERS:
+        return source
+    # The menu is native game code. Use the exact rebuilt edition when the
+    # previous, verified Followers ROM is supplied to the cartridge builder.
+    checkout = ROOT.parents[1]
+    rom = checkout / "pokeyellow.gbc"
+    if not rom.exists() or sha(rom.read_bytes()) != CURRENT_FOLLOWERS:
+        subprocess.run(["make", "-C", str(checkout), "pokeyellow.gbc"], check=True)
+    data = rom.read_bytes()
+    if sha(data) != CURRENT_FOLLOWERS:
+        raise ValueError("The rebuilt Followers game did not match the Options Save release SHA-256")
+    return data
+
+
+def publish(out, data):
+    # Link a complete, flushed file into place without overwriting any backup.
+    with tempfile.NamedTemporaryFile(dir=out.parent) as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+        os.link(f.name, out)
+
+
+def offset(bank, address):
+    return bank * 0x4000 + address % 0x4000
+
+
+def patch(original, profile, portable=False):
+    data = bytearray(original)
+    if len(data) != 0x200000 or data[0x147:0x14A] != bytes([0x1B, 6, 3]):
+        raise ValueError("Unsupported geometry; expected 2 MiB MBC5 + 32 KiB SRAM")
+    with tempfile.TemporaryDirectory() as temp:
+        t = Path(temp)
+        defines = {
+            "ORIGINAL_DMA": profile.dma,
+            "ORIGINAL_CLOSE": profile.close,
+            "ORIGINAL_HALL": profile.hall,
+            "HAS_STYLE": bool(profile.style_close),
+            "ORIGINAL_STYLE_CLOSE": profile.style_close,
+            "PORTABLE": portable,
+        }
+        args = [f"-D{k}={int(v)}" for k, v in defines.items()]
+        if portable:
+            # Uppercase letters from the verified input's native 1bpp font.
+            (t / "letters.1bpp").write_bytes(original[0x10600 : 0x10600 + 26 * 8])
+            args += ["-I", str(t) + "/", "-I", str(ROOT) + "/"]
+        subprocess.run(
+            [
+                os.environ.get("RGBASM", "rgbasm"),
+                *args,
+                "-o",
+                t / "journal.o",
+                ROOT / "journal.asm",
+            ],
+            check=True,
+        )
+        subprocess.run(
+            [
+                os.environ.get("RGBLINK", "rgblink"),
+                "-o",
+                t / "overlay",
+                "-n",
+                t / "symbols",
+                t / "journal.o",
+            ],
+            check=True,
+        )
+        overlay = (t / "overlay").read_bytes()
+        symbols = {}
+        for line in (t / "symbols").read_text().splitlines():
+            words = line.split()
+            if len(words) == 2 and ":" in words[0]:
+                symbols[words[1]] = tuple(int(v, 16) for v in words[0].split(":"))
+
+    def install(begin, end):
+        bank, addr = symbols[begin]
+        endbank, stop = symbols[end]
+        if bank != endbank or not 0x4000 <= addr < stop <= 0x8000:
+            raise ValueError(f"Overlay bounds: {begin}")
+        a = offset(bank, addr)
+        b = a + stop - addr
+        if any(data[a:b]):
+            raise ValueError(f"Occupied overlay region: {begin}")
+        data[a:b] = overlay[a:b]
+
+    def hook(bank, addr, old, label, tail=False):
+        i = offset(bank, addr)
+
+        def call(n):
+            return b"\xcd" + struct.pack("<H", n)
+
+        expected = call(old) + (b"\xc9" if tail else b"")
+        if data[i : i + len(expected)] != expected or symbols[label][0] != (
+            1 if bank == 0 else bank
+        ):
+            raise ValueError(f"Unexpected hook at {bank:02x}:{addr:04x}")
+        data[i : i + 3] = call(symbols[label][1])
+
+    install("Payload", "PayloadEnd")
+    install("BootWrapper", "BootWrapperEnd")
+    install("SaveWrapper", "SaveWrappersEnd")
+    hook(0, profile.boot_call, profile.dma, "BootWrapper")
+    hook(0x1C, profile.full_save - 4, profile.close, "SaveWrapper", True)
+    hook(0x1C, profile.pad - 4, profile.close, "DeleteWrapper", True)
+    # Only the Hall of Fame write calls this wrapper. Its read/display path
+    # shares a copy routine with the writer and must never trigger an erase.
+    i = offset(0x1C, 0x4273)
+    if data[i : i + 6] != b"\x21" + struct.pack("<H", profile.hall) + b"\x06\x1c\xc7":
+        raise ValueError("Unexpected Hall of Fame call")
+    data[i + 1 : i + 3] = struct.pack("<H", symbols["HallWrapper"][1])
+    # Complete the existing party save before displaying "Trade completed!".
+    i = profile.trade_address
+    expected = bytes.fromhex(profile.trade_instructions)
+    if data[i : i + 14] != expected:
+        raise ValueError("Unexpected trade completion call")
+    data[i : i + 14] = expected[9:] + expected[:9]
+    if profile.style_close:
+        install("StyleWrapper", "StyleWrapperEnd")
+        hook(0x10, 0x5E6B - 3, profile.style_close, "StyleWrapper")
+    if not portable:
+        data[0x143] = 0xC0  # The dedicated edition requires Color WRAM.
+    data[0x14D] = (-sum(data[0x134:0x14D]) - 25) & 255
+    data[0x14E:0x150] = bytes(2)
+    data[0x14E:0x150] = struct.pack(">H", sum(data) & 65535)
+    return bytes(data)
+
+
+def build():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rom", type=Path, nargs="?")
+    parser.add_argument(
+        "--mode", choices=("sram", "red-cart", "portable"), default="sram"
+    )
+    parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--inspect-dump",
+        type=Path,
+        help="Check a baseline full-chip dump for erased journal sectors, offline",
+    )
+    a = parser.parse_args()
+    rom = (a.rom or (FOLLOWERS if a.mode == "portable" else DEFAULT)).expanduser()
+    original = rom.read_bytes()
+    hashed = sha(original)
+    if hashed not in PROFILES:
+        parser.error(f"Unknown ROM SHA-256 {hashed}; no changes written")
+    if a.inspect_dump:
+        dump = a.inspect_dump.read_bytes()
+        if len(dump) != 0x400000 or any(
+            dump[s : s + SECTOR] != b"\xff" * SECTOR for s in SLOTS
+        ):
+            parser.error(
+                "Baseline dump does not contain two erased journal sectors; preserve it for recovery"
+            )
+        print("Erased sectors verified in baseline dump", sha(dump))
+    print(PROFILES[hashed].name, hashed)
+    if a.mode == "sram" and a.output is None:
+        print("Standard SRAM image ready:", rom)
+        return
+    suffix = "_PortableSave.gbc" if a.mode == "portable" else "_RedCart_FlashSave.gbc"
+    out = a.output or rom.with_name(rom.stem + suffix)
+    if a.mode != "sram":
+        original = current_game(original)
+        if sha(original) != hashed:
+            hashed = sha(original)
+            print("Building from updated source:", PROFILES[hashed].name, hashed)
+    data = (
+        original
+        if a.mode == "sram"
+        else patch(original, PROFILES[hashed], a.mode == "portable")
+    )
+    if out.resolve() == rom.resolve():
+        parser.error("Choose a distinct output path")
+    if out.exists():
+        if out.read_bytes() != data:
+            parser.error(
+                "Output already exists with different content; choose another path"
+            )
+    else:
+        # Publish only the finished file, never replace an existing file.
+        publish(out, data)
+    print(out, sha(data))
+
+
+if __name__ == "__main__":
+    build()

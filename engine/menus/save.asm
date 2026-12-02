@@ -133,31 +133,51 @@ LoadSAVIgnoreBadCheckSum:
 	jp LoadSAV2
 
 SaveSAV:
+	call ConfirmAdventureSave
+	ret nz
+SaveConfirmedAdventure:
+	call ShowSavingText
+	call SaveSAVtoSRAM
+	ld hl, GameSavedText
+	jr ShowSaveConfirmation
+
+; The normal overwrite dialog and save information box use menu scratch RAM.
+; Keep the staged choices on the stack until the player accepts.
+SaveOptionsAndAdventure:
+	call GetPendingOptions
+	push bc
+	push de
+	call ClearScreen
+	call ConfirmAdventureSave
+	pop de
+	pop bc
+	ret nz
+	call ApplyPendingOptions
+	jr SaveConfirmedAdventure
+
+ConfirmAdventureSave:
 	farcall PrintSaveScreenText
-	ld c, 10
-	call DelayFrames
-	; ld hl, WouldYouLikeToSaveText
-	; call SaveSAVConfirm
-	; and a   ;|0 = Yes|1 = No|
-	; ret nz
-	ld c, 10
+	ld c, 20
 	call DelayFrames
 	ld a, [wSaveFileStatus]
 	cp $1
-	jr z, .save
+	ret z
 	call SAVCheckRandomID
-	jr z, .save
+	ret z
 	ld hl, OlderFileWillBeErasedText
-	call SaveSAVConfirm
-	and a
-	ret nz
-.save
-	call SaveSAVtoSRAM
-	; ld hl, SavingText
-	; call PrintText
-	; ld c, 128
-	; call DelayFrames
-	ld hl, GameSavedText
+	jp SaveSAVConfirm
+
+SaveOptionsOnly:
+	call GetPendingOptions
+	call ApplyPendingOptions
+	call ShowSavingText
+	call EnableSRAMAndLatchClockData
+	ld a, BANK(sIntroStyle)
+	ld [MBC1SRamBank], a
+	call WriteMenuPreferences
+	call FinishSAVtoSRAM
+	ld hl, OptionsSavedText
+ShowSaveConfirmation:
 	call PrintText
 	ld c, 10
 	call DelayFrames
@@ -165,8 +185,86 @@ SaveSAV:
 	call PlaySoundWaitForCurrent
 	call WaitForSoundToFinish
 	ld c, 10
-	call DelayFrames
+	jp DelayFrames
+
+ShowSavingText:
+	ld hl, SavingText
+	call PrintText
+	; The screen is uploaded over three VBlanks. Finish the transfer before
+	; the cartridge writer masks interrupts.
+	jp Delay3
+
+GetPendingOptions:
+	ld a, [wPendingOptions]
+	ld b, a
+	ld a, [wPendingPrinterSettings]
+	ld c, a
+	ld a, [wPendingIntroStyle]
+	ld d, a
 	ret
+
+ApplyPendingOptions:
+	ld a, [wOptions]
+	xor b
+	and %00110000
+	jr z, .audioReady
+	xor a
+	ldh [rNR51], a
+.audioReady
+	ld a, b
+	ld [wOptions], a
+	ld a, c
+	ld [wPrinterSettings], a
+	ld a, d
+	ldh [hIntroStyle], a
+	ret
+
+; Bank 1 is already open. Keep these bytes outside the adventure checksum so
+; the title menu can save preferences without creating or modifying a game.
+WriteMenuPreferences:
+	ld hl, sIntroStyleMagic
+	ld a, $59
+	ld [hli], a
+	ld a, $4c
+	ld [hli], a
+	ldh a, [hIntroStyle]
+	ld [hli], a
+	ld a, $4f
+	ld [hli], a
+	ld a, $50
+	ld [hli], a
+	ld a, [wOptions]
+	ld [hli], a
+	ld a, [wPrinterSettings]
+	ld [hl], a
+	ret
+
+LoadMenuPreferences:
+	call EnableSRAMAndLatchClockData
+	ld a, BANK(sOptionsMagic)
+	ld [MBC1SRamBank], a
+	ld hl, sIntroStyleMagic
+	ld a, [hli]
+	cp $59
+	jr nz, .done
+	ld a, [hli]
+	cp $4c
+	jr nz, .done
+	inc hl ; sIntroStyle
+	ld a, [hli]
+	cp $4f
+	jr nz, .done
+	ld a, [hli]
+	cp $50
+	jr nz, .done
+	ld a, [hli]
+	ld [wOptions], a
+	ld a, [hl]
+	ld [wPrinterSettings], a
+	ld a, 1
+	ld [wOptionsInitialized], a
+.done
+	jp DisableSRAMAndPrepareClockData
 
 SaveSAVConfirm:
 	call PrintText
@@ -176,15 +274,20 @@ SaveSAVConfirm:
 	ld [wTextBoxID], a
 	call DisplayTextBoxID ; yes/no menu
 	ld a, [wCurrentMenuItem]
+	and a ; callers inspect Z after restoring the drafted settings
 	ret
 
 ; WouldYouLikeToSaveText:
 ; 	text_far _WouldYouLikeToSaveText
 ; 	text_end
 
-; SavingText:
-; 	text_far _SavingText
-; 	text_end
+SavingText:
+	text "Saving..."
+	done
+
+OptionsSavedText:
+	text "Options saved!"
+	done
 
 GameSavedText:
 	text_far _GameSavedText
@@ -198,6 +301,7 @@ SaveSAVtoSRAM0:
 	call EnableSRAMAndLatchClockData
 	ld a, $1
 	ld [MBC1SRamBank], a
+	call WriteMenuPreferences
 	ld hl, wPlayerName
 	ld de, sPlayerName
 	ld bc, NAME_LENGTH
@@ -262,6 +366,7 @@ SaveSAVtoSRAM2:
 	ld bc, sGameDataEnd - sGameData
 	call SAVCheckSum
 	ld [sMainDataCheckSum], a
+FinishSAVtoSRAM:
 	call DisableSRAMAndPrepareClockData
 	ret
 

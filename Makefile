@@ -42,12 +42,18 @@ RGBLINK ?= $(RGBDS)rgblink
 .SECONDEXPANSION:
 .PRECIOUS:
 .SECONDARY:
-.PHONY: all yellow yellow_debug clean tidy compare tools
+.PHONY: all yellow yellow_debug yellow_portable clean tidy compare tools
 
 all: $(roms)
 yellow:       pokeyellow.gbc
 yellow_debug: pokeyellow_debug.gbc
 yellow_vc:    pokeyellow.patch
+yellow_portable: pokeyellow_portable.gbc
+
+pokeyellow_portable.gbc: pokeyellow.gbc tools/cartridge_save/build.py tools/cartridge_save/journal.asm tools/cartridge_save/battery_test.asm
+	@set -e; tmp=$$(mktemp -d .portable-build.XXXXXX); trap 'rm -rf "$$tmp"' EXIT; \
+	  RGBASM="$(RGBASM)" RGBLINK="$(RGBLINK)" python3 tools/cartridge_save/build.py "$<" --mode portable --output "$$tmp/$@"; \
+	  mv -f "$$tmp/$@" "$@"
 
 clean: tidy
 	find gfx \
@@ -61,6 +67,7 @@ clean: tidy
 
 tidy:
 	$(RM) $(roms) \
+	      pokeyellow_portable.gbc \
 	      $(roms:.gbc=.sym) \
 	      $(roms:.gbc=.map) \
 	      $(patches) \

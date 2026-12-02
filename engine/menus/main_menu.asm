@@ -6,9 +6,11 @@ MainMenu:
 	inc a
 	ld [wSaveFileStatus], a
 	call CheckForPlayerNameInSRAM
-	jr nc, .mainMenuLoop
+	jr nc, .loadOptions
 
 	predef LoadSAV
+.loadOptions
+	farcall LoadMenuPreferences
 
 .mainMenuLoop
 	ld c, 20
@@ -83,6 +85,8 @@ MainMenu:
 	cp 1
 	jp z, StartNewGame
 	call DisplayOptionMenu
+	jp nc, .mainMenuLoop
+	farcall SaveOptionsOnly
 	ld a, 1
 	ld [wOptionsInitialized], a
 	jp .mainMenuLoop

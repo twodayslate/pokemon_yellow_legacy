@@ -158,3 +158,7 @@ If you have different projects that require different versions of `rgbds`, it mi
 ```bash
 make RGBDS=rgbds-0.6.1/ yellow
 ```
+
+## Classic Color Followers portable save build
+
+Run `make yellow_portable` to build `pokeyellow_portable.gbc`. It includes a Select + B power-off SRAM test and an optional flash journal for the identified red cartridge. [Build and cartridge instructions](tools/cartridge_save/PORTABLE.md)

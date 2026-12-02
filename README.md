@@ -2,7 +2,7 @@
 
 ## Classic openings and Game Boy Color edition
 
-In **OPTION → INTRO**, press Left or Right to choose **YELLOW**, **RED**, or **BLUE**. The choice is stored immediately in cartridge RAM, even before starting an adventure. Return from the main menu with B to see the selected title. Reset to see its full opening movie. Yellow is the default.
+In **OPTION → INTRO**, press Left or Right to choose **YELLOW**, **RED**, or **BLUE**. On the bottom row, choose **SAVE** and press **A** to keep your changes. **CANCEL** or **B** discards them. Saving from the title menu stores your preferences. Saving during an adventure also saves your progress. Return from the main menu with **B** to see the selected title, or reset to see its full opening movie. Yellow is the default.
 
 On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs and the following Pokémon have separate palettes. For all 151 species, battles use Red Full Color’s opponent fronts and player backs, and the Pokédex uses its front portraits. The sprites use Red Full Color’s species palettes on Game Boy Color. Original Game Boy mode displays the artwork in monochrome. [Portrait artwork and palettes](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93)
 
@@ -10,7 +10,7 @@ All 151 Pokémon can follow you on foot. The party list shows each Pokémon’s 
 
 If your companion faints, the first healthy party member walks with you until your companion recovers. Depositing, trading away, or leaving your companion at Day Care returns following to **AUTO**. Face your follower and press **A** to interact. Starter Pikachu keeps its original expressions. [Walking sprite credits](gfx/followers/CREDITS.md)
 
-Apply the BPS patch to a Yellow Legacy v1.0.10 ROM. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1)
+Apply the BPS patch to a Yellow Legacy v1.0.10 ROM to get the portable edition. It uses ordinary SRAM by default and supports flash saving on the identified red reproduction cartridge after enrollment. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1) · [Cartridge save instructions](tools/cartridge_save/PORTABLE.md)
 
 Compare all 151 Pokémon in one image, ordered by Pokédex number. Each row shows the opponent’s battle front, the player’s battle back, and the Pokédex portrait. Each group runs left to right from unmodified Yellow Legacy to Red Full Color to this build. [Open the full-resolution sprite comparison](docs/screenshots/Kanto_Sprite_Comparison.png?raw=1)
 
@@ -18,7 +18,7 @@ Compare every follower with the artwork Red Full Color uses on its maps. The cha
 
 The gallery compares 15 scenes, including Bulbasaur facing Gyarados and Bulbasaur’s Pokédex entry. Download the HTML and open it locally to browse all 51 captures. [Screenshot gallery](docs/screenshots/Gallery.html?raw=1) · [Three-way map comparison](docs/screenshots/Kanto.png) · [Follower screenshots](docs/screenshots/Following_Pokemon.png) · [Follower animation](docs/screenshots/Followers_Preview.gif)
 
-Build this fork with RGBDS 0.6.1 and `make yellow`. Its base is Yellow Legacy v1.0.10, whose unmodified ROM has SHA-1 `2ac87de42afc70ef6016805acb3b206644417f97`. To continue an adventure in a file-based emulator, copy the original battery save and give the copy the same base filename as the new ROM.
+Build the distributed ROM with RGBDS 0.6.1 and `make yellow_portable`. Use `make yellow` for the native SRAM-only build. Its base is Yellow Legacy v1.0.10, whose unmodified ROM has SHA-1 `2ac87de42afc70ef6016805acb3b206644417f97`. To continue an adventure in a file-based emulator, copy the original battery save and give the copy the same base filename as the new ROM.
 
 The classic animation, title sequences and artwork come from [pret/pokered](https://github.com/pret/pokered/tree/1982c0c7c5fee5ce28c6e3406cca1f4dc6b2b9c7). The field assignments, map palettes and species colors were adapted from the colorization by FroggestSpirit, Drenn and dannye. [pokered-gbc source](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93)
 

@@ -26,6 +26,11 @@ sMainDataCheckSum:: db
 ; Independent of the adventure checksum so Options works before New Game.
 sIntroStyleMagic:: dw
 sIntroStyle:: db
+; Optional extension for preferences saved from the title screen. Older saves
+; still use the adventure options and the original three-byte intro record.
+sOptionsMagic:: dw
+sSavedOptions:: db
+sSavedPrinterSettings:: db
 
 
 ; The PC boxes will not fit into one SRAM bank,

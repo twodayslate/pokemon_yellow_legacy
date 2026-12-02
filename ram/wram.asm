@@ -1031,8 +1031,10 @@ wSwappedMenuItem::
 ; 1 = bite
 ; 2 = no fish on map
 wRodResponse::
-wOptionsCursorLocation::
-	db
+wOptionsCursorLocation:: db
+wPendingOptions:: db
+wPendingPrinterSettings:: db
+wPendingIntroStyle:: db
 
 NEXTU
 wTitleScreenScene:: db

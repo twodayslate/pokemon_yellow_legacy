@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Evaluate the game's cold-boot SRAM test and prepare an opt-in red-cart image offline."""
+
+import argparse
+import binascii
+import json
+import struct
+from pathlib import Path
+
+from build import FOLLOWERS, PROFILES, SECTOR, SLOTS, current_game, patch, publish, sha
+from recover import PAYLOAD, inspect, newest
+
+PROBE = slice(0x3FF0, 0x4000)
+MARKS = {"A": b"YL-SRAM-A-7gH92!", "B": b"YL-SRAM-B-9vQ65?"}
+TAG = b"YL/S29GL032/RAM1"
+TAG_OFFSET = 0x8020
+
+
+def assess(before, written, cold, power_off):
+    if len(before) != PAYLOAD:
+        raise ValueError(
+            "Expected the original 32 KiB SRAM backup from before the test"
+        )
+    if not power_off or written == "FAILED":
+        return "inconclusive"
+    expected = "B" if before[PROBE] == MARKS["A"] else "A"
+    if written != expected:
+        raise ValueError(
+            "The verified on-screen write disagrees with the pre-test SRAM backup"
+        )
+    return "retained" if written == cold else "lost"
+
+
+def stage(backup, original_sram, portable_rom, chip, save_source=None):
+    geometry = [
+        {"sectors": 8, "bytes_per_sector": 8192},
+        {"sectors": 63, "bytes_per_sector": 65536},
+    ]
+    if (
+        chip.get("id_hex"),
+        chip.get("capacity_bytes"),
+        chip.get("primary_command_set"),
+        chip.get("erase_regions"),
+    ) != ("01 7E 1A 00", 0x400000, 2, geometry):
+        raise ValueError(
+            "This enrollment is only for the identified bottom-boot S29GL032 board"
+        )
+    if len(backup) != 0x400000 or len(original_sram) != PAYLOAD:
+        raise ValueError(
+            "Expected a full 4 MiB flash backup and a pre-test 32 KiB SRAM backup"
+        )
+    if len(portable_rom) != 0x200000 or backup[:0x200000] != portable_rom:
+        raise ValueError(
+            "Use a current full-chip dump taken after installing the matching 2 MiB portable game"
+        )
+    for base in SLOTS:
+        sector = backup[base : base + SECTOR]
+        if sector[TAG_OFFSET : TAG_OFFSET + len(TAG)] == TAG:
+            raise ValueError(
+                "This board is already enrolled; use the ordinary 2 MiB game for reinstalls"
+            )
+        # Never claim a sector containing unrelated data, including after a
+        # recognizable legacy record. Preserve all such bytes for recovery.
+        if sector != b"\xff" * SECTOR and not (
+            inspect(backup, base)
+            and sector[PAYLOAD + 9 :] == b"\xff" * (SECTOR - PAYLOAD - 9)
+        ):
+            raise ValueError(f"Sector 0x{base:06X} contains unrecognized data")
+    prior = newest(backup)
+    if prior and prior[1] != original_sram and not save_source:
+        raise ValueError(
+            "The SRAM and previous journal differ. Choose --save-source sram or journal."
+        )
+    if save_source == "journal" and prior is None:
+        raise ValueError("No valid previous journal record to import")
+    payload = prior[1] if save_source == "journal" else original_sram
+    generation = prior[0] if prior else 0
+    result = bytearray(backup)
+    for base in SLOTS:
+        generation = (generation + 1) & 65535
+        g = struct.pack("<H", generation)
+        crc = struct.pack("<H", binascii.crc_hqx(g + payload, 0xFFFF))
+        result[base : base + PAYLOAD + 9] = payload + b"YLS1" + g + crc + b"\xa5"
+        result[base + TAG_OFFSET : base + TAG_OFFSET + len(TAG)] = TAG
+        if inspect(result, base) != (generation, payload):
+            raise ValueError("Failed to verify prepared record")
+    return bytes(result)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--before", type=Path, required=True, help="Original 32 KiB SRAM backup"
+    )
+    parser.add_argument(
+        "--written",
+        choices=("A", "B", "FAILED"),
+        required=True,
+        help="Mark verified after pressing A",
+    )
+    parser.add_argument(
+        "--cold",
+        choices=("A", "B", "NONE"),
+        required=True,
+        help="Mark shown at next boot before pressing A",
+    )
+    parser.add_argument(
+        "--usb-off",
+        action="store_true",
+        help="Confirm same cartridge, USB disconnected and actual power off between observations",
+    )
+    parser.add_argument(
+        "--flash-backup",
+        type=Path,
+        help="Fresh verified full-chip dump of the portable game on your red cart",
+    )
+    parser.add_argument(
+        "--chip-report", type=Path, help="Identification JSON for that physical board"
+    )
+    parser.add_argument(
+        "--game-source",
+        type=Path,
+        default=FOLLOWERS,
+        help="Original unmodified-by-this-tool game variant",
+    )
+    parser.add_argument("--save-source", choices=("sram", "journal"))
+    parser.add_argument(
+        "--enroll-output",
+        type=Path,
+        help="Create a separate, cartridge-specific 4 MiB installation snapshot",
+    )
+    args = parser.parse_args()
+    try:
+        before = args.before.read_bytes()
+        result = assess(before, args.written, args.cold, args.usb_off)
+        print("SRAM power-off test:", result)
+        if not args.enroll_output:
+            return
+        if result != "lost":
+            parser.error(
+                "Flash enrollment requires a verified mark lost after a confirmed power-off"
+            )
+        if not (args.flash_backup and args.chip_report):
+            parser.error("Enrollment requires --flash-backup and --chip-report")
+        backup = args.flash_backup.read_bytes()
+        chip = json.loads(args.chip_report.read_text())["flash_chip"]
+        source = args.game_source.read_bytes()
+        profile = PROFILES.get(sha(source))
+        if profile is None:
+            parser.error("Unknown source ROM SHA-256")
+        portable_rom = patch(source, profile, portable=True)
+        if backup[:0x200000] != portable_rom:
+            source = current_game(source)
+            portable_rom = patch(source, PROFILES[sha(source)], portable=True)
+        data = stage(
+            backup,
+            before,
+            portable_rom,
+            chip,
+            args.save_source,
+        )
+        # Publication is exclusive and atomic, just like the ROM builder.
+        publish(args.enroll_output, data)
+        print("Original full-chip SHA-256:", sha(backup))
+        print("One-time install file:", args.enroll_output, sha(data))
+    except (KeyError, ValueError, OSError) as error:
+        parser.exit(1, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()
