@@ -53,6 +53,8 @@ def stage(backup, original_sram, portable_rom, chip, save_source=None):
         raise ValueError(
             "Use a current full-chip dump taken after installing the matching 2 MiB portable game"
         )
+    if backup[0x200000:0x200010] == b"YL/S29GL/MBC5/v1":
+        raise ValueError("The installer already configured this red board for automatic saves")
     for base in SLOTS:
         sector = backup[base : base + SECTOR]
         if sector[TAG_OFFSET : TAG_OFFSET + len(TAG)] == TAG:
@@ -152,6 +154,9 @@ def main():
         if backup[:0x200000] != portable_rom:
             source = current_game(source)
             portable_rom = patch(source, PROFILES[sha(source)], portable=True)
+            if backup[:0x200000] != portable_rom:
+                # Support the previous Options Save release in an archived dump.
+                portable_rom = patch(source, PROFILES[sha(source)], portable=True, install_marker=False)
         data = stage(
             backup,
             before,

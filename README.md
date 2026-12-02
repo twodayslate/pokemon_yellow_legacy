@@ -10,7 +10,7 @@ All 151 Pokémon can follow you on foot. The party list shows each Pokémon’s 
 
 If your companion faints, the first healthy party member walks with you until your companion recovers. Depositing, trading away, or leaving your companion at Day Care returns following to **AUTO**. Face your follower and press **A** to interact. Starter Pikachu keeps its original expressions. [Walking sprite credits](gfx/followers/CREDITS.md)
 
-Apply the BPS patch to a Yellow Legacy v1.0.10 ROM to get the portable edition. It uses ordinary SRAM by default and supports flash saving on the identified red reproduction cartridge after enrollment. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1) · [Cartridge save instructions](tools/cartridge_save/PORTABLE.md)
+Apply the BPS patch to a Yellow Legacy v1.0.10 ROM to get the portable edition. Press **SAVE** normally on a compatible cartridge, EverDrive or emulator. On the supported red reproduction, the Chromatic installer automatically enables a flash backup from the first save. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1) · [Cartridge save instructions](tools/cartridge_save/PORTABLE.md)
 
 Compare all 151 Pokémon in one image, ordered by Pokédex number. Each row shows the opponent’s battle front, the player’s battle back, and the Pokédex portrait. Each group runs left to right from unmodified Yellow Legacy to Red Full Color to this build. [Open the full-resolution sprite comparison](docs/screenshots/Kanto_Sprite_Comparison.png?raw=1)
 

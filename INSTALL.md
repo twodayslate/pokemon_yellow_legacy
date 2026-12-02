@@ -161,4 +161,4 @@ make RGBDS=rgbds-0.6.1/ yellow
 
 ## Classic Color Followers portable save build
 
-Run `make yellow_portable` to build `pokeyellow_portable.gbc`. It includes a Select + B power-off SRAM test and an optional flash journal for the identified red cartridge. [Build and cartridge instructions](tools/cartridge_save/PORTABLE.md)
+Run `make yellow_portable` to build `pokeyellow_portable.gbc`. The game uses ordinary SRAM on compatible cartridges. The Chromatic installer enables automatic flash backup on the identified red cartridge. [Build and cartridge instructions](tools/cartridge_save/PORTABLE.md)

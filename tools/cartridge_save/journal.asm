@@ -228,6 +228,21 @@ Worker::
     ld a, e
     ld [Mode], a
 IF PORTABLE
+IF AUTO_INSTALL
+    ; Only the hardware-verified installer places this marker in bank 128,
+    ; outside the portable ROM. A normal 2 MiB cart can alias bank 0 here.
+    ld a, $80
+    ld [ROMSEL], a
+    ld hl, $4000
+    ld de, InstallMark
+    ld b, InstallMarkEnd - InstallMark
+    call MatchTag
+    ld a, 0
+    jr nz, .profileRead
+    inc a
+.profileRead
+    ld [InstalledBoard], a
+ENDC
     ; Install-time opt-in is on the physical cart, outside the 2 MiB game.
     ; Ordinary carts receive only mapper bank-select writes, never NOR commands.
     ld a, SLOT_A + 2
@@ -267,9 +282,16 @@ ENDC
 IF PORTABLE
 IsEnrolled:
     ld [ROMSEL], a
+IF AUTO_INSTALL
+    ; A verified installation also owns untagged saves from the dedicated ROM.
+    ld a, [InstalledBoard]
+    dec a
+    ret z
+ENDC
     ld hl, $4020
     ld de, Enrollment
     ld b, EnrollmentEnd - Enrollment
+MatchTag:
 .byte
     ld a, [de]
     cp [hl]
@@ -473,7 +495,15 @@ Restore:
     call Window
 .byte
     ld a, [de]
+IF AUTO_INSTALL
+    cp [hl]
+    jr z, .advance
+    ld [hl], a
+.advance
+    inc hl
+ELSE
     ld [hli], a
+ENDC
     inc de
     bit 6, h ; $a000..$bfff ends at $c000
     jr z, .byte
@@ -685,6 +715,11 @@ SignatureCopy: db "YLR127v1"
 IF PORTABLE
 Enrollment: db "YL/S29GL032/RAM1"
 EnrollmentEnd:
+IF AUTO_INSTALL
+InstallMark: db "YL/S29GL/MBC5/v1"
+InstallMarkEnd:
+InstalledBoard: db 0
+ENDC
 ENDC
 Magic: db "YLS1"
 HeaderGen: dw 0

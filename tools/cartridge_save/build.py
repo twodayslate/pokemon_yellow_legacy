@@ -110,7 +110,7 @@ def offset(bank, address):
     return bank * 0x4000 + address % 0x4000
 
 
-def patch(original, profile, portable=False):
+def patch(original, profile, portable=False, *, install_marker=True):
     data = bytearray(original)
     if len(data) != 0x200000 or data[0x147:0x14A] != bytes([0x1B, 6, 3]):
         raise ValueError("Unsupported geometry; expected 2 MiB MBC5 + 32 KiB SRAM")
@@ -123,6 +123,7 @@ def patch(original, profile, portable=False):
             "HAS_STYLE": bool(profile.style_close),
             "ORIGINAL_STYLE_CLOSE": profile.style_close,
             "PORTABLE": portable,
+            "AUTO_INSTALL": portable and profile.options_save and install_marker,
         }
         args = [f"-D{k}={int(v)}" for k, v in defines.items()]
         if portable:

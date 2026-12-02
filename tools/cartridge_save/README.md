@@ -1,6 +1,6 @@
 # Pokémon Yellow Legacy save modes
 
-For the Classic Color Followers edition, use the [portable game and in-game SRAM test](PORTABLE.md). Its ordinary Save works on compatible carts, with board-specific flash enrollment available after a verified cold-test failure. The rest of this guide documents the earlier dedicated build.
+For the Classic Color Followers edition, use the [portable ROM and automatic installer](PORTABLE.md). Players use ordinary Save on compatible carts. The installer identifies the supported red board and the game backs up each save to flash. The rest of this guide documents the earlier dedicated build.
 
 Use the original ROM for ordinary battery-backed SRAM or an EverDrive. The red-cart edition is an explicit Game Boy Color build for the measured 4 MiB bottom-boot S29GL032 board. Its normal in-game **SAVE** command first updates SRAM and then waits for a verified flash commit before displaying the game's save confirmation. The red-cart build requires banked Color work RAM. The standard edition keeps its original hardware compatibility.
 

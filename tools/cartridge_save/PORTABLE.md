@@ -1,12 +1,26 @@
 # Classic Color Followers with portable saves
 
-Use the **2 MiB game ending in `_PortableSave.gbc`** for an MBC5-compatible cartridge that can run the original game and provide 32 KiB of save RAM. The portable ROM preserves the game's original Game Boy and Game Boy Color header. It uses the ordinary Save menu on battery-backed cartridges, compatible flashcarts such as EverDrive, and emulators. An unmarked cart receives no flash identification, erase, or program commands, even when its SRAM is blank. A flashcart that manages saves on an SD card still follows its own backup procedure.
+Use the **2 MiB game ending in `_PortableSave.gbc`** and the normal in-game **SAVE**. The distributed ROM has SHA-256 `3b76111d02e928bb581a0fcd12d80973da51e3c2da3595af1ff4d20e3e20509d`. On compatible Game Boy and Game Boy Color carts, EverDrive and emulators, it uses ordinary 32 KiB save RAM. Flashcarts that manage saves on an SD card follow their usual backup procedure.
+
+### On the red reproduction cartridge
+
+Use the same ROM with the updated [Chromatic installer](install-gbc.py) on macOS. The installer needs the pinned FlashGBX build described in the script. Its `--check` option validates the supplied file offline. When you intend to program the cart, run
+
+```sh
+python3 install-gbc.py ~/Downloads/Pokemon_Yellow_Legacy_Classic_Color_Followers_PortableSave.gbc
+```
+
+The installation confirmation authorizes replacing the game. The installer reads SRAM and flash twice, saves verified backups, and checks the live chip ID and bottom-boot profile. A reader restart can lose volatile SRAM before the first capture. Preserve any recoverable save before entering reader mode.
+
+On the identified 4 MiB red board, the installer places a 16-byte marker at 0x200000 in a verified spare 64 KiB sector. This marker lives outside the distributed game. The first installation ends at 0x20FFFF. Reinstalls on a marked board end at 0x1FFFFF. The installer compares the entire chip after writing, including the two untouched journal sectors at 0x3E0000 and 0x3F0000. It stops if it finds unrelated data in a required sector.
+
+On Game Boy Color or Chromatic, the first completed **SAVE** on this board already has a verified flash backup. At startup the game validates the newest record, keeps matching SRAM bytes and restores differences. An empty journal preserves existing SRAM. Saving uses no storage-selection menu or battery test. A plain ROM copy through a different programmer uses ordinary SRAM on a board without a marker. Missing or dead batteries on other cartridge designs cannot be detected by immediate readback.
 
 ## Saving options
 
 Press Left or Right on **INTRO** to cycle through Yellow, Red and Blue. Use the bottom row to choose **SAVE** or **CANCEL** and press **A**. Pressing **B** or **Start** also discards the edits. Choosing **SAVE** at the title menu stores preferences even before starting a game. During regular play it also saves your adventure and uses the game's usual overwrite prompt. Where the Cable Club restricts saving, it stores preferences only.
 
-## Check a cartridge's SRAM
+## Optional battery-retention diagnostic
 
 Back up any existing 32 KiB SRAM to a separate file **before powering the cart off**. On the red reproduction, also preserve a verified full 4 MiB flash dump. If an older red-cart edition has saved to flash, `recover.py` can extract that progress to a new file. When switching from that edition to ordinary SRAM, import the recovered save if it contains the adventure you want. The portable game leaves older, unenrolled journals alone.
 
@@ -17,7 +31,7 @@ Back up any existing 32 KiB SRAM to a separate file **before powering the cart o
 
 A normal boot never starts this test, and losing a marker never enables flash. Game Boy Color hardware is required for the enrolled red-cart flash writer. Original Game Boy hardware uses native SRAM. The physical cart's retention and real flash writes still require a separately authorized test.
 
-## Enable flash only on the identified red cart
+## Manual enrollment for earlier installations
 
 This step is only for the documented MBC5 reproduction with the 4 MiB bottom-boot S29GL032 (ID **01 7E 1A 00**). Use the same two reserved sectors as the dedicated edition, at 0x3E0000 and 0x3F0000. Its A/B journal verifies all four SRAM banks and publishes the completion byte last. The portable ROM looks for a 16-byte enrollment tag at sector offset 0x8020. When enrolled it checks the address mapping and chip ID before restoring or committing a record. A completed save copies the tag to the next sector. A failed check on an enrolled Color cart displays FLASH ERROR.
 

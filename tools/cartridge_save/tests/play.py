@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from random import Random
 
+from auto_install import checked_install, installer, simulated_install
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build import PROFILES
 from recover import newest
@@ -42,6 +43,8 @@ for name, types in {
     getattr(lib, name).argtypes = types
 rom = args.rom.read_bytes()
 portable = rom[0x143] == 0x80
+if portable and installer.INSTALL_MARK in rom:
+    assert installer.digest(rom) == installer.AUTO_ROM, "Installer SHA-256 differs from the built portable ROM"
 image = rom.ljust(0x400000, b"\xff")
 fixture = Path(__file__).with_name("overworld.gz")
 seed = args.seed.read_bytes() if args.seed else gzip.decompress(fixture.read_bytes())
@@ -489,10 +492,15 @@ if portable:
         "PASS enrolled cold boot restores the backup; unmarked older journal ignored; unknown sectors refused",
         flush=True,
     )
-    enrolled = bytearray(image)
-    for base in (A, B):
-        enrolled[base + TAG_OFFSET : base + TAG_OFFSET + len(TAG)] = TAG
-    image = bytes(enrolled)
+    if installer.digest(rom) == installer.AUTO_ROM:
+        # Identical firmware, blank journal: only the installer's board marker
+        # distinguishes this save path from the native SRAM tests above.
+        image = checked_install(rom, image, seed)
+    else:
+        enrolled = bytearray(image)
+        for base in (A, B):
+            enrolled[base + TAG_OFFSET : base + TAG_OFFSET + len(TAG)] = TAG
+        image = bytes(enrolled)
 
 if p.options_save:
     test_options_menu()
@@ -516,6 +524,31 @@ assert r[1][0x3523] == (~sum(r[1][0x2598:0x3523]) & 255)
 lib.stop()
 power_restore(one, r[1])
 direct_restore(one, r[1])
+if installer.digest(rom) == installer.AUTO_ROM:
+    start(one, r[1])
+    finish_boot()
+    assert ram() == r[1] and lib.stat(8) == 0
+    lib.stop()
+    partly_lost = bytearray(r[1])
+    partly_lost[0x2345] ^= 0xFF
+    start(one, bytes(partly_lost))
+    finish_boot()
+    assert ram() == r[1] and lib.stat(8) == 1
+    lib.stop()
+    assert simulated_install(rom, one, seed) == (one, [])
+    legacy_record = bytearray(one)
+    legacy_record[A + TAG_OFFSET:A + TAG_OFFSET + len(TAG)] = b"\xff" * len(TAG)
+    direct_restore(bytes(legacy_record), r[1])
+    older_game = bytearray(one)
+    older_game[0x4000] ^= 1
+    # A different installed game with a journal must not implicitly claim
+    # the previous save. Both captures remain available.
+    simulated_install(rom, bytes(older_game), seed, expect_error="does not own")
+    # A recognized reinstall can replace game bytes without including either
+    # slot in the programming operation.
+    recognized, writes = simulated_install(rom, bytes(0x200000) + image[0x200000:], seed)
+    assert writes == [0x200000] and recognized == image
+    print("PASS first normal Save survives total SRAM loss, matching SRAM is untouched, one damaged byte is repaired, and reinstall preserves the committed record", flush=True)
 print(
     "PASS in-game SAVE, saved message, cold Continue, all four restored banks",
     flush=True,

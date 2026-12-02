@@ -1,5 +1,21 @@
 # Save verification, December 2, 2026
 
+## Automatic selection for Classic Color Followers
+
+The distributed 2 MiB portable ROM has SHA-256 `3b76111d02e928bb581a0fcd12d80973da51e3c2da3595af1ff4d20e3e20509d`. The BPS patch applied to the original Yellow Legacy v1.0.10 ROM reproduced these bytes. Both the clean ROM and the installer support ordinary in-game Save without choosing a storage mode.
+
+| Check | Observed result |
+|---|---|
+| Native cart or emulator | The same game saved and reloaded in SameBoy on DMG and CGB with retained SRAM, on a mirrored 2 MiB board and on an unmarked 4 MiB board. The bus counted zero NOR commands. |
+| First red-cart save | The simulated Chromatic installer identified the supported board and installed the same game. Both journal sectors started empty. The first in-game SAVE committed exactly once. A fresh emulator with all 32 KiB of SRAM discarded restored the snapshot and loaded Continue. |
+| Retained or partially lost SRAM | With a committed snapshot and identical SRAM, startup wrote zero SRAM bytes. When one byte differed, startup repaired exactly one byte. |
+| Install and reinstall | File-backed reader tests saved two matching reads of SRAM and flash. The first install used 0x210000 bytes. A marked-board game update used 0x200000 bytes, and reinstalling the identical game skipped programming. An induced change to the final byte of the journal during programming failed readback verification. |
+| Identification and existing saves | Wrong IDs, wrong profiles, differing SRAM reads, unrelated sector contents and inactive journals stopped the install before writing. Previous dedicated and portable journals kept their original bytes and save-selection behavior. |
+| Four archived dumps | Each full read from the red board had an erased marker sector and erased journal sectors. Simulated installations using each dump and a separate test SRAM fixture preserved every byte past 0x20FFFF. |
+| Regression checks | Save and Options menus, interrupted erase and programming, corrupt newest copy, deletion, box changes, post-trade saves and Hall of Fame passed on the installed ROM in SameBoy. |
+
+The Chromatic reader and NOR bus were simulated. The archived dumps were read from disk. Physical power-off retention and a live install of this release remain untested.
+
 ## Classic Color Followers with the Options Save button
 
 | Release | SHA-256 |
@@ -19,7 +35,7 @@ SameBoy executed the game ROM through the title and in-game Options menus. The t
 | Ordinary SRAM | Preferences survived cold restarts on simulated Game Boy and Game Boy Color with retained SRAM. Both issued zero NOR commands. |
 | Compatibility | The Followers fixture made with the previous three-byte intro format loaded and saved. Normal saving, interrupted commits, corrupt newest records, and intentional deletion passed on both flash-capable ROMs. |
 
-Applying the distributed BPS file to Yellow Legacy v1.0.10 reproduced the portable SHA-256 above. Both 2 MiB outputs passed the Chromatic installer's offline file check. These tests used emulation and a simulated flash bus. Physical cartridge timing and retention remain unverified.
+Applying that release’s BPS file to Yellow Legacy v1.0.10 reproduced its portable SHA-256. Both 2 MiB outputs passed the Chromatic installer's offline file check. These tests used emulation and a simulated flash bus. Physical cartridge timing and retention remain unverified.
 
 ## Earlier portable Classic Color Followers edition
 

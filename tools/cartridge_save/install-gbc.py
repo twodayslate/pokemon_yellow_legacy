@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Install a GB/GBC image using a USB Chromatic and a 4 MiB bottom-boot S29GL032 cart."""
+import argparse
+import binascii
+import fcntl
+import hashlib
+import os
+import plistlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
+
+CAPACITY = 4 * 1024 * 1024
+PROFILE = "GBFlash RTC with S29GL032 (bottom boot)"
+VERSION = "v5.2.1+fredemmott.1"
+RELEASE = "https://github.com/fredemmott/FlashGBX/releases/tag/v5.2.1%2Bfredemmott.1"
+APP = Path("FlashGBX.app/Contents/MacOS/FlashGBX")
+LOCAL_BACKEND = Path(__file__).resolve().parent.parent / "work/flashgbx-runtime" / APP
+LOGO_SHA1 = "0745fdef34132d1b3d488cfbdf0379a39fd54b4c"
+DUMP = ("--dmg-mbc", "5", "--dmg-romsize", "4mb")
+ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+AUTO_ROM = "3b76111d02e928bb581a0fcd12d80973da51e3c2da3595af1ff4d20e3e20509d"
+GAME_SIZE = 0x200000
+SECTOR = 0x10000
+INSTALL_MARK = b"YL/S29GL/MBC5/v1"
+PROFILE_SECTOR = INSTALL_MARK.ljust(SECTOR, b"\xff")
+SLOTS = (0x3e0000, 0x3f0000)
+SAVE_TAG = b"YL/S29GL032/RAM1"
+EARLIER_PORTABLE = {
+    "3b249cc96726b1352edfbb331bca2124ddf9e1dfcd6e13217fe1407b660ec210",
+    "96f42259d9ff1ec80983f7284c17abe4fdf16a515fc46db73b24071cd1c39365",
+}
+DEDICATED = {
+    "afb16daef69a0efa3be45c0dd72b6c6d68a47ff1020a988412121b29f3e48112",
+    "30433f998abaf3b7639de0d8c99e7552a1646a73138e91c243d89905b0de2223",
+    "4c0c4aa37ae779816bc4be4891449aa5bc397000fb815ef2f27b7c53d30ac6c9",
+    "f1b078baf6b604b4b047d3e880296e2a3353af5716ea9a20043591c84287e418",
+}
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def load_image(path):
+    with path.open("rb") as stream:
+        data = stream.read(CAPACITY + 1)
+    if len(data) > CAPACITY:
+        raise ValueError("This cartridge holds at most 4 MiB.")
+    if len(data) < 32768 or len(data) % 16384:
+        raise ValueError("Expected a Game Boy ROM containing whole 16 KiB banks (at least 32 KiB).")
+    if hashlib.sha1(data[0x104:0x134]).hexdigest() != LOGO_SHA1:
+        raise ValueError("The Game Boy boot logo is invalid. Supply the finished ROM image.")
+    if (-sum(data[0x134:0x14d]) - 25) & 255 != data[0x14d]:
+        raise ValueError("The Game Boy header checksum is invalid.")
+    size_code = data[0x148]
+    odd_sizes = {0x52: 72, 0x53: 80, 0x54: 96}
+    declared = 32768 << size_code if size_code <= 8 else odd_sizes.get(size_code, 0) * 16384
+    if not declared or len(data) < declared:
+        raise ValueError("The file is shorter than its declared ROM size or has an unknown size code.")
+    end = 0x143 if data[0x143] & 0x80 else 0x144
+    title = data[0x134:end].split(b"\0")[0].decode("ascii", "replace")
+    print(f"{path}\nTitle {ascii(title)} | {len(data):,} bytes | mapper 0x{data[0x147]:02X}")
+    print(f"SHA-256 {digest(data)}")
+    if data[0x147] not in (0, 8, 9, 0x19, 0x1a, 0x1b):
+        print("This ROM requests mapper features beyond those established on this MBC5 board.")
+    if digest(data) == AUTO_ROM:
+        print("Automatic saves: ordinary cartridge SRAM, with a flash backup on the verified red board.")
+    elif data[0x149]:
+        print("The existing game saves to flash. Persistence for a new game's save depends on its save code and the board.")
+    return data
+
+
+def find_backend():
+    override = os.environ.get("FLASHGBX")
+    candidates = [override] if override else [LOCAL_BACKEND, Path("/Applications") / APP, shutil.which("FlashGBX")]
+    for candidate in candidates:
+        if candidate and Path(candidate).is_file() and os.access(candidate, os.X_OK):
+            binary = Path(candidate).resolve()
+            config = "subdir" if binary == LOCAL_BACKEND else "appdata"
+            cmd = [str(binary), "--cli", "--no-plugins", "--cfgdir", config, "--language", "en"]
+            help_text = subprocess.check_output(cmd + ["--help"], text=True)
+            if f"FlashGBX {VERSION}" not in help_text.splitlines():
+                raise RuntimeError(f"This installer uses FlashGBX {VERSION}. Download it from {RELEASE}")
+            return cmd
+    raise RuntimeError(f"Install the Mac build from {RELEASE} or set FLASHGBX to its executable.")
+
+
+def usb_target():
+    if sys.platform != "darwin":
+        raise RuntimeError("This installer uses macOS USB discovery.")
+    tree = plistlib.loads(subprocess.check_output(["/usr/sbin/ioreg", "-a", "-l", "-p", "IOUSB"]))
+    pending = tree if isinstance(tree, list) else [tree]
+    players, bridges = [], []
+    while pending:
+        node = pending.pop()
+        pending.extend(node.get("IORegistryEntryChildren", []))
+        vid, pid = node.get("idVendor"), node.get("idProduct", 0)
+        if vid == 0x374e and 0x101 <= pid <= 0x108:
+            players.append((pid, node.get("locationID")))
+        if (vid, pid) == (0x33aa, 0x120):
+            bridges.append(node.get("locationID"))
+    if len(players) != 1 or len(bridges) != 1:
+        raise RuntimeError("Connect one powered Chromatic by USB. Its player interface and one FPGA bridge must be visible.")
+    return players[0] + (bridges[0],)
+
+
+def cartridge_action(backend, target, action, *options):
+    if usb_target() != target:
+        raise RuntimeError("The connected Chromatic changed. Stopping.")
+    # The installed game's header can be blank or damaged. The hardware ID
+    # gates programming independently, and load_image validates the new header.
+    cmd = backend + ["--device-port", f"libusb:374e:{target[0]:04x}", "--mode", "dmg",
+                     "--ignore-bad-header", "--action", action]
+    proc = subprocess.run(cmd + list(map(str, options)), stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    report = ANSI.sub("", proc.stdout.decode("utf-8", "replace"))
+    if proc.returncode or not re.search(r"^Connected to Chromatic\b", report, re.M):
+        raise RuntimeError(f"FlashGBX {action} failed.\n{report[-3500:]}")
+    return report
+
+
+def require_chip(report):
+    profile = re.search(r"^- " + re.escape(PROFILE) + r"(?: ← selected)?[ \t]*$", report, re.M)
+    flash_id = re.search(r"^\[WR\s*/\s*AAA/\s*AA\] 01 7E 1A 00[ \t]*$", report, re.M)
+    if not (profile and flash_id):
+        raise RuntimeError(f"Cartridge identification did not match {PROFILE} (01 7E 1A 00).\n{report[-2200:]}")
+
+
+def read_chip(run, path):
+    run("backup-rom", *DUMP, path)
+    data = path.read_bytes()
+    if len(data) != CAPACITY:
+        raise RuntimeError(f"Incomplete cartridge read ({len(data):,} of {CAPACITY:,} bytes).")
+    return data
+
+
+def backup_sram(run, folder, tmp):
+    # This is the first reader operation. Save even a short/unstable first
+    # capture for recovery. A reader reset may already have lost volatile RAM.
+    path = folder / "original-32KiB.sav"
+    for dest in (path, tmp / "second.sav"):
+        run("backup-save", "--dmg-mbc", "5", "--dmg-savetype", "256k", dest)
+        if dest.stat().st_size != 32768:
+            raise RuntimeError(f"Incomplete SRAM backup at {dest}.")
+    with path.open("rb+") as stream:
+        os.fsync(stream.fileno())
+    if path.read_bytes() != (tmp / "second.sav").read_bytes():
+        raise RuntimeError(f"The two SRAM reads differ. First capture: {path}")
+    print(f"Verified SRAM backup: {path}", flush=True)
+
+
+def committed(sector):
+    header = sector[0x8000:0x8009]
+    return (header[:4] == b"YLS1" and header[8] == 0xa5 and
+            binascii.crc_hqx(header[4:6] + sector[:0x8000], 0xffff)
+            == int.from_bytes(header[6:8], "little"))
+
+
+def automatic_image(image, original):
+    """Called only after live chip ID/profile validation and two full reads."""
+    if len(original) != CAPACITY or digest(image) != AUTO_ROM:
+        raise ValueError("Unexpected game or cartridge size for automatic installation.")
+    erased = b"\xff" * SECTOR
+    profile = original[GAME_SIZE:GAME_SIZE + SECTOR]
+    if profile not in (erased, PROFILE_SECTOR):
+        raise RuntimeError("The board marker sector at 0x200000 contains other data. Kept the backup.")
+    if profile == erased:
+        # The flash ID identifies the memory chip. Also corroborate the
+        # expected mapper and high address line before assigning blank space.
+        good_header = (hashlib.sha1(original[0x104:0x134]).hexdigest() == LOGO_SHA1 and
+                       ((-sum(original[0x134:0x14d]) - 25) & 255) == original[0x14d])
+        if not good_header or original[0x147] not in (0x19, 0x1a, 0x1b):
+            raise RuntimeError("Could not confirm an MBC5 game on this unmarked board. Kept the backups.")
+    slots = [original[i:i+SECTOR] for i in SLOTS]
+    old_game = digest(original[:GAME_SIZE])
+    previously_marked = old_game == AUTO_ROM and profile == PROFILE_SECTOR
+    tagged = [s[0x8020:0x8030] == SAVE_TAG for s in slots]
+    previous_portable = old_game in EARLIER_PORTABLE or old_game == AUTO_ROM
+    if any(s != erased for s in slots):
+        # An inactive journal from another installation must not replace a
+        # current native save, even if its CRC happens to be valid.
+        if not (previously_marked or old_game in DEDICATED or (previous_portable and any(tagged))):
+            raise RuntimeError("The current game does not own the occupied save sectors. Kept the backups.")
+        for sector in slots:
+            if sector[0x8009:0x8020] != erased[0x8009:0x8020] or sector[0x8030:] != erased[0x8030:]:
+                raise RuntimeError("Unrecognized data in the reserved save sectors. Kept the backups.")
+        if not (previously_marked or any(tagged) or any(committed(s) for s in slots)):
+            raise RuntimeError("Occupied save sectors lack a recognizable journal. Kept the backups.")
+        if previous_portable and any(tagged) and not previously_marked:
+            # Keep the earlier portable selection rules. It intentionally
+            # ignored any untagged copy, even one with a later generation.
+            if any(committed(s) and not tag for s, tag in zip(slots, tagged)):
+                if profile == PROFILE_SECTOR:
+                    raise RuntimeError("A board marker conflicts with the previous portable save. Kept the backups.")
+                return image
+    # A reinstall programs only the game. First use adds a single sector
+    # directly after it. Neither length can reach the save sectors.
+    return image if profile == PROFILE_SECTOR else image + PROFILE_SECTOR
+
+
+def install(image, backend, target, backup_root):
+    def run(action, *options):
+        return cartridge_action(backend, target, action, *options)
+
+    print(f"Chromatic Player {target[0] - 0x100}. Keep this cartridge inserted and USB connected throughout.")
+    print("Save your game now. The reader restarts the Chromatic. Installing replaces the game and can replace its save.")
+    if input("Type INSTALL to back up and install this ROM: ").strip() != "INSTALL":
+        print("Canceled before accessing the cartridge.")
+        return
+    backup_root.mkdir(parents=True, exist_ok=True)
+    folder = Path(tempfile.mkdtemp(prefix=datetime.now().strftime("%Y%m%d-%H%M%S-"), dir=backup_root))
+    backup = folder / "original-4MiB.gbc"
+    print(f"Backup directory: {folder}", flush=True)
+    with tempfile.TemporaryDirectory(dir=folder) as scratch:
+        tmp = Path(scratch)
+        automatic = digest(image) == AUTO_ROM
+        if automatic:
+            backup_sram(run, folder, tmp)
+        print("Reading the full flash chip twice for a verified backup…", flush=True)
+        original = read_chip(run, tmp / "first.gbc")
+        if read_chip(run, tmp / "second.gbc") != original:
+            raise RuntimeError("The two cartridge reads differ. Check the cartridge contacts.")
+        # Flush the backup before giving the writer access to the cartridge.
+        with (tmp / "first.gbc").open("rb+") as stream:
+            os.fsync(stream.fileno())
+        (tmp / "first.gbc").replace(backup)
+        print(f"Backup: {backup}\nSHA-256 {digest(original)}", flush=True)
+        print("Checking the flash chip ID and write profile…", flush=True)
+        require_chip(run("flash-info"))
+        if automatic:
+            image = automatic_image(image, original)
+            print("Recognized red board. In-game Save will also back up to flash.", flush=True)
+        if image == original[:len(image)]:
+            print("The cartridge already contains the supplied ROM byte for byte.")
+            return
+        snapshot = tmp / "install.gbc"
+        snapshot.write_bytes(image)
+        print("Writing the ROM. Leave the cartridge and USB cable connected…", flush=True)
+        try:
+            run("flash-rom", "--flashcart-type", PROFILE, snapshot)
+            print("Reading back the cartridge to verify the installed image…", flush=True)
+            actual = read_chip(run, tmp / "readback.gbc")
+            expected = image + original[len(image):] if automatic else image
+            if actual[:len(expected)] != expected:
+                offset = next(i for i, (a, b) in enumerate(zip(actual, expected)) if a != b)
+                raise RuntimeError(f"Readback differs at ROM offset 0x{offset:X}.")
+        except (OSError, RuntimeError, KeyboardInterrupt) as error:
+            raise RuntimeError(f"Installation unverified. The cartridge may be partially written. Backup: {backup}\n{error}") from error
+    print(f"Installed and verified {len(image):,} bytes. SHA-256 {digest(image)}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rom", type=Path, help="Finished .gbc or .gb image")
+    parser.add_argument("--check", action="store_true", help="Validate and identify the input file offline")
+    parser.add_argument("--backup-dir", type=Path, help="Backup parent (default: cartridge-backups beside the input ROM)")
+    args = parser.parse_args()
+    path = args.rom.expanduser().resolve()
+    image = load_image(path)
+    if args.check:
+        return
+    backend = find_backend()
+    root = (args.backup_dir or path.parent / "cartridge-backups").expanduser().resolve()
+    lock_path = Path(tempfile.gettempdir()) / f"chromatic-install-{os.getuid()}.lock"
+    with lock_path.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError("Another cartridge installation is running.")
+        target = usb_target()
+        try:
+            install(image, backend, target, root)
+        finally:
+            print("If the handheld is in reader mode, power it off and back on to play.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (EOFError, KeyboardInterrupt):
+        sys.exit("Canceled.")
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        sys.exit(str(exc))
