@@ -464,9 +464,10 @@ WriteTownMapSpriteOAM:
 	ld c, l
 	pop hl
 
-WriteAsymmetricMonPartySpriteOAM:
-; Writes 4 OAM blocks for a helix mon party sprite, since it does not have
-; a vertical line of symmetry.
+	xor a ; town map icons use palette zero
+WritePartySpriteOAMWithPalette:
+; Write the four tiles of a 16x16 icon with the same OBJ palette.
+	ld [wPartySpriteOAMAttributes], a
 	lb de, 2, 2
 .loop
 	push de
@@ -480,7 +481,7 @@ WriteAsymmetricMonPartySpriteOAM:
 	ld [hli], a
 	inc a
 	ld [wOAMBaseTile], a
-	xor a
+	ld a, [wPartySpriteOAMAttributes]
 	ld [hli], a
 	inc d
 	ld a, 8
@@ -503,7 +504,7 @@ WriteSymmetricMonPartySpriteOAM:
 ; the X-flip OAM bit to be used so that only 2 rather than 4 tile patterns are
 ; needed.
 	xor a
-	ld [wSymmetricSpriteOAMAttributes], a
+	ld [wPartySpriteOAMAttributes], a
 	lb de, 2, 2
 .loop
 	push de
@@ -515,10 +516,10 @@ WriteSymmetricMonPartySpriteOAM:
 	ld [hli], a ; X
 	ld a, [wOAMBaseTile]
 	ld [hli], a ; tile
-	ld a, [wSymmetricSpriteOAMAttributes]
+	ld a, [wPartySpriteOAMAttributes]
 	ld [hli], a ; attributes
 	xor (1 << OAM_X_FLIP)
-	ld [wSymmetricSpriteOAMAttributes], a
+	ld [wPartySpriteOAMAttributes], a
 	inc d
 	ld a, 8
 	add c

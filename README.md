@@ -6,11 +6,13 @@ In **OPTION → INTRO**, press Left or Right to choose **YELLOW**, **RED**, or *
 
 On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs and the following Pokémon have separate palettes. Battles and the Pokédex use 151 species palettes. Original Game Boy mode displays the game in monochrome.
 
-All 151 Pokémon can follow you on foot. Open **POKéMON**, select any party member, and choose **FOLLOW**. Your battle lead stays in place. The game remembers your companion when you reorder the party or save and reload. To return to the first healthy party member, open your chosen companion’s menu and select **AUTO**. [See Lapras follow while Charmander leads in battle](docs/screenshots/Follower_Selection.png)
+All 151 Pokémon can follow you on foot. The party list shows each Pokémon’s walking sprite and uses its field colors on Game Boy Color. Open **POKéMON**, select any party member, and choose **FOLLOW**. Your battle lead stays in place. The game remembers your companion when you reorder the party or save and reload. To return to the first healthy party member, open your chosen companion’s menu and select **AUTO**. [See Lapras follow while Charmander leads in battle](docs/screenshots/Follower_Selection.png)
 
 If your companion faints, the first healthy party member walks with you until your companion recovers. Depositing, trading away, or leaving your companion at Day Care returns following to **AUTO**. Face your follower and press **A** to interact. Starter Pikachu keeps its original expressions. [Walking sprite credits](gfx/followers/CREDITS.md)
 
 Apply the BPS patch to a Yellow Legacy v1.0.10 ROM. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1)
+
+Compare all 151 Pokémon in one image, ordered by Pokédex number. Each row shows the opponent’s battle front, the player’s battle back, and the Pokédex portrait. Each group runs left to right from unmodified Yellow Legacy to Red Full Color to this build. [Open the full-resolution sprite comparison](docs/screenshots/Kanto_Sprite_Comparison.png?raw=1)
 
 The gallery compares 15 scenes in Yellow Legacy, Red Full Color, and this build. Bulbasaur currently shows excess orange-red in battle and in the Pokédex. Download the HTML and open it locally to browse all 51 captures. [Screenshot gallery](docs/screenshots/Gallery.html?raw=1) · [Three-way map comparison](docs/screenshots/Kanto.png) · [Follower screenshots](docs/screenshots/Following_Pokemon.png) · [Follower animation](docs/screenshots/Followers_Preview.gif)
 

@@ -825,6 +825,20 @@ InitGBCPalettes:
 	cp $20
 	jp z, TranslatePalPacketToBGMapAttributes
 
+	; The party uses six independent OBJ palettes. Other palette packets
+	; (including battle and stats) restore the usual SGB-derived OBJ layout.
+	ld a, h
+	cp HIGH(PalPacket_PartyMenu)
+	jr nz, .ordinaryIcons
+	ld a, l
+	cp LOW(PalPacket_PartyMenu)
+	jr nz, .ordinaryIcons
+	ld a, 1
+	jr .iconMode
+.ordinaryIcons
+	xor a
+.iconMode
+	ld [wPartyIconColorsActive], a
 	inc hl
 
 	FOR index, NUM_ACTIVE_PALS
@@ -861,7 +875,11 @@ InitGBCPalettes:
 		call TransferCurOBPData
 	ENDR
 
-	ret
+	ld a, [wPartyIconColorsActive]
+	and a
+	ret z
+	ld c, CONVERT_OBP0
+	farjp UpdatePartyIconColors
 
 GetGBCBasePalAddress::
 ; Input: a = palette ID
@@ -1082,8 +1100,13 @@ _UpdateGBCPal_BGP::
 _UpdateGBCPal_OBP::
 	ldh a, [hMapColorActive]
 	and a
-	jr z, .legacy
+	jr z, .menu
 	farjp UpdateFieldOBJColors
+.menu
+	ld a, [wPartyIconColorsActive]
+	and a
+	jr z, .legacy
+	farjp UpdatePartyIconColors
 .legacy
 	FOR index, NUM_ACTIVE_PALS
 		ld a, [wGBCBasePalPointers + index * 2]

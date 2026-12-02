@@ -164,89 +164,6 @@ LoadMonPartySpriteGfx: ; nickname screen, etc
 	call CopyData
 	jp EnableLCD
 
-LoadMonPartySpriteGfxWithLCDDisabled: ; party menu
-; Load mon party sprite tile patterns into VRAM immediately by disabling the
-; LCD.
-	call DisableLCD
-	xor a
-	push af
-	ld hl, wPartySpecies
-.loop
-	; load the correct mon icon into each subsequent OAM slot
-	ld a, [hli] ; contains mon id
-	push hl
-	ld [wd11e], a
-	push de
-	predef IndexToPokedex
-	pop de
-	ld a, [wd11e]
-	dec a
-	ld hl, MonPartyData
-	ld e, a
-	ld d, 0
-	add hl, de
-	
-	ld a, [hl] ; read the icon id
-	ld [wd11e], a
-
-	cp $80                      ; Compare the icon ID with $80
-    jr c, .useMonIcons1          ; If the icon ID is < $80, use MonIcons
-
-	; Handling icon IDs >= $80
-    sub $80                     ; Subtract $80 from the icon ID
-    ld hl, MonIcons2            ; Use MonIcons2
-    jr .loadIcon1                ; Jump to the icon loading part
-
-.useMonIcons1:
-    ld hl, MonIcons             ; Use MonIcons
-.loadIcon1:
-
-	ld bc, $80
-	call AddNTimes
-	ld d, h
-	ld e, l
-	pop hl
-	pop af
-	push af
-	push hl
-	ld h, d
-	ld l, e
-	push hl
-	ld hl, vSprites
-	ld bc, $80
-	call AddNTimes
-	ld d, h
-	ld e, l
-
-	ld a, [wd11e]
-
-	cp $80                      ; Compare the icon ID with $80
-    jr c, .useMonIcons2          ; If the icon ID is < $80, use MonIcons
-
-	; Handling icon IDs >= $80
-    sub $80                     ; Subtract $80 from the icon ID
-    ld a, BANK(MonIcons2)
-    jr .loadIcon2                ; Jump to the icon loading part
-
-.useMonIcons2:
-    ld a, BANK(MonIcons)
-.loadIcon2:
-
-	ld bc, $80
-	pop hl
-	call FarCopyData
-	pop hl
-	ld a, [wPartyCount]
-	ld b, a
-	pop af
-	inc a
-	cp b
-	jr z, .done
-	push af
-	jr .loop
-.done
-	jp EnableLCD
-
 WriteMonPartySpriteOAMByPartyIndex:
 ; Write OAM blocks for the party mon in [hPartyMonIndex].
 	push hl
@@ -289,7 +206,8 @@ WriteMonPartySpriteOAM:
 	add $10
 	ld b, a
 	pop af
-	call WriteAsymmetricMonPartySpriteOAM
+	ldh a, [hPartyMonIndex]
+	call WritePartySpriteOAMWithPalette
 ; Make a copy of the OAM buffer with the first animation frame written so that
 ; we can flip back to it from the second frame by copying it back.
 .makeCopy

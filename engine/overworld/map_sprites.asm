@@ -231,30 +231,7 @@ ReadSpriteSheetData:
 	ld a, [wFollowerDex]
 	and a
 	jr z, .mapSprite ; no party yet, use the ordinary Pikachu placeholder
-	; 32 sheets per ROM bank, 24 tiles ($180 bytes) per species.
-	dec a
-	ld e, a
-	rlca
-	rlca
-	rlca
-	and 7
-	add BANK(FollowerSheets1)
-	ld b, a
-	ld a, e
-	and 31
-	ld e, a
-	add a
-	add e
-	srl a
-	ld d, a
-	ld a, 0
-	rra
-	ld e, a
-	set 6, d ; ROMX starts at $4000
-	ld c, 12
-	scf
-	ret
-
+	jr GetFollowerSheet
 .mapSprite
 	ld e, a
 	ld d, 0
@@ -283,6 +260,96 @@ ReadSpriteSheetData:
 	inc hl
 	scf
 	ret
+
+GetFollowerSheet:
+	; 32 sheets per ROM bank, 24 tiles ($180 bytes) per species.
+	dec a
+	ld e, a
+	rlca
+	rlca
+	rlca
+	and 7
+	add BANK(FollowerSheets1)
+	ld b, a
+	ld a, e
+	and 31
+	ld e, a
+	add a
+	add e
+	srl a
+	ld d, a
+	ld a, 0
+	rra
+	ld e, a
+	set 6, d ; ROMX starts at $4000
+	ld c, 12
+	scf
+	ret
+
+; Party slots use the same forward-facing standing and step frames as the field.
+LoadMonPartySpriteGfxWithLCDDisabled::
+	call DisableLCD
+	ld hl, wPartySpecies
+	ld de, vSprites
+	ld c, 0
+.loop
+	ld a, [wPartyCount]
+	cp c
+	jr z, .done
+	ld a, [hli]
+	push hl
+	push bc
+	push de
+	and a
+	jr z, .gotDex
+	cp NUM_POKEMON_INDEXES + 1
+	jr c, .lookupDex
+	xor a
+	jr .gotDex
+.lookupDex
+	ld e, a
+	ld d, 0
+	ld hl, PokedexOrder - 1
+	add hl, de
+	ld a, BANK(PokedexOrder)
+	call GetFarByte
+.gotDex
+	ld hl, wPartyIconDex
+	ld b, 0
+	add hl, bc
+	ld [hl], a
+	and a
+	jr z, .blank
+	call GetFollowerSheet
+	ld h, d
+	ld l, e
+	pop de
+	ld a, b
+	push af ; source bank
+	ld bc, 4 tiles
+	call FarCopyData
+	ld bc, 8 tiles ; skip the standing up and side frames
+	add hl, bc
+	pop af
+	ld bc, 4 tiles
+	call FarCopyData
+	jr .next
+.blank
+	pop hl ; blank unused internal species IDs
+	xor a
+	ld bc, 8 tiles
+	call FillMemory
+	ld d, h
+	ld e, l
+.next
+	pop bc
+	pop hl
+	inc c
+	ld a, c
+	cp PARTY_LENGTH
+	jr c, .loop
+.done
+	jp EnableLCD
 
 Func_14150:
 	farcall SelectFollowerPaletteSlot

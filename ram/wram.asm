@@ -75,12 +75,13 @@ wTempoModifier:: db
 
 wc0f3:: dw
 
-; Field cache, rebuilt from the party on entry. These bytes are outside save data.
+; Runtime follower and party icon data, rebuilt from the party as needed.
 wFollowerSpecies:: db
 wFollowerDex:: db
 wFollowerPartySlot:: db
 wFollowerPaletteSlot:: db
-	ds 7
+wPartyIconColorsActive:: db
+wPartyIconDex:: ds PARTY_LENGTH
 
 
 SECTION "Sprite State Data", WRAM0
@@ -1045,7 +1046,7 @@ wStandingOnWarpPadOrHole::
 wOAMBaseTile::
 wGymTrashCanIndex:: db
 
-wSymmetricSpriteOAMAttributes:: db
+wPartySpriteOAMAttributes:: db
 
 wMonPartySpriteSpecies:: db
 

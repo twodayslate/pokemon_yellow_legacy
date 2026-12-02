@@ -123,6 +123,7 @@ PrepareFieldWindowColors::
 
 LoadFieldColors:
 	xor a
+	ld [wPartyIconColorsActive], a
 	ldh [hMapColorActive], a
 	ldh [hColorTransferReady], a
 	ld a, [wCurMapTileset]
@@ -361,21 +362,9 @@ UpdateFieldOBJColors:
 	ld a, [wFollowerDex]
 	and a
 	jr z, .paletteReady
-	dec a
-	ld l, a
-	ld h, 0
-	add hl, hl
-	add hl, hl
-	add hl, hl
-	ld de, FollowerColors
-	add hl, de
+	call GetFollowerColors
 .paletteReady
-	ldh a, [rOBP0]
-	cp %11010000 ; ordinary overworld mapping
-	jr nz, .mapped
-	ld a, %11100100
-.mapped
-	call WriteFieldPalette
+	call WriteSpeciesOBJPalette
 	pop hl
 	ld de, 8
 	add hl, de
@@ -384,6 +373,57 @@ UpdateFieldOBJColors:
 	jr nz, .loop
 	ret
 
+UpdatePartyIconColors::
+	ld a, c
+	cp CONVERT_OBP1
+	jr nz, .icons
+	ldh a, [rOBP1]
+	ld [wLastOBP1], a
+	ret
+.icons
+	ldh a, [rOBP0]
+	ld [wLastOBP0], a
+	ld a, $80
+	ldh [rOBPI], a
+	ld a, [wPartyCount]
+	and a
+	ret z
+	cp PARTY_LENGTH + 1
+	ret nc
+	ld b, a
+	ld hl, wPartyIconDex
+	ld c, LOW(rOBPD)
+.loop
+	ld a, [hli]
+	push hl
+	push bc
+	and a
+	ld hl, FieldSpriteColors ; blank icon for an unused internal species ID
+	call nz, GetFollowerColors
+	call WriteSpeciesOBJPalette
+	pop bc
+	pop hl
+	dec b
+	jr nz, .loop
+	ret
+
+GetFollowerColors:
+	dec a
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	ld de, FollowerColors
+	add hl, de
+	ret
+
+WriteSpeciesOBJPalette:
+	ldh a, [rOBP0]
+	cp %11010000 ; normal field and party OBP0
+	jr nz, WriteFieldPalette
+	ld a, %11100100
+	; fall through
 ; HL = four BGR555 colors, A = DMG shade mapping, C = color data port.
 WriteFieldPalette:
 	ld d, h
