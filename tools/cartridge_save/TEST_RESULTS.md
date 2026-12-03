@@ -1,5 +1,11 @@
 # Save verification
 
+## Post-League TM pricing, December 3, 2026
+
+PyBoy charged ₽19,600 for two copies of Counter and for two copies of Softboiled after the first Hall of Fame entry. The pre-League purchases still cost ₽100,000 each. The TM Case regression suite passed, including the gift unlocks and a cold Continue.
+
+The portable ROM has SHA-256 `da33471df5192bfc7ae585e5c37c395b3f1675ad5b7c4a0643b8894a7fb1fe81`. The dedicated red-cart ROM has SHA-256 `101891b34179b5f30a6d558e35a2b70d1d592aca24cac5954a830bd633fa7c1a`. Both ROMs differ from the preceding release only in the price byte and global checksum. Applying the BPS to Yellow Legacy v1.0.10 reproduced the portable ROM byte for byte. A simulated installer upgrade from the previous portable release preserved both committed flash save sectors.
+
 ## TM Case and Celadon gifts, December 3, 2026
 
 The portable ROM has SHA-256 `f3281f8b0019deb36f7618efc86a0ead525a7407dbac0e210405d615af66bca3`. The dedicated red-cart ROM has SHA-256 `ba7fe6b70d11b17ecd4a775d7fa380a108ff1f2a4ccbf6aee2fdb853d29d8ba0`. A clean RGBDS 0.6.1 build and applying the distributed BPS to Yellow Legacy v1.0.10 both reproduced the portable ROM byte for byte.

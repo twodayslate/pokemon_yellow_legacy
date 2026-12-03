@@ -25,7 +25,7 @@ GetMachinePrice::
 	and a
 	ld a, $10 ; 100,000 in packed BCD
 	jr z, .preLeague
-	ld a, $50 ; 5,000
+	ld a, $98 ; 9,800
 	ldh [hItemPrice + 1], a
 	ret
 .preLeague

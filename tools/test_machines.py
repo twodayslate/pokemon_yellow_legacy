@@ -136,7 +136,7 @@ def gifts_and_shop(rom):
         g.restore(both)
         g.put("wGameStage", 1)
         open_shop(g, [COUNTER, SOFTBOILED])
-        buy(g, other, 9 if other == COUNTER else 10, 10000, 5000, 2)
+        buy(g, other, 9 if other == COUNTER else 10, 19600, 9800, 2)
     g.gb.stop(False)
     print("PASS both NPC gifts in either order, independent stock, repeated purchases, insufficient funds and both price tiers", flush=True)
 
