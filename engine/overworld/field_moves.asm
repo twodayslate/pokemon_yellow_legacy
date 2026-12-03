@@ -26,6 +26,7 @@ TrySurf:
 	res 1, [hl]
 	jr z, .no2
 	call InitializeFieldMoveTextBox
+	call GetPartyMonName2
 	ld hl, PromptToSurfText
 	call PrintText
 	call YesNoChoice
@@ -62,6 +63,7 @@ TryCut:
 	ld a, [wObtainedBadges]
 	bit 1, a ; CASCADE BADGE
 	jr z, TrySurf.no2
+	call GetPartyMonName2
 	ld hl, PromptToCutText
 	call PrintText
 	call YesNoChoice
@@ -96,54 +98,8 @@ IsCutTile:
 	ret
 
 HasPartyMove::
-; Return z (optional: in wWhichTrade) if a PartyMon has move d.
-; Updates wWhichPokemon.
-	push bc
-	push de
-	push hl
-
-	ld a, [wPartyCount]
-	and a
-	jr z, .no
-	ld b, a
-	ld c, 0
-	ld hl, wPartyMons + (wPartyMon1Moves - wPartyMon1)
-.loop
-	ld e, NUM_MOVES
-.check_move
-	ld a, [hli]
-	cp d
-	jr z, .yes
-	dec e
-	jr nz, .check_move
-
-	ld a, wPartyMon2 - wPartyMon1 - NUM_MOVES
-	add l
-	ld l, a
-	ld a, 0
-	adc h
-	ld h, a
-
-	inc c
-	ld a, c
-	cp b
-	jr c, .loop
-	jr .no
-
-.yes
-	ld a, c
-	ld [wWhichPokemon], a
-	xor a ; probably redundant
-	ld [wWhichTrade], a
-	jr .done
-.no
-	ld a, 1
-	and a
-	ld [wWhichTrade], a
-.done
-	pop hl
-	pop de
-	pop bc
+	call FindFieldHMUser
+	ld [wWhichTrade], a ; used by the boulder text script across a bank switch
 	ret
 
 InitializeFieldMoveTextBox:
@@ -159,14 +115,17 @@ CloseFieldMoveTextBox:
 	jp CloseTextDisplay
 
 PromptToSurfText:
-	text "The water is calm."
-	line "Would you like to"
-	cont "SURF?@@"
+	text "Have @"
+	text_ram wcd6d
+	text_start
+	line "use SURF?@@"
 
 ExplainCutText:
 	text "This tree can be"
 	line "CUT!@@"
 
 PromptToCutText:
-	text "Would you like to"
+	text "Have @"
+	text_ram wcd6d
+	text_start
 	line "use CUT?@@"

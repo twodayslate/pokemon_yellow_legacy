@@ -92,6 +92,15 @@ RedrawPartyMenu_::
 	jr .printLevel
 .teachMoveMenu
 	push hl
+	ld hl, wLoadedMonMoves
+	ld b, NUM_MOVES
+	ld a, [wMoveNum]
+.checkKnown
+	cp [hl]
+	inc hl
+	jr z, .known
+	dec b
+	jr nz, .checkKnown
 	predef CanLearnTM ; check if the pokemon can learn the move
 	pop hl
 	ld de, .ableToLearnMoveText
@@ -99,6 +108,10 @@ RedrawPartyMenu_::
 	and a
 	jr nz, .placeMoveLearnabilityString
 	ld de, .notAbleToLearnMoveText
+	jr .placeMoveLearnabilityString
+.known
+	pop hl
+	ld de, .knowsText
 .placeMoveLearnabilityString
 	push hl
 	ld bc, 20 + 9 ; down 1 row and right 9 columns
@@ -119,6 +132,8 @@ RedrawPartyMenu_::
 	jp .loop
 .ableToLearnMoveText
 	db "ABLE@"
+.knowsText
+	db "KNOWS@"
 .notAbleToLearnMoveText
 	db "NOT ABLE@"
 .evolutionStoneMenu

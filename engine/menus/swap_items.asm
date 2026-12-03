@@ -254,6 +254,7 @@ NothingToSort::
 
 ItemSortList::
 	; Used Key Items
+	db TM_CASE
 	db BICYCLE
 	db ITEMFINDER
 	db EXP_ALL

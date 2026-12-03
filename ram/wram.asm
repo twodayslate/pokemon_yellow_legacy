@@ -2112,7 +2112,7 @@ wd473:: db
 wd475:: db
 	ds 4
 wd47a:: db
-	ds 24
+wCaseCounts2:: ds 12 * 2
 wd492:: db
 	ds 1
 wSurfingMinigameHiScore:: dw ; little-endian BCD
@@ -2122,8 +2122,8 @@ wUnknownSerialFlag_d499:: db
 wPrinterConnectionOpen:: db
 wPrinterOpcode:: db
 wd49c:: db
-
-	ds 19
+wCaseCounts3:: ds 9 * 2
+wCaseCursor:: db
 
 ; number of signs in the current map (up to 16)
 wNumSigns:: db
@@ -2202,8 +2202,10 @@ wPlayerCoins:: ds 2 ; BCD
 ; bit array of missable objects. set = removed
 wMissableObjectFlags:: flag_array $100
 wMissableObjectFlagsEnd::
-
-	ds 7
+wCaseCounts5:: ds 2 * 2
+wCaseFieldAction:: db
+wCaseBrowseMode:: db
+wCaseWorkByte:: db
 
 ; saved copy of SPRITESTATEDATA1_IMAGEINDEX (used for sprite facing/anim)
 wSavedSpriteImageIndex:: db
@@ -2344,7 +2346,7 @@ wPlayerGender::
 	; $01 = female
 		ds 1
 	
-	ds 54 ; unused
+wCaseCounts1:: ds 27 * 2
 
 wObtainedHiddenItemsFlags:: flag_array 112
 
@@ -2354,8 +2356,7 @@ wObtainedHiddenCoinsFlags:: flag_array 16
 ; $01 = biking
 ; $02 = surfing
 wWalkBikeSurfState:: db
-
-	ds 10
+wCaseCounts4:: ds 5 * 2
 
 wTownVisitedFlag:: flag_array NUM_CITY_MAPS
 

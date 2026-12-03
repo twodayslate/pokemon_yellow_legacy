@@ -1,5 +1,15 @@
 # Save verification
 
+## TM Case and Celadon gifts, December 3, 2026
+
+The portable ROM has SHA-256 `f3281f8b0019deb36f7618efc86a0ead525a7407dbac0e210405d615af66bca3`. The dedicated red-cart ROM has SHA-256 `ba7fe6b70d11b17ecd4a775d7fa380a108ff1f2a4ccbf6aee2fdb853d29d8ba0`. A clean RGBDS 0.6.1 build and applying the distributed BPS to Yellow Legacy v1.0.10 both reproduced the portable ROM byte for byte.
+
+Run `python3 tools/test_machines.py` with PyBoy installed after building the portable ROM. The tests collect Counter and Softboiled from their original NPCs in either order, check the 2F clerk's stock, and buy repeat copies at both prices. A full bag prevented the first gift from unlocking its TM. Spending the last copy left its purchase unlock intact after a cold Continue. The tests also exercised resale, PC deposit and withdrawal, and migration of 297 Ice Beam TMs from three stacks. Teaching Ice Beam consumed one copy and a fresh emulator loaded 296 copies and the taught move.
+
+The compiled field logic checked all five HMs with the badge missing, the HM missing, an incompatible party, a compatible selected follower, and a compatible fallback in the last slot. In the normal controls the player crossed the Pallet Town shoreline on a Lapras that knew only Tackle, and used Flash directly from the case. The shiny regression suite also passed on Game Boy Color and Game Boy.
+
+The offline SameBoy cartridge suite passed on both the portable and dedicated builds. Tests covered interrupted saves, recovery from a corrupt newest record, intentional deletion, box switching, trades and Hall of Fame. The simulated installer preserved both save sectors on reinstall. All gameplay and cartridge checks for this release ran in an emulator or simulation. The physical cartridge was not written or power-cycled.
+
 ## Shiny Pokémon release, December 3, 2026
 
 The portable ROM has SHA-256 `8e42a498d419f9542a7f302b7de234d4f7ef1ffb0cbcb3ab14faeff1379944ab`. The dedicated red-cart ROM has SHA-256 `dc72e25380fa38fd7fd8fb6264aaf2abf68c3aa2bc2b4ee9e6593a7b00cab591`. A clean RGBDS 0.6.1 build and a BPS round trip against Yellow Legacy v1.0.10 reproduced the portable ROM byte for byte.

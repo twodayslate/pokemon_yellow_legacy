@@ -414,6 +414,10 @@ INCLUDE "engine/battle/get_trainer_name.asm"
 INCLUDE "engine/math/random.asm"
 INCLUDE "engine/predefs.asm"
 INCLUDE "engine/overworld/field_moves.asm"
+INCLUDE "engine/items/machine_inventory.asm"
+INCLUDE "engine/menus/machine_case.asm"
+INCLUDE "engine/overworld/field_machines.asm"
+INCLUDE "engine/events/celadon_gift_tms.asm"
 
 
 SECTION "Surfing Minigame", ROMX

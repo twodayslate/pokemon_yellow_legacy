@@ -5,6 +5,9 @@
 ; [wItemQuantity] = item quantity
 ; sets carry flag if successful, unsets carry flag if unsuccessful
 AddItemToInventory_::
+	call IsBagMachineOperation
+	jp z, AddMachineToCase
+.ordinary
 	ld a, [wItemQuantity] ; a = item quantity
 	push af
 	push bc
@@ -99,6 +102,24 @@ AddItemToInventory_::
 ; [wWhichPokemon] = index (within the inventory) of the item to remove
 ; [wItemQuantity] = quantity to remove
 RemoveItemFromInventory_::
+	; Ordinary removal callers only supply a slot. Only redirect an actual
+	; case selection, even if some unrelated script left a TM in wcf91.
+	call IsBagMachineOperation
+	jr nz, .ordinary
+	push hl
+	ld a, [wWhichPokemon]
+	add a
+	inc a
+	add l
+	ld l, a
+	jr nc, .slot
+	inc h
+.slot
+	ld a, [hl]
+	cp TM_CASE
+	pop hl
+	jp z, RemoveMachineFromCase
+.ordinary
 	push hl
 	inc hl
 	ld a, [wWhichPokemon] ; index (within the inventory) of the item being removed

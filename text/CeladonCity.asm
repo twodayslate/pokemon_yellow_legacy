@@ -51,8 +51,9 @@ _CeladonCityGramps3TM41ExplanationText::
 	line "SOFTBOILED!"
 
 	para "Not many #MON"
-	line "can use it!"
-	done
+	line "can use it!@"
+	text_far GiftTMShopHint
+	text_end
 
 _CeladonCityGramps3TM41NoRoomText::
 	text "Oh, your pack is"

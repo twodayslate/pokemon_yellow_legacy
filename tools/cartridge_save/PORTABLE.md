@@ -1,6 +1,6 @@
 # Classic Color Followers with portable saves
 
-Use the **2 MiB game ending in `_PortableSave.gbc`** and the normal in-game **SAVE**. The distributed ROM has SHA-256 `8e42a498d419f9542a7f302b7de234d4f7ef1ffb0cbcb3ab14faeff1379944ab`. On compatible Game Boy and Game Boy Color carts, EverDrive and emulators, it uses ordinary 32 KiB save RAM. Flashcarts that manage saves on an SD card follow their usual backup procedure.
+Use the **2 MiB game ending in `_PortableSave.gbc`** and the normal in-game **SAVE**. The distributed ROM has SHA-256 `f3281f8b0019deb36f7618efc86a0ead525a7407dbac0e210405d615af66bca3`. On compatible Game Boy and Game Boy Color carts, EverDrive and emulators, it uses ordinary 32 KiB save RAM. Flashcarts that manage saves on an SD card follow their usual backup procedure.
 
 ### On the red reproduction cartridge
 
@@ -63,7 +63,7 @@ From the game source checkout with RGBDS 0.6.1 on your PATH, run
 make yellow_portable
 ```
 
-This produces `pokeyellow_portable.gbc` from the Classic Color Followers source. From the directory containing this guide, `python3 build.py --mode portable` also accepts the previous SHA-checked Followers ROM in Downloads and uses the rebuilt Options Save release for that input. Supply `--output PATH` for a new filename when an older output already exists.
+This produces `pokeyellow_portable.gbc` from the Classic Color Followers source. From the directory containing this guide, `python3 build.py --mode portable` also accepts the previous SHA-checked Followers ROM in Downloads and uses the rebuilt TM Case release for that input. Supply `--output PATH` for a new filename when an older output already exists.
 
 The SameBoy test suite uses real game code on emulated Game Boy and Game Boy Color hardware, plus an emulated NOR bus for the red board. It tests native save/reload with zero flash unlocks, the startup diagnostic, post-power-off marker retention and loss, conversion from a backed-up save, and the enrolled journal's power-cut, corruption, deletion and gameplay cases. To repeat it:
 

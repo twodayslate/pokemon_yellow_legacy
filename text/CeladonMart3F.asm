@@ -84,8 +84,9 @@ _CeladonMart3FClerkTM18ExplanationText::
 	text "TM18 is COUNTER!"
 	line "Not like the one"
 	cont "I'm leaning on,"
-	cont "mind you!"
-	done
+	cont "mind you!@"
+	text_far GiftTMShopHint
+	text_end
 
 _CeladonMart3FClerkTM18NoRoomText::
 	text "Your pack is full"

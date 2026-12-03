@@ -106,6 +106,9 @@ PlayerPCDeposit:
 	ld [wListMenuID], a
 	call DisplayListMenuID
 	jp c, PlayerPCMenu
+	ld e, 0
+	farcall SelectCaseItemIfNeeded
+	jp c, .loop
 	ld a, [wcf91]
 	call IsItemHM
 	jr c, .CantDeposit

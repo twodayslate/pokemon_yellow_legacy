@@ -115,6 +115,11 @@ StartMenu_Pokemon::
 	call ReloadMapData
 	jp StartMenu_Pokemon
 .choseOutOfBattleMove
+	ld e, [hl]
+	push hl
+	farcall CheckPartyFieldAction
+	pop hl
+	jp nz, .newBadgeRequired
 	push hl
 	ld a, [wWhichPokemon]
 	ld hl, wPartyMonNicks
@@ -361,6 +366,21 @@ StartMenu_Item::
 	call UpdateSprites
 	jp RedisplayStartMenu
 .choseItem
+	ld a, [wcf91]
+	cp TM_CASE
+	jr nz, .ordinaryItem
+	call SaveScreenTilesToBuffer1
+	farcall BrowseMachineCase
+	jp c, ItemMenuLoop
+	call LoadScreenTilesFromBuffer1
+	ld a, [wCaseFieldAction]
+	cp $ff
+	jp z, .tossItem
+	and a
+	jp z, .useItem_partyMenu
+	ld hl, wCaseFieldAction
+	jp StartMenu_Pokemon.choseOutOfBattleMove
+.ordinaryItem
 ; erase menu cursor (blank each tile in front of an item name)
 	ld a, " "
 	ldcoord_a 5, 4

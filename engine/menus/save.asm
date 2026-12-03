@@ -77,7 +77,7 @@ LoadSAV0:
 	ld bc, wBoxDataEnd - wBoxDataStart
 	call CopyData
 	and a
-	jp SAVGoodChecksum
+	jp FinishLoadingMachines
 
 LoadSAV1:
 	call EnableSRAMAndLatchClockData

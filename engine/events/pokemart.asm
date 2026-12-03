@@ -1,4 +1,5 @@
 DisplayPokemartDialogue_::
+	farcall AddCeladonGiftStock
 	ld a, [wListScrollOffset]
 	ld [wSavedListScrollOffset], a
 	call UpdateSprites
@@ -68,6 +69,9 @@ DisplayPokemartDialogue_::
 	call DisplayListMenuID
 	jp c, .returnToMainPokemartMenu ; if the player closed the menu
 .confirmItemSale ; if the player is trying to sell a specific item
+	ld e, 1
+	farcall SelectCaseItemIfNeeded
+	jp c, .sellMenuLoop
 	call IsKeyItem
 	ld a, [wIsKeyItem]
 	and a
@@ -149,7 +153,12 @@ DisplayPokemartDialogue_::
 	ld [wListMenuID], a
 	call DisplayListMenuID
 	jr c, .returnToMainPokemartMenu ; if the player closed the menu
+	ldh a, [hItemPrice]
+	cp $10
 	ld a, 99
+	jr nz, .setLimit
+	ld a, 9 ; ten copies exceed the six-digit wallet
+.setLimit
 	ld [wMaxItemQuantity], a
 	xor a
 	ldh [hHalveItemPrices], a ; don't halve item prices when buying

@@ -14,6 +14,12 @@ All 151 species can be shiny. The game recognizes the Generation II shiny DVs al
 
 If your companion faints, the first healthy party member walks with you until your companion recovers. Depositing, trading away, or leaving your companion at Day Care returns following to **AUTO**. Face your follower and press **A** to interact. Starter Pikachu keeps its original expressions. [Walking sprite credits](gfx/followers/CREDITS.md)
 
+Open **ITEM → TM CASE** to browse your machines by number. Each card shows the move name, type, base power, accuracy, PP and number of copies. Press **A** to teach the move and see which party members can learn it or already know it. Teaching a TM uses one copy. The first machine you collect creates the case, and continuing an older save moves loose machines from your bag into it. You can sell individual TMs or transfer copies to and from your PC.
+
+Once you have the HM and its badge, a compatible party member can use Cut, Fly, Surf, Strength or Flash in the field with all four battle move slots free for other moves. Face a tree, water or boulder and press **A**. The game checks your chosen follower first and then the rest of the party. You can also choose a field action from the party menu or open the HM in the case and press **Select**.
+
+The TM clerk on **Celadon Department Store 2F** starts stocking **TM18 Counter** after you receive it from the **3F clerk**, and **TM41 Softboiled** after you receive it from the **man across the pond in Celadon City**. Each gift unlocks its own repeat purchases, including on older saves where you already claimed it. These two TMs cost **₽100,000 per copy** before your first Hall of Fame entry and **₽5,000** afterward.
+
 Apply the BPS patch to a Yellow Legacy v1.0.10 ROM to get the portable edition. Press **SAVE** normally on a compatible cartridge, EverDrive or emulator. On the supported red reproduction, the Chromatic installer automatically enables a flash backup from the first save. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1) · [Cartridge save instructions](tools/cartridge_save/PORTABLE.md)
 
 See all 151 front sprites side by side in Pokédex order. Each trio shows retail Yellow with its Game Boy Color palette, retail Red/Blue with their shared Super Game Boy palette, and this build’s battle sprite. [Open the full-resolution front sprite chart](docs/screenshots/Kanto_Front_Sprites_Yellow_Red_Blue_Ours.png?raw=1)

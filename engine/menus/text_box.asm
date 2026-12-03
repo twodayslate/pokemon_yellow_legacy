@@ -362,6 +362,7 @@ DisplayFieldMoveMonMenu:
 	ld [hli], a ; wNumFieldMoves
 	ld [hl], 12 ; wFieldMovesLeftmostXCoord
 	call GetMonFieldMoves
+	farcall AppendPartyFieldHMs
 	ld a, [wNumFieldMoves]
 	and a
 	jr nz, .fieldMovesExist

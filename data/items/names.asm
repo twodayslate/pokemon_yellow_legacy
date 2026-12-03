@@ -43,7 +43,7 @@ ItemNames::
 	li "DOME FOSSIL"
 	li "HELIX FOSSIL"
 	li "SECRET KEY"
-	li "?????" ; ITEM_2C
+	li "TM CASE" ; TM_CASE
 	li "BIKE VOUCHER"
 	li "X ACCURACY"
 	li "LEAF STONE"
