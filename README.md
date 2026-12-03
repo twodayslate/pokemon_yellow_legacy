@@ -14,6 +14,8 @@ If your companion faints, the first healthy party member walks with you until yo
 
 Apply the BPS patch to a Yellow Legacy v1.0.10 ROM to get the portable edition. Press **SAVE** normally on a compatible cartridge, EverDrive or emulator. On the supported red reproduction, the Chromatic installer automatically enables a flash backup from the first save. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1) · [Cartridge save instructions](tools/cartridge_save/PORTABLE.md)
 
+See all 151 front sprites side by side in Pokédex order. Each trio shows retail Yellow with its Game Boy Color palette, retail Red/Blue with their shared Super Game Boy palette, and this build’s battle sprite. [Open the full-resolution front sprite chart](docs/screenshots/Kanto_Front_Sprites_Yellow_Red_Blue_Ours.png?raw=1)
+
 Compare all 151 Pokémon in one image, ordered by Pokédex number. Each row shows the opponent’s battle front, the player’s battle back, and the Pokédex portrait. Each group runs left to right from unmodified Yellow Legacy to Red Full Color to this build. [Open the full-resolution sprite comparison](docs/screenshots/Kanto_Sprite_Comparison.png?raw=1)
 
 Compare every follower with the artwork Red Full Color uses on its maps. The chart shows front, back and side poses for all 151. Download the animated viewer and open it locally to turn any Pokémon in four directions. [Walking sprite chart](docs/screenshots/Kanto_Walking_Sprites.png?raw=1) · [Animated viewer](docs/screenshots/Walking_Sprites.html?raw=1) · [Six examples in motion](docs/screenshots/Walking_Sprite_Preview.gif)
