@@ -287,6 +287,16 @@ INCLUDE "engine/gfx/mon_icons.asm"
 INCLUDE "engine/events/in_game_trades.asm"
 INCLUDE "engine/menus/save.asm"
 INCLUDE "engine/items/tm_prices.asm"
+INCLUDE "engine/pokemon/catch_boxes.asm"
+
+DrawHereLocationName::
+	ld de, wHereLocation
+	ld a, [wCurMap]
+	call LoadTownMapEntry
+	ld d, h
+	ld e, l
+	hlcoord 1, 1
+	jp PlaceString
 
 
 SECTION "Engine Spillover", ROMX
@@ -470,3 +480,8 @@ INCLUDE "engine/overworld/map_sprites.asm"
 SECTION "Red portrait loader", ROMX, BANK[$49]
 INCLUDE "engine/gfx/red_portraits.asm"
 INCLUDE "data/pokemon/red_portrait_pointers.asm"
+
+SECTION "Companions and local Pokedex", ROMX, BANK[$6a]
+
+INCLUDE "engine/overworld/follower_reactions.asm"
+INCLUDE "engine/menus/pokedex_here.asm"

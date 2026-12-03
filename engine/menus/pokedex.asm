@@ -28,7 +28,7 @@ ShowPokedexMenu:
 	inc hl
 	ld a, 6
 	ld [hli], a ; max menu item ID
-	ld [hl], D_LEFT | D_RIGHT | B_BUTTON | A_BUTTON
+	ld [hl], D_LEFT | D_RIGHT | B_BUTTON | A_BUTTON | SELECT
 	call HandlePokedexListMenu
 	jr c, .goToSideMenu ; if the player chose a pokemon from the list
 .exitPokedex
@@ -200,6 +200,12 @@ HandlePokedexListMenu:
 	call Pokedex_PlacePokemonList
 	call GBPalNormal
 	call HandleMenuInput
+	bit BIT_SELECT, a
+	jr z, .checkButtons
+	farcall ShowPokedexHere
+	call ClearScreen
+	jp HandlePokedexListMenu
+.checkButtons
 	bit BIT_B_BUTTON, a ; was the B button pressed?
 	jp nz, .buttonBPressed
 	bit BIT_A_BUTTON, a ; was the A button pressed?
@@ -325,7 +331,9 @@ Pokedex_DrawInterface:
 	jr c, .storeMaxSeenPokemon
 	dec c
 	jr nz, .maxSeenPokemonInnerLoop
-	jr .maxSeenPokemonLoop
+	ld a, b
+	cp 1
+	jr nz, .maxSeenPokemonLoop ; leave one selectable row for an empty dex
 
 .storeMaxSeenPokemon
 	ld a, b
@@ -351,7 +359,7 @@ PokedexOwnText:
 	db "OWN@"
 
 PokedexContentsText:
-	db "CONTENTS@"
+	db "SELECT: HERE@"
 
 PokedexMenuItemsText:
 	db   "DATA"

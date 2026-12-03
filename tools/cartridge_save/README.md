@@ -21,7 +21,7 @@ The first command identifies the default input for standard SRAM use. Each red-c
 |---|---|---|
 | Yellow Legacy v1.0.10 (default) | `ef8908fe2650f671160c89cebf4e361aa79a81ddca63e23eb9cd3132adb5c893` | `afb16daef69a0efa3be45c0dd72b6c6d68a47ff1020a988412121b29f3e48112` |
 | Classic Color | `7c96e29e02ab49258bc9c8a586f245e7efa6abc2e016e8241be5a364303129fb` | `30433f998abaf3b7639de0d8c99e7552a1646a73138e91c243d89905b0de2223` |
-| Classic Color Followers, current build | `332dcc1931510bc1179899be98f5841250b5ae27f506b92150b2d464303d9d68` | `101891b34179b5f30a6d558e35a2b70d1d592aca24cac5954a830bd633fa7c1a` |
+| Classic Color Followers, current build | `332dcc1931510bc1179899be98f5841250b5ae27f506b92150b2d464303d9d68` | `a16088ab663f9bb79b16822545c76a4d54a9a09b29c4f2cd8aa5ed3d32efaab5` |
 
 ## How a save survives power loss
 

@@ -414,6 +414,7 @@ GetBoxSRAMLocation:
 ; out: b = box SRAM bank, hl = pointer to start of box
 	ld hl, BoxSRAMPointerTable
 	ld a, [wCurrentBoxNum]
+.forIndex
 	and $7f
 	cp NUM_BOXES / 2
 	ld b, 2

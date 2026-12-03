@@ -135,14 +135,8 @@ TalkToPartyFollower::
 	ld a, [wFollowerPartySlot]
 	ld hl, wPartyMonNicks
 	call GetPartyMonName
-	ld hl, .text
-	call PrintText
+	farcall PrintFollowerReaction
 	ld a, [wFollowerSpecies]
 	call PlayCry
 	call WaitForSoundToFinish
 	jp WaitForTextScrollButtonPress
-.text
-	text_ram wcd6d
-	text_start
-	line "is keeping pace!"
-	done

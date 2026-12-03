@@ -16,6 +16,7 @@ TAG = b"YL/S29GL032/RAM1"
 TAG_OFFSET = 0x8020
 # Earlier portable editions built from the original Followers input.
 ARCHIVED_OPTIONS_ROMS = {
+    "da33471df5192bfc7ae585e5c37c395b3f1675ad5b7c4a0643b8894a7fb1fe81",
     "f3281f8b0019deb36f7618efc86a0ead525a7407dbac0e210405d615af66bca3",
     "8e42a498d419f9542a7f302b7de234d4f7ef1ffb0cbcb3ab14faeff1379944ab",
     "c55c56c10274eff390c451882d7a54c15434b311dd6022ac1cdcf8ba69a3d839",

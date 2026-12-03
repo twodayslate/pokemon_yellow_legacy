@@ -513,6 +513,17 @@ NEXTU
 wHallOfFame:: ds HOF_TEAM
 
 NEXTU
+; The HERE page owns this menu scratch only while the Pokédex is open.
+wHereStart::
+wHereLists:: ds 5 * 11 ; ten slots plus a zero terminator per method
+wHereDistinct:: flag_array NUM_POKEMON
+wHereTotal:: db
+wHereOwned:: db
+wHereMethod:: db
+wHereLocation:: db
+wHereEnd::
+
+NEXTU
 wNPCMovementDirections:: ds 180
 
 NEXTU
@@ -780,7 +791,7 @@ wUnusedCD3A:: db
 ; XXX is it ever not 0?
 wOverrideSimulatedJoypadStatesMask:: db
 
-	ds 1
+wPendingCatchBoxSave:: db ; volatile, from a successful rollover until the overworld returns
 
 ; This union spans 30 bytes.
 UNION

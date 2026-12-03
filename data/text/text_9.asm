@@ -36,16 +36,18 @@ _ItemUseBallText05::
 
 _ItemUseBallText07::
 	text_ram wBoxMonNicks
-	text " was"
-	line "transferred to"
-	cont "BILL's PC!"
+	text " went to"
+	line "BILL's PC BOX "
+	text_decimal wBoxNumString, 1, 2
+	text "!"
 	prompt
 
 _ItemUseBallText08::
 	text_ram wBoxMonNicks
-	text " was"
-	line "transferred to"
-	cont "someone's PC!"
+	text " went to"
+	line "PC BOX "
+	text_decimal wBoxNumString, 1, 2
+	text "!"
 	prompt
 
 _ItemUseBallText06::
@@ -231,9 +233,8 @@ _NoSurfingHereText::
 	prompt
 
 _BoxFullCannotThrowBallText::
-	text "The #MON BOX"
-	line "is full! Can't"
-	cont "use that item!"
+	text "Every PC BOX"
+	line "is full!"
 	prompt
 
 _DontHavePokemonText::

@@ -124,7 +124,13 @@ ItemUseBall:
 	jr nz, .canUseBall
 	ld a, [wBoxCount] ; is box full?
 	cp MONS_PER_BOX
-	jp z, BoxFullCannotThrowBall
+	jr c, .canUseBall
+	farcall FindNextCatchBox
+	jp c, BoxFullCannotThrowBall
+	farcall CanSaveCatchBox
+	jr z, .canUseBall
+	ld hl, SaveBeforeBoxSwitchText
+	jp ItemUseFailed
 
 .canUseBall
 	xor a
@@ -579,14 +585,27 @@ ItemUseBall:
 
 .sendToBox
 	call ClearSprites
+	ld a, [wBoxCount]
+	cp MONS_PER_BOX
+	jr c, .boxReady
+	farcall SwitchToNextCatchBox
+.boxReady
 	call SendNewMonToBox
+	ld a, [wCurrentBoxNum]
+	and $7f
+	inc a
+	ld [wBoxNumString], a
 	ld hl, ItemUseBallText07
 	CheckEvent EVENT_MET_BILL
-	jr nz, .printTransferredToPCText
+	jr nz, .printDestination
 	ld hl, ItemUseBallText08
-.printTransferredToPCText
+.printDestination
 	call PrintText
-	call .boxCheck
+	ld a, [wPendingCatchBoxSave]
+	and a
+	jr z, .done
+	ld hl, CatchBoxSwitchText
+	call PrintText
 	jr .done
 
 .oldManCaughtMon
@@ -610,17 +629,17 @@ ItemUseBall:
 .emptyString
 	db "@"
 
-.boxCheck
-	ld a, [wBoxCount] ; is box full?
-	cp MONS_PER_BOX
-	ret nz
-	ld hl, BoxFullReminderTXT
-	call PrintText
-	ret
+CatchBoxSwitchText:
+	text "Switched BOXES."
+	line "Saving on return."
+	prompt
 
-BoxFullReminderTXT:
-	text_far _BoxIsFullReminderText
-	text_end
+SaveBeforeBoxSwitchText:
+	text "Save your game"
+	line "before switching"
+	cont "to a new BOX."
+	prompt
+
 ItemUseBallText00:
 ;"It dodged the thrown ball!"
 ;"This pokemon can't be caught"

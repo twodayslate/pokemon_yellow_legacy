@@ -1,4 +1,13 @@
 # Save verification
+## Catch storage, followers and the local Pokédex, December 3, 2026
+
+The portable SHA-256 is `4f4ef502c1c4fe356dc788e10374f6c4af389e386cad433c715e4131cd878704`. The dedicated red-cart SHA-256 is `a16088ab663f9bb79b16822545c76a4d54a9a09b29c4f2cd8aa5ed3d32efaab5`. A clean RGBDS build and applying the BPS to the original v1.0.10 image each reproduced the portable ROM byte for byte.
+
+Run `python3 tools/test_field_features.py pokeyellow_portable.gbc` with PyBoy after building. On CGB and DMG, a six-member party caught a Gyarados with a full active box. Tests covered first-time box initialization, wrapping past box 12, skipping full boxes, retaining a Krabby already in the destination, and cold Continue. Resetting before the overworld save restored the previous active box. A missed throw kept the original box active. Twelve full boxes and a different trainer's existing save each blocked the throw before it consumed a ball.
+
+Controller input opened HERE from an empty Pokédex, cycled through the encounter methods and returned to the species list. The tests checked the species, caught icons and distinct totals on Routes 1 and 19, fishing in Cerulean Gym and an empty checklist in Oak's Lab. The emulator resolved all 151 follower reactions, exercised low HP in party slot six, and checked the water, Power Plant and Pokémon Tower reactions. Talking to Lapras displayed its nickname and played its cry. Talking to the original Pikachu entered its expression routine. The existing shiny and TM/HM suites also passed.
+
+In SameBoy with the simulated S29GL032 board, the portable ROM caught a Gyarados, switched boxes and committed the adventure after returning to the overworld. Erasing all simulated SRAM and cold-booting restored the Gyarados, the Krabby and the outgoing full box. A simulated installer upgrade from the preceding portable release preserved both journal sectors. The cartridge suite also exercised interrupted writes and a corrupt newest record. Physical cartridge writes and power cycling were not part of this release test.
 
 ## Post-League TM pricing, December 3, 2026
 

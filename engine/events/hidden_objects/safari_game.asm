@@ -1,4 +1,11 @@
 SafariZoneCheck::
+	ld a, [wPendingCatchBoxSave]
+	and a
+	jr z, .ready
+	xor a
+	ld [wPendingCatchBoxSave], a
+	farcall SaveSAVtoSRAM
+.ready
 	CheckEventHL EVENT_IN_SAFARI_ZONE ; if we are not in the Safari Zone,
 	jr z, SafariZoneGameStillGoing ; don't bother printing game over text
 	ld a, [wNumSafariBalls]
