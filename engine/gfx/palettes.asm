@@ -50,11 +50,36 @@ SetPal_Battle:
 	ld bc, wPartyMon2 - wPartyMon1
 	call AddNTimes
 .asm_71ef9
+	push hl
 	call DeterminePaletteID
-	ld b, a
+	pop hl
+	ld bc, wPartyMon1DVs - wPartyMon1
+	add hl, bc
+	call GetIndividualPalette
+	ld hl, wPalPacket + 5
+	ld [hl], e
+	inc hl
+	ld [hl], d
 	ld hl, wEnemyMonSpecies2
 	call DeterminePaletteID
-	ld c, a
+	ld e, a
+	ld d, 0
+	ld a, [wEnemyPortraitIsGhost]
+	and a
+	jr nz, .enemyPalette
+	ld hl, wEnemyMonDVs
+	ld a, [wEnemyBattleStatus3]
+	bit TRANSFORMED, a
+	jr z, .enemyDVsReady
+	ld hl, wTransformedEnemyMonOriginalDVs
+.enemyDVsReady
+	ld a, e
+	call GetIndividualPalette
+.enemyPalette
+	ld hl, wPalPacket + 7
+	ld [hl], e
+	inc hl
+	ld [hl], d
 	ld hl, wPalPacket + 1
 	ld a, [wPlayerHPBarColor]
 	add PAL_GREENBAR
@@ -62,12 +87,6 @@ SetPal_Battle:
 	inc hl
 	ld a, [wEnemyHPBarColor]
 	add PAL_GREENBAR
-	ld [hli], a
-	inc hl
-	ld a, b
-	ld [hli], a
-	inc hl
-	ld a, c
 	ld [hl], a
 	ld hl, wPalPacket
 	ld de, BlkPacket_Battle
@@ -92,14 +111,16 @@ SetPal_StatusScreen:
 	ld a, $1 ; not pokemon
 .pokemon
 	call DeterminePaletteIDOutOfBattle
-	push af
+	ld hl, wLoadedMonDVs
+	call GetIndividualPalette
 	ld hl, wPalPacket + 1
 	ld a, [wStatusScreenHPBarColor]
 	add PAL_GREENBAR
 	ld [hli], a
 	inc hl
-	pop af
-	ld [hl], a
+	ld [hl], e
+	inc hl
+	ld [hl], d
 	ld hl, wPalPacket
 	ld de, BlkPacket_StatusScreen
 	ret
@@ -847,13 +868,15 @@ InitGBCPalettes:
 		ENDC
 
 		ld a, [hli]
-		inc hl
+		ld e, a
+		ld a, [hli]
+		ld d, a
 
 		IF index < NUM_ACTIVE_PALS - 1
 			push hl
 		ENDC
 
-		call GetGBCBasePalAddress
+		call GetGBCBasePalAddress16
 		ld a, e
 		ld [wGBCBasePalPointers + index * 2], a
 		ld a, d
@@ -884,10 +907,12 @@ InitGBCPalettes:
 GetGBCBasePalAddress::
 ; Input: a = palette ID
 ; Output: de = palette address
+	ld e, a
+	ld d, 0
+GetGBCBasePalAddress16:
 	push hl
-	ld l, a
-	xor a
-	ld h, a
+	ld h, d
+	ld l, e
 	add hl, hl
 	add hl, hl
 	add hl, hl
@@ -1218,3 +1243,5 @@ INCLUDE "data/pokemon/palettes.asm"
 INCLUDE "data/sgb/sgb_palettes.asm"
 
 INCLUDE "data/sgb/sgb_border.asm"
+
+INCLUDE "engine/gfx/shiny.asm"

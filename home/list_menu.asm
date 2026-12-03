@@ -510,7 +510,7 @@ PrintListMenuEntries::
 	pop hl
 	ld bc, $1c
 	add hl, bc
-	call PrintLevel
+	call PrintMarkedPCLevel
 	pop af
 	ld [wd11e], a
 .skipPrintingPokemonLevel

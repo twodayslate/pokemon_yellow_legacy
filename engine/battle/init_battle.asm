@@ -23,6 +23,8 @@ DetermineWildOpponent:
 	callfar TryDoWildEncounter
 	ret nz
 InitBattleCommon:
+	xor a
+	ld [wEnemyPortraitIsGhost], a
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; shinpokerednote: ADDED: store PKMN Levels at the beginning of the Battle.
 	farcall StorePKMNLevels
@@ -72,6 +74,8 @@ InitWildBattle:
 	callfar IsGhostBattle
 	jr nz, .isNoGhost
 .isGhost
+	ld a, 1
+	ld [wEnemyPortraitIsGhost], a
 	ld hl, wMonHSpriteDim
 	ld a, $66
 	ld [hli], a   ; write sprite dimensions

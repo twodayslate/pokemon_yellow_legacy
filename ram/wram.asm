@@ -1745,7 +1745,8 @@ wMonHeaderEnd::
 ; saved at the start of a battle and then written back at the end of the battle
 wSavedTileAnimations:: db
 
-	ds 2
+wFollowerShiny:: db ; runtime palette cache, rebuilt from the selected party member
+wEnemyPortraitIsGhost:: db
 
 wDamage:: dw
 
@@ -1853,7 +1854,9 @@ wSavedSpriteScreenX:: db
 wSavedSpriteMapY:: db
 wSavedSpriteMapX:: db
 
-	ds 5
+wMonDVStream:: dw ; runtime only, seeded on the first wild or gift roll
+wMonDVStreamReady:: db
+	ds 2
 
 wWhichPrize:: db
 

@@ -153,3 +153,10 @@ FollowerColors:
 	RGB 31,31,31, 22,19,24, 17,2,19, 0,0,0 ; MEWTWO
 	RGB 31,31,31, 31,13,30, 9,10,25, 0,0,0 ; MEW
 	assert_table_length NUM_POKEMON
+
+ShinyFollowerColors:
+	table_width 8, ShinyFollowerColors
+	DEF SHINY_WALKING_COLORS EQU 1
+	INCLUDE "data/cgb/shiny_palettes.asm"
+	PURGE SHINY_WALKING_COLORS
+	assert_table_length NUM_POKEMON

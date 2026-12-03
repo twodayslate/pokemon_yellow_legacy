@@ -192,6 +192,12 @@ StatusScreen:
 	call .GetStringPointer
 	ld d, h
 	ld e, l
+	ld hl, wLoadedMonDVs
+	call IsShinyDVs
+	jr nz, .printName
+	coord hl, 8, 1
+	ld [hl], "★"
+.printName
 	coord hl, 9, 1
 	call PlaceString ; Pokémon name
 	ld hl, OTPointers

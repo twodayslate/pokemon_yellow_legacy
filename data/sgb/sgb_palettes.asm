@@ -89,3 +89,8 @@ GBCBasePalettes:
 	assert_table_length NUM_SGB_PALS
 	INCLUDE "data/cgb/species_palettes.asm"
 	assert_table_length NUM_SGB_PALS + NUM_POKEMON
+
+ShinyBattlePalettes:
+	INCLUDE "data/cgb/shiny_palettes.asm"
+	assert_table_length NUM_SGB_PALS + 2 * NUM_POKEMON
+	ASSERT @ - SuperPalettes <= $1000 ; PAL_TRN copies 512 palettes

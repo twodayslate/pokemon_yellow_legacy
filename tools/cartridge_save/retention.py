@@ -14,9 +14,9 @@ PROBE = slice(0x3FF0, 0x4000)
 MARKS = {"A": b"YL-SRAM-A-7gH92!", "B": b"YL-SRAM-B-9vQ65?"}
 TAG = b"YL/S29GL032/RAM1"
 TAG_OFFSET = 0x8020
-# These releases were built from the original Followers input before the
-# classic titles switched portraits. Their hashes authenticate the dumped game.
+# Earlier portable editions built from the original Followers input.
 ARCHIVED_OPTIONS_ROMS = {
+    "c55c56c10274eff390c451882d7a54c15434b311dd6022ac1cdcf8ba69a3d839",
     "96f42259d9ff1ec80983f7284c17abe4fdf16a515fc46db73b24071cd1c39365",
     "3b76111d02e928bb581a0fcd12d80973da51e3c2da3595af1ff4d20e3e20509d",
     "c44657168a53457f340aec32e57b06dc5552aaa317843b75ebd3bb24230337dc",

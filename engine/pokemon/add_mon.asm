@@ -111,9 +111,11 @@ _AddPartyMon::
 	jr nz, .copyEnemyMonData
 
 ; Not wild.
-	call Random ; generate random IVs
-	ld b, a
-	call Random
+	push hl
+	call RollNewMonDVs
+	ld a, h
+	ld b, l
+	pop hl
 
 .next4
 	push bc
@@ -519,4 +521,42 @@ _MoveMon::
 	call CalcStats
 .done
 	and a
+	ret
+
+; New wild and gift Pokémon use a private, timing-seeded 16-bit DV stream.
+; Each step adds an odd constant. Both the counter and the reversible byte
+; mix cover all 65536 pairs, independently of the grass encounter RNG.
+; HL = Attack/Defense, Speed/Special (H, L). Preserve DE.
+RollNewMonDVs::
+	ld a, [wMonDVStreamReady]
+	and a
+	jr nz, .advance
+	call Random
+	ld hl, wPlayTimeFrames
+	xor [hl]
+	ld [wMonDVStream], a
+	ldh a, [hRandomSub]
+	ld hl, wPlayerID
+	xor [hl]
+	ld [wMonDVStream + 1], a
+	ld a, 1
+	ld [wMonDVStreamReady], a
+.advance
+	ld hl, wMonDVStream
+	ld a, [hl]
+	add $37
+	ld [hli], a
+	ld c, a
+	ld a, [hl]
+	adc $9e
+	ld [hl], a
+	; Three reversible operations mix the two bytes before exposing the DVs.
+	xor c
+	ld h, a
+	swap a
+	add c
+	ld l, a
+	rrca
+	xor h
+	ld h, a
 	ret

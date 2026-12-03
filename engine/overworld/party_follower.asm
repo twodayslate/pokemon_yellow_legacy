@@ -3,7 +3,7 @@
 SyncPartyFollower::
 	ld a, [wPartyCount]
 	cp PARTY_LENGTH + 1
-	jr nc, .noFollower
+	jp nc, .noFollower
 	ld b, a
 	ld a, [wPreferredFollowerSlot]
 	dec a
@@ -33,6 +33,23 @@ SyncPartyFollower::
 
 .haveFollower
 	ld e, a
+	push bc
+	ld bc, wPartyMon1DVs - wPartyMon1
+	add hl, bc
+	call IsShinyDVs
+	pop bc
+	ld a, 0
+	jr nz, .checkColor
+	inc a
+.checkColor
+	ld hl, wFollowerShiny
+	cp [hl]
+	jr z, .checkSpecies
+	ld [hl], a
+	ldh a, [rOBP0]
+	cpl
+	ld [wLastOBP0], a
+.checkSpecies
 	ld a, [wFollowerSpecies]
 	cp d
 	jr z, .found

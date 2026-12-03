@@ -1508,6 +1508,7 @@ EnemySendOutFirstMon:
 	predef AnimateSendingOutMon
 	ld a, [wEnemyMonSpecies2]
 	call PlayCry
+	farcall PlayEnemyShinyEntrance
 	call DrawEnemyHUDAndHPBar
 	ld a, [wCurrentMenuItem]
 	and a
@@ -1858,6 +1859,7 @@ SendOutMon:
 	ld a, [wcf91]
 	call PlayCry
 .done
+	farcall PlayPlayerShinyEntrance
 	call PrintEmptyString
 	jp SaveScreenTilesToBuffer1
 
@@ -6379,9 +6381,9 @@ LoadEnemyMonData:
 	ld b, SPDSPCDV_TRAINER
 	jr z, .storeDVs
 ; random DVs for wild mon
-	call BattleRandom
-	ld b, a
-	call BattleRandom
+	farcall RollNewMonDVs
+	ld a, h
+	ld b, l
 .storeDVs
 	ld hl, wEnemyMonDVs
 	ld [hli], a

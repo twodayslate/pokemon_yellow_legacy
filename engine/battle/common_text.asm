@@ -22,6 +22,7 @@ PrintBeginningBattleText:
 	ld a, [wEnemyMonSpecies2]
 	call PlayCry
 .continue
+	farcall PlayEnemyShinyEntrance
 	ld hl, WildMonAppearedText
 	ld a, [wMoveMissed]
 	and a
@@ -54,7 +55,7 @@ PrintBeginningBattleText:
 	ld a, b
 	and a
 	jr z, .noSilphScope
-	callfar LoadEnemyMonData
+	; InitWildBattle already rolled this individual and loaded its portrait.
 	jr .notPokemonTower
 .noSilphScope
 	ld hl, EnemyAppearedText
@@ -70,8 +71,24 @@ PrintBeginningBattleText:
 	call PrintText
 	ld hl, UnveiledGhostText
 	call PrintText
-	callfar LoadEnemyMonData
+	; Reveal the existing individual. Only the portrait header and nickname
+	; were replaced by the disguise in InitWildBattle.
+	ld a, RESTLESS_SOUL
+	ld [wd0b5], a
+	call GetMonHeader
+	ld a, RESTLESS_SOUL
+	ld [wd11e], a
+	call GetMonName
+	ld hl, wcd6d
+	ld de, wEnemyMonNick
+	ld bc, NAME_LENGTH
+	call CopyData
 	callfar MarowakAnim
+	xor a
+	ld [wEnemyPortraitIsGhost], a
+	ld b, SET_PAL_BATTLE
+	call RunPaletteCommand
+	farcall PlayEnemyShinyEntrance
 	ld hl, WildMonAppearedText
 	call PrintText
 

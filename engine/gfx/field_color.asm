@@ -362,6 +362,10 @@ UpdateFieldOBJColors:
 	ld a, [wFollowerDex]
 	and a
 	jr z, .paletteReady
+	ld e, a
+	ld a, [wFollowerShiny]
+	cp 1 ; Z selects the shiny palette
+	ld a, e
 	call GetFollowerColors
 .paletteReady
 	call WriteSpeciesOBJPalette
@@ -399,7 +403,18 @@ UpdatePartyIconColors::
 	push bc
 	and a
 	ld hl, FieldSpriteColors ; blank icon for an unused internal species ID
-	call nz, GetFollowerColors
+	jr z, .write
+	ld e, a ; preserve dex while looking up this party member
+	ld a, [wPartyCount]
+	sub b ; party slot corresponding to this icon
+	ld hl, wPartyMon1DVs
+	ld bc, wPartyMon2 - wPartyMon1
+	call AddNTimes
+	call IsShinyDVs
+	ld a, e
+	call GetFollowerColors
+	ld c, LOW(rOBPD)
+.write
 	call WriteSpeciesOBJPalette
 	pop bc
 	pop hl
@@ -408,13 +423,17 @@ UpdatePartyIconColors::
 	ret
 
 GetFollowerColors:
+	; A = dex, Z selects the shiny walking palette.
+	ld de, FollowerColors
+	jr nz, .gotTable
+	ld de, ShinyFollowerColors
+.gotTable
 	dec a
 	ld l, a
 	ld h, 0
 	add hl, hl
 	add hl, hl
 	add hl, hl
-	ld de, FollowerColors
 	add hl, de
 	ret
 

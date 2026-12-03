@@ -80,3 +80,20 @@ INCLUDE "home/bankswitch2.asm"
 INCLUDE "home/predef.asm"
 INCLUDE "home/hidden_objects.asm"
 INCLUDE "home/predef_text.asm"
+
+; HL points at Attack/Defense and Speed/Special. Z means shiny.
+; Preserve HL, BC and DE. The eight possible Attack values all have bit 1 set.
+IsShinyDVs::
+	ld a, [hl]
+	and $2f
+	cp $2a
+	ret nz
+	inc hl
+	ld a, [hld]
+	cp $aa
+	ret
+
+PrintMarkedPCLevel::
+	ld d, h
+	ld e, l
+	farjp PrintShinyPCLevel

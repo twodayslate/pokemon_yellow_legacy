@@ -23,8 +23,8 @@ LOCAL_BACKEND = Path(__file__).resolve().parent.parent / "work/flashgbx-runtime"
 LOGO_SHA1 = "0745fdef34132d1b3d488cfbdf0379a39fd54b4c"
 DUMP = ("--dmg-mbc", "5", "--dmg-romsize", "4mb")
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
-AUTO_ROM = "c55c56c10274eff390c451882d7a54c15434b311dd6022ac1cdcf8ba69a3d839"
-RESPONSIVE_PORTABLE = {AUTO_ROM, "c44657168a53457f340aec32e57b06dc5552aaa317843b75ebd3bb24230337dc"}
+AUTO_ROM = "8e42a498d419f9542a7f302b7de234d4f7ef1ffb0cbcb3ab14faeff1379944ab"
+RESPONSIVE_PORTABLE = {AUTO_ROM, "c55c56c10274eff390c451882d7a54c15434b311dd6022ac1cdcf8ba69a3d839", "c44657168a53457f340aec32e57b06dc5552aaa317843b75ebd3bb24230337dc"}
 AUTO_RELEASES = RESPONSIVE_PORTABLE | {"3b76111d02e928bb581a0fcd12d80973da51e3c2da3595af1ff4d20e3e20509d"}
 GAME_SIZE = 0x200000
 SECTOR = 0x10000
@@ -37,6 +37,7 @@ EARLIER_PORTABLE = {
     "96f42259d9ff1ec80983f7284c17abe4fdf16a515fc46db73b24071cd1c39365",
 }
 RESPONSIVE_DEDICATED = {
+    "dc72e25380fa38fd7fd8fb6264aaf2abf68c3aa2bc2b4ee9e6593a7b00cab591",
     "6b556ebf783e41261cb353979e7a7945386aa29182c4d5f48277c892eea6ef48",
     "971a64e0a99e56626370e7541260e5f063790e32ad4107b3f85d7a643810b6f1",
 }
@@ -72,11 +73,14 @@ def load_image(path):
     end = 0x143 if data[0x143] & 0x80 else 0x144
     title = data[0x134:end].split(b"\0")[0].decode("ascii", "replace")
     print(f"{path}\nTitle {ascii(title)} | {len(data):,} bytes | mapper 0x{data[0x147]:02X}")
-    print(f"SHA-256 {digest(data)}")
+    image_hash = digest(data)
+    print(f"SHA-256 {image_hash}")
     if data[0x147] not in (0, 8, 9, 0x19, 0x1a, 0x1b):
         print("This ROM requests mapper features beyond those established on this MBC5 board.")
-    if digest(data) in AUTO_RELEASES:
+    if image_hash in AUTO_RELEASES:
         print("Automatic saves: ordinary cartridge SRAM, with a flash backup on the verified red board.")
+    elif image_hash in DEDICATED:
+        print("Dedicated red-cart edition with flash-backed saves on the S29GL032 board.")
     elif data[0x149]:
         print("The existing game saves to flash. Persistence for a new game's save depends on its save code and the board.")
     return data

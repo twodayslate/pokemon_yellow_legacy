@@ -20,3 +20,15 @@ MACRO dbsprite
 ; x tile, y tile, x pixel, y pixel, vtile offset, attributes
 	db (\2 * TILE_WIDTH) % $100 + \4, (\1 * TILE_WIDTH) % $100 + \3, \5, \6
 ENDM
+
+MACRO shiny_rgb
+	RGB 31,31,31, \1,\2,\3, \4,\5,\6, 0,0,0
+ENDM
+
+MACRO shiny_reverse
+	IF DEF(SHINY_WALKING_COLORS)
+		shiny_rgb \4,\5,\6, \1,\2,\3
+	ELSE
+		shiny_rgb \1,\2,\3, \4,\5,\6
+	ENDC
+ENDM

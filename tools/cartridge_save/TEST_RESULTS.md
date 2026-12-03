@@ -1,6 +1,14 @@
-# Save verification, December 2, 2026
+# Save verification
 
-## Classic title portrait update
+## Shiny Pokémon release, December 3, 2026
+
+The portable ROM has SHA-256 `8e42a498d419f9542a7f302b7de234d4f7ef1ffb0cbcb3ab14faeff1379944ab`. The dedicated red-cart ROM has SHA-256 `dc72e25380fa38fd7fd8fb6264aaf2abf68c3aa2bc2b4ee9e6593a7b00cab591`. A clean RGBDS 0.6.1 build and a BPS round trip against Yellow Legacy v1.0.10 reproduced the portable ROM byte for byte.
+
+With PyBoy 2.x installed, run `python3 tools/test_shinies.py` after `make yellow_portable`. The test runs the compiled DV generator and shiny check through all 65,536 pairs, then exercises both sides of a battle, capture into the PC, deposit and withdrawal, and an in-game Save followed by a cold Continue. A seeded legacy-format save puts an ordinary Lapras in slot 1 and a shiny Lapras in slot 6. The field and party checks read the CGB palette registers directly and exercise all 151 species as the selected follower. The battle, Stats and storage checks also run in monochrome. The encounter tests select known generator seeds to make the results reproducible. A Fire Stone evolution preserved the DVs of a shiny Eevee. The Pokémon Tower check verified that the disguised Gastly gave no shiny cue, and that revealing Gastly or the scripted Marowak used the original DV roll.
+
+The offline SameBoy suite passed on both release images. It covered native SRAM, red-board identification and reinstallation, interrupted flash writes, corruption of the newest copy, deletion, PC box switching, trades and Hall of Fame saves. The 32 rotating Red and Blue title portraits also matched the Full Color reference in PyBoy. Hardware testing remains pending.
+
+## Classic title portrait update, December 2, 2026
 
 The portable release has SHA-256 `c55c56c10274eff390c451882d7a54c15434b311dd6022ac1cdcf8ba69a3d839`. The dedicated Followers release has SHA-256 `6b556ebf783e41261cb353979e7a7945386aa29182c4d5f48277c892eea6ef48`. A clean RGBDS 0.6.1 build and applying the published BPS to Yellow Legacy v1.0.10 produced identical portable ROMs.
 
