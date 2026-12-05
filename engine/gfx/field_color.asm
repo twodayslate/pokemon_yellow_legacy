@@ -392,7 +392,8 @@ UpdateFieldOBJColors:
 	ld a, e
 	cp FIELD_MON_PINK + 1
 	jr c, .valid
-	xor a ; unused slot
+	ld hl, FieldAlertColors
+	jr .write
 .valid
 	add a
 	add a
@@ -524,6 +525,10 @@ WriteFieldPalette:
 	RGB 31,31,31
 .black
 	RGB 0,0,0
+
+FieldAlertColors:
+	; Red Full Color's emotion bubble palette.
+	RGB 31,31,31, 31,31,31, 13,13,13, 0,0,0
 
 FieldSpriteColors:
 	; Red Full Color's daytime, indoor and cave clothing palettes.

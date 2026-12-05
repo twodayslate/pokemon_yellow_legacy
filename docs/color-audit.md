@@ -26,6 +26,14 @@ The gallery uses the standing tiles and palettes from each compiled ROM. It cove
 
 PyBoy loaded all 227 named maps in each build and checked the hardware colors for 752 human placements and 221 map Pokémon and props. For 705 human placements, the test also compared the returning NPC directly with the corresponding Red object. It checked the player’s palette on every map, the special assignment at Bill’s house, the darkened palettes in Rock Tunnel, and all eight occupied slots in Fuchsia City. A separate 520-frame check for each Viridian Youngster sampled standing and walking tiles in OAM. The regular and shiny healing, map-crossing and party tests also passed. [Red Full Color sprite assignments](https://github.com/dannye/pokered-gbc/blob/c1a3b6c5a7591472241036d0cf09c3817f841f93/color/sprites.asm)
 
+## Trainer alerts
+
+When a trainer spotted the player, the alert used the player's clothing palette and the bubble filled with peach. The field renderer now loads Red Full Color's emotion palette into unassigned sprite palette slots. The alert uses one of those slots for all four tiles.
+
+In the Route 3 encounter below, all 205 visible alert pixels match Red Full Color. The 148 fill pixels changed from peach to white. The black mark, outline and surrounding scene matched the previous build pixel for pixel. The map audit checked that every map with trainer objects has a free palette for the alert.
+
+![Route 3 trainer alert in the previous build, updated build and Red Full Color](screenshots/Trainer_Alert.png)
+
 ## Trainer battle portraits
 
 The 45 trainer classes shared with Red Full Color use the portraits and class palettes from its default Gen II graphics build. The link opponent’s portrait of Red and all three rival portraits already used the reference drawings. Red and the Old Man now have native 48 × 48 battle backs. The female player and Professor Oak retain their Yellow Legacy back sprites. [Reference artwork](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93/gfx/gstrainers) · [Reference palettes](https://github.com/dannye/pokered-gbc/blob/c1a3b6c5a7591472241036d0cf09c3817f841f93/data/sgb/sgb_palettes.asm)

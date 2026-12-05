@@ -35,7 +35,7 @@ def human_rules(reference):
     people = (set(names[1:names.index("LORELEI") + 1]) - {"BIRD", "MONSTER", "FAIRY"}
               | set(COUNTERPARTS) | set(EXCLUSIVE) | {n for n in names if "GAMBLER_ASLEEP" in n})
     human = {n: EXCLUSIVE[n] if n in EXCLUSIVE else rules[COUNTERPARTS.get(n, n)] for n in people}
-    return read("SpritePalettes", 40), human
+    return read("SpritePalettes", 64), human, read("ShockEmote", 64)
 
 
 def outfit(rule, index, town):
@@ -75,12 +75,39 @@ def viridian_walk(g, seed, colors):
         assert seen == {False, True} and len(positions) > 1, obj
 
 
+def trainer_alert(g, cgb, colors):
+    # The south-facing Youngster at (14, 4) spots the player on this step.
+    warp(g, "ROUTE_3", 15, 5)
+    g.tick(20)
+    g.gb.button("left", 16)
+    frames = 0
+    for _ in range(200):
+        g.tick()
+        sprites = list(iter_unpack("4B", bytes(g.mem[0xfe00:0xfe10])))
+        if [tile for _, _, tile, _ in sprites] != [0xf8, 0xf9, 0xfa, 0xfb]:
+            if frames:
+                break
+            continue
+        frames += 1
+        attrs = {flags for _, _, _, flags in sprites}
+        assert len(attrs) == 1, sprites
+        slot = attrs.pop()
+        if cgb:
+            assert 0 < slot < 7 and hardware_colors(g, 0xff6a, slot) == colors
+            assert sprite_fields(g, "wSprite01StateData2FieldPaletteID", 8)[slot] == 0xff
+        else:
+            assert slot == 0
+    assert 59 <= frames <= 62, (cgb, frames)
+
+
 def audit(rom, reference):
-    colors, rules = human_rules(reference)
+    colors, rules, alert_art = human_rules(reference)
+    alert_colors = colors[5 * 8:6 * 8]
     names = sprite_ids(ROOT)
     g = Game(rom, True, None)
     seed = g.state()
-    assert rom_bytes(g, "FieldSpriteColors", 0, 40) == colors
+    assert rom_bytes(g, "FieldSpriteColors", 0, 40) == colors[:40]
+    assert rom_bytes(g, "ShockEmote", 0, 64) == alert_art
     # Include unused pictures and all four possible outfits, even when a
     # character appears only once in the actual game.
     for name, rule in rules.items():
@@ -107,6 +134,8 @@ def audit(rom, reference):
         assert hardware_colors(g, 0xff6a, 0) == remap(colors[:8], shade), town
         slots = sprite_fields(g, "wSpritePlayerStateData2FieldSlot", 16)
         ids = sprite_fields(g, "wSprite01StateData2FieldPaletteID", 8)
+        if any(any(field.startswith("OPP_") for field in row[6:]) for row in local):
+            assert 0xff in ids[1:7], (town, "no free palette for trainer alert")
         used = {0, 7}
         for i, row in enumerate(local, 1):
             name, slot = row[2][7:], slots[i]
@@ -139,6 +168,11 @@ def audit(rom, reference):
         high = max(high, len(used))
         totals["maps"] += 1
     viridian_walk(g, seed, colors)
+    g.restore(seed)
+    trainer_alert(g, True, alert_colors)
+    g.gb.stop(False)
+    g = Game(rom, False, None)
+    trainer_alert(g, False, alert_colors)
     g.gb.stop(False)
     print(f"{len(rules)} human sprite IDs, including all four object indices. {totals}. Peak {high}/8 OBJ palettes. Viridian standing and walking frames passed.")
     return worn

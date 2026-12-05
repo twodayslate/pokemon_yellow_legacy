@@ -1,5 +1,9 @@
 # Save verification
 
+## Trainer alert colors, December 5, 2026
+
+The clean build and the BPS applied to Yellow Legacy v1.0.10 produced portable SHA-256 `2e52bdd818e07e404483cd913d347b2bccd615bd3aa528c1934ddd655ab70ba7`. The dedicated red-cart ROM has SHA-256 `7a85af91fa591afd56c1831bb0485a30fb0fd53dcd49971149a369727cc13d57`. Both passed the SameBoy cartridge simulation for saving, cold reload, interrupted writes, corrupt records and deletion. PyBoy exercised the Route 3 trainer alert in both Game Boy and Game Boy Color modes. [Route 3 comparison](../../docs/color-audit.md#trainer-alerts)
+
 ## Wild catch odds, December 5, 2026
 
 The clean build and the BPS applied to Yellow Legacy v1.0.10 both produced portable ROM `d5307c27c2f6a5ed0a16e506bfe3211c11ba1f7199ec2658820d4d6cdd80537c`. The dedicated red-cart ROM is `edc263da671b75efdadd1b91c2a6df5ef94fcfcfc879326252fc7673b5c248df`. Both passed the SameBoy cartridge simulation, including normal saves, interrupted writes, corrupt records and deletion. The PyBoy field suite also exercised failed throws and caught Pokémon sent to a PC box.
