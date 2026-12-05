@@ -839,6 +839,7 @@ SendSGBPackets:
 
 InitGBCPalettes:
 	xor a
+	ldh [hFieldOBJColorsActive], a
 	ldh [hMapColorActive], a
 	ldh [hColorTransferReady], a
 	ld a, [hl]
@@ -1123,7 +1124,7 @@ _UpdateGBCPal_BGP::
 	ret
 
 _UpdateGBCPal_OBP::
-	ldh a, [hMapColorActive]
+	ldh a, [hFieldOBJColorsActive]
 	and a
 	jr z, .menu
 	farjp UpdateFieldOBJColors

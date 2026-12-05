@@ -67,7 +67,7 @@ PrepareOAMData::
 	ld a, [de] ; [x#SPRITESTATEDATA2_GRASSPRIORITY]
 	and $80
 	ld b, a
-	ldh a, [hMapColorActive]
+	ldh a, [hFieldOBJColorsActive]
 	and a
 	jr z, .legacyPriority
 	ldh a, [hSpriteOffset2]
@@ -149,7 +149,7 @@ PrepareOAMData::
 .skipPriority
 	and $f0
 	ld b, a
-	ldh a, [hMapColorActive]
+	ldh a, [hFieldOBJColorsActive]
 	and a
 	ld a, b
 	jr z, .normalPalette
@@ -315,6 +315,17 @@ SelectFollowerPaletteSlot::
 	ld a, c
 	cp [hl]
 	ret z
+	; On a visible map connection OAM can immediately use the new slot.
+	; Give it the follower's colors before publishing its number.
+	ldh a, [hFieldOBJColorsActive]
+	and a
+	jr z, .setSlot
+	push bc
+	farcall PrimeFollowerPalette
+	pop bc
+.setSlot
+	ld a, c
+	ld hl, wFollowerPaletteSlot
 	ld [hl], a
 	ldh a, [rOBP0]
 	cpl

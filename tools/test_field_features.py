@@ -3,9 +3,10 @@ import argparse
 import io
 import re
 from pathlib import Path
+from struct import iter_unpack
 
 from test_machines import invoke, warp
-from test_shinies import DEX, ROOT, SPECIES, SYMBOL, Game, addr, old_save, packed_name
+from test_shinies import DEX, ROOT, SHINY, SPECIES, SYMBOL, Game, addr, old_save, packed_name
 
 
 def box(items):
@@ -189,6 +190,48 @@ def dex_test(rom, cgb):
     print("HERE menu, land, Surf, all rods, caught icons, overlap, empty map and return", flush=True)
 
 
+def follower_palette_crossings(rom):
+    g = Game(rom, True, None)
+    g.put("wPartyMon1", SPECIES["PIKACHU"])
+    g.put("wPartySpecies", SPECIES["PIKACHU"])
+    g.put("wPartyMon1OT", g.get("wPlayerName", 11))
+    g.put("wPartyMon1OTID", g.get("wPlayerID", 2))
+    g.tick(40)
+    field = g.state()
+    for shiny in (False, True):
+        expected = g.table("ShinyFollowerColors" if shiny else "FollowerColors", DEX.index("PIKACHU") + 1)
+        for source, x, y, steps in (
+            ("ROUTE_1", 10, 32, [("down", 130, 0x00)]),  # Pallet, same slot
+            ("ROUTE_8", 56, 8, [("right", 130, 0x04), ("left", 170, 0x13)]),  # Lavender, different slot
+        ):
+            g.restore(field)
+            if shiny:
+                g.put("wPartyMon1DVs", SHINY)
+            warp(g, source, x, y)
+            g.put("wNumberOfNoRandomBattleStepsLeft", 255)
+            for direction, frames, destination in steps:
+                g.gb.button(direction, frames)
+                visible_on_destination = 0
+                for _ in range(frames + 4):
+                    g.tick()
+                    # Read the palettes the PPU actually used for the follower's
+                    # standing and walking tiles, including the in-between frames.
+                    oam = bytes(g.mem[0xfe00:0xfea0])
+                    slots = {flags & 7 for y_pos, x_pos, tile, flags in iter_unpack("4B", oam)
+                             if 0 < y_pos < 160 and 0 < x_pos < 168 and 12 <= (tile & 0x7f) < 24}
+                    index = g.mem[0xff6a]
+                    for slot in slots:
+                        assert g.obj_palette(slot) == expected, (source, direction, slot, shiny)
+                    g.mem[0xff6a] = index
+                    if slots and g.get("wCurMap") == destination:
+                        visible_on_destination += 1
+                assert g.get("wCurMap") == destination and visible_on_destination > 5, (
+                    source, direction, shiny, g.get("wCurMap"), g.get("wXCoord"), g.get("wYCoord"),
+                    g.get("wIsInBattle"), visible_on_destination)
+    g.gb.stop(False)
+    print("Ordinary and shiny starter colors on every visible frame across map connections", flush=True)
+
+
 def followers_test(rom, cgb):
     g = Game(rom, cgb, None)
     state = g.state()
@@ -247,6 +290,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom", type=Path)
     args = parser.parse_args()
+    follower_palette_crossings(args.rom)
     for color in (True, False):
         print("CGB" if color else "DMG", flush=True)
         boxes_test(args.rom, color)

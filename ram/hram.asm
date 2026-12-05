@@ -406,7 +406,7 @@ hFieldMoveMonMenuTopMenuItemX:: db
 
 hPikachuSpriteVRAMOffset:: db
 
-	ds 1
+hFieldOBJColorsActive:: db ; field sprites keep their palettes during BG rebuilds
 
 ; 0 if DMG, != 0 if GBC
 hGBC:: db

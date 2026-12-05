@@ -1,5 +1,11 @@
 # Save verification
 
+## Follower palette fix, December 5, 2026
+
+PyBoy reproduced a 12-frame switch to the player's palette while the starter Pikachu walked from Route 1 into Pallet Town. The release kept the expected walking colors on every visible frame in that crossing and in both directions between Route 8 and Lavender Town. The checks covered ordinary and shiny starters. A clean build and the BPS round trip from Yellow Legacy v1.0.10 produced portable SHA-256 `123ef7ebb5b69a1d1ad9bd854f41627df17d876a4a2e58e407ea01e2a4fbf105`. The dedicated red-cart SHA-256 is `9cc68373e1fb584b3bd74ef138ac70c8c1d7a86860435a5bdd1ab17de118b501`.
+
+The SameBoy cartridge simulation passed the save, interrupted-write recovery, trade and Hall of Fame checks for both images. Physical cartridge testing remains pending.
+
 ## Catch destination text, December 5, 2026
 
 On the previous portable release, a full-party catch reached Box 1 and the transfer message displayed stray tiles after “PC BOX”. The corrected text was checked for all 12 destinations in PyBoy, both before and after meeting Bill, on Game Boy and Game Boy Color. The rollover tests also checked the displayed destination and the caught Pokémon after a cold Continue.

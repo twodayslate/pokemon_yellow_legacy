@@ -126,6 +126,8 @@ LoadFieldColors:
 	ld [wPartyIconColorsActive], a
 	ldh [hMapColorActive], a
 	ldh [hColorTransferReady], a
+	inc a
+	ldh [hFieldOBJColorsActive], a
 	ld a, [wCurMapTileset]
 	ld e, a
 	ld d, 0
@@ -362,11 +364,7 @@ UpdateFieldOBJColors:
 	ld a, [wFollowerDex]
 	and a
 	jr z, .paletteReady
-	ld e, a
-	ld a, [wFollowerShiny]
-	cp 1 ; Z selects the shiny palette
-	ld a, e
-	call GetFollowerColors
+	call GetCurrentFollowerColors
 .paletteReady
 	call WriteSpeciesOBJPalette
 	pop hl
@@ -376,6 +374,32 @@ UpdateFieldOBJColors:
 	dec b
 	jr nz, .loop
 	ret
+
+; C = incoming slot. Keep the old slot intact for sprites still in OAM.
+PrimeFollowerPalette::
+	ldh a, [rLCDC]
+	and rLCDC_ENABLE_MASK
+	ret z
+	ld a, [wFollowerDex]
+	and a
+	ret z
+	ld a, c
+	and a
+	ret z
+	add a
+	add a
+	add a
+	or $80
+	ldh [rOBPI], a
+	call GetCurrentFollowerColors
+	ld c, LOW(rOBPD)
+	jp WriteSpeciesOBJPalette
+
+GetCurrentFollowerColors:
+	ld a, [wFollowerShiny]
+	cp 1
+	ld a, [wFollowerDex]
+	jp GetFollowerColors
 
 UpdatePartyIconColors::
 	ld a, c
