@@ -62,19 +62,36 @@ def cartridge_ram(g):
     return output.getvalue()
 
 
+def catch_and_check_destination(g, box_number, met_bill):
+    event_byte = addr("wEventFlags") + 0x550 // 8  # EVENT_MET_BILL is bit 0.
+    g.mem[event_byte] = (g.mem[event_byte] & 0xfe) | int(met_bill)
+    open_ball(g)
+    for _ in range(55):
+        if "PC BOX" in g.text():
+            break
+        g.tap("b" if "YES" in g.text() else "a", 36)
+    expected = ("BILL's " if met_bill else "") + f"PC BOX {box_number}!"
+    for _ in range(40):
+        if expected in (row.strip() for row in g.text().splitlines()):
+            return
+        g.tick()
+    raise AssertionError((expected, g.text()))
+
+
 def boxes_test(rom, cgb):
     full = box(["LAPRAS"] * 20)
+    for current, met_bill in ((0, False), (11, True)):
+        g = Game(rom, cgb, None, boxed_save(current, [box([])] * 12))
+        catch_and_check_destination(g, current + 1, met_bill)
+        assert g.get("wBoxMon1") == SPECIES["GYARADOS"]
+        assert g.get("wCurrentBoxNum") == 128 + current and not g.get("wPendingCatchBoxSave")
+        g.gb.stop(False)
     for current, target, initialized in ((0, 1, False), (10, 1, True)):
         boxes = [full] * 12
         boxes[target] = box(["KRABBY"])
         save = boxed_save(current, boxes, initialized)
         g = Game(rom, cgb, None, save)
-        open_ball(g)
-        for _ in range(55):
-            if "PC BOX" in g.text():
-                break
-            g.tap("b" if "YES" in g.text() else "a", 45)
-        assert "PC BOX" in g.text(), g.text()
+        catch_and_check_destination(g, target + 1, met_bill=initialized)
         assert g.get("wCurrentBoxNum") == 128 + target
         assert g.get("wBoxCount") == (2 if initialized else 1)
         assert g.get("wBoxMon1") == SPECIES["GYARADOS"]

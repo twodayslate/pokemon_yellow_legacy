@@ -1,4 +1,11 @@
 # Save verification
+
+## Catch destination text, December 5, 2026
+
+On the previous portable release, a full-party catch reached Box 1 and the transfer message displayed stray tiles after “PC BOX”. The corrected text was checked for all 12 destinations in PyBoy, both before and after meeting Bill, on Game Boy and Game Boy Color. The rollover tests also checked the displayed destination and the caught Pokémon after a cold Continue.
+
+A clean build and a round trip from Yellow Legacy v1.0.10 through the release BPS produced the same portable ROM (SHA-256 `93fe721c0fb96927fc5f41725017b84f83958a8e64c20d11e82c0df018f807d3`). The dedicated red-cart ROM has SHA-256 `8fe1aee7567ede8c2869b3aa3b6c8bb9e3aeaf9264a10120b0f48933e3fa22b9`.
+
 ## Catch storage, followers and the local Pokédex, December 3, 2026
 
 The portable SHA-256 is `4f4ef502c1c4fe356dc788e10374f6c4af389e386cad433c715e4131cd878704`. The dedicated red-cart SHA-256 is `a16088ab663f9bb79b16822545c76a4d54a9a09b29c4f2cd8aa5ed3d32efaab5`. A clean RGBDS build and applying the BPS to the original v1.0.10 image each reproduced the portable ROM byte for byte.

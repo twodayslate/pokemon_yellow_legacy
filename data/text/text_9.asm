@@ -37,7 +37,7 @@ _ItemUseBallText05::
 _ItemUseBallText07::
 	text_ram wBoxMonNicks
 	text " went to"
-	line "BILL's PC BOX "
+	line "BILL's PC BOX @"
 	text_decimal wBoxNumString, 1, 2
 	text "!"
 	prompt
@@ -45,7 +45,7 @@ _ItemUseBallText07::
 _ItemUseBallText08::
 	text_ram wBoxMonNicks
 	text " went to"
-	line "PC BOX "
+	line "PC BOX @"
 	text_decimal wBoxNumString, 1, 2
 	text "!"
 	prompt

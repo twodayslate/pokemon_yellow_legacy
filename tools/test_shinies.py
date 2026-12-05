@@ -101,9 +101,15 @@ class Game:
                 return chr(65 + c - 128)
             if 160 <= c < 186:
                 return chr(97 + c - 160)
+            if 0xf6 <= c <= 0xff:
+                return str(c - 0xf6)
+            if c == 0xbd:
+                return "'s"
+            if c == 0xe7:
+                return "!"
             return " "
-        rows = "".join(map(decode, self.get("wTileMap", 360)))
-        return "\n".join(rows[i:i + 20] for i in range(0, 360, 20))
+        tiles = self.get("wTileMap", 360)
+        return "\n".join("".join(map(decode, tiles[i:i + 20])) for i in range(0, 360, 20))
 
     def state(self):
         save = io.BytesIO()
