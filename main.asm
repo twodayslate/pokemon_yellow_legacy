@@ -485,3 +485,7 @@ SECTION "Companions and local Pokedex", ROMX, BANK[$6a]
 
 INCLUDE "engine/overworld/follower_reactions.asm"
 INCLUDE "engine/menus/pokedex_here.asm"
+
+SECTION "Registered tools and PC storage", ROMX, BANK[$6b]
+INCLUDE "engine/items/registered_tool.asm"
+INCLUDE "engine/pokemon/box_manager.asm"

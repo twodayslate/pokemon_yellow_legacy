@@ -779,8 +779,6 @@ SurfingPikachu2Graphics: INCBIN "gfx/surfing_pikachu/surfing_pikachu_2.2bpp"
 SurfingPikachu2GraphicsEnd:
 
 PrintPCBox_DrawPage1:
-	xor a
-	ld [wBoxNumString], a
 	call ClearScreen
 	call PrintPCBox_PlaceHorizontalLines
 	hlcoord 0, 0
@@ -792,24 +790,15 @@ PrintPCBox_DrawPage1:
 	hlcoord 4, 4
 	ld de, .PokemonListString
 	call PlaceString
+	farcall CurrentPCBoxLabel
 	hlcoord 7, 6
-	ld de, .BoxString
+	jr nc, .label
+	hlcoord 5, 6 ; center the ten-character custom name area
+.label
+	ld de, wBoxNumString
 	call PlaceString
-	hlcoord 11, 6
-	ld a, [wCurrentBoxNum]
-	and $7f
-	cp 9
-	jr c, .less_than_9
-	sub 9
-	ld [hl], "1"
-	inc hl
-	add "0"
-	jr .placed_box_number
-
-.less_than_9
-	add "1"
-.placed_box_number
-	ld [hl], a
+	xor a
+	ld [wBoxNumString], a ; reused as the nickname index during the printout
 	hlcoord 4, 9
 	ld de, wBoxSpecies
 	ld c, $3
@@ -817,7 +806,6 @@ PrintPCBox_DrawPage1:
 	ret
 
 .PokemonListString: db "POKéMON LIST@"
-.BoxString: db "BOX@"
 
 PrintPCBox_DrawPage2:
 	call ClearScreen

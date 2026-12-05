@@ -513,6 +513,10 @@ NEXTU
 wHallOfFame:: ds HOF_TEAM
 
 NEXTU
+wPCPickerTitle:: dw
+wPCPickingMon:: db
+
+NEXTU
 ; The HERE page owns this menu scratch only while the Pokédex is open.
 wHereStart::
 wHereLists:: ds 5 * 11 ; ten slots plus a zero terminator per method
@@ -827,7 +831,7 @@ wFieldMovesLeftmostXCoord:: db
 wLastFieldMoveID:: db ; unused
 
 NEXTU
-wBoxNumString:: ds 3
+wBoxNumString:: ds NAME_LENGTH
 
 NEXTU
 ; 0 = upper half (Y < 9)
@@ -1247,7 +1251,14 @@ wPartyMenuHPBarColors:: ds PARTY_LENGTH
 
 wStatusScreenHPBarColor:: db
 
-	ds 7
+; Private to the box-management menus. Normal saves never depend on these.
+wPCSourceBox:: db
+wPCDestBox:: db
+wPCMonSlot:: db
+wPCPickerIndex:: db
+wPCPickerCount:: db
+wPCPickerPage:: db
+wPCMovePrepared:: db
 
 wCopyingSGBTileData::
 wWhichPartyMenuHPBar::
@@ -2191,7 +2202,10 @@ wTilesetTalkingOverTiles:: ds 3
 
 wGrassTile:: db
 
-	ds 4
+; Former padding in the checksummed main block. A complement rejects old data.
+wRegisteredTool:: db
+wRegisteredToolCheck:: db
+wBoxNamesKey:: dw
 
 wNumBoxItems:: db
 ; item, quantity

@@ -390,6 +390,11 @@ StartMenu_Item::
 	call PlaceUnfilledArrowMenuCursor
 	xor a
 	ld [wMenuItemToSwap], a
+	farcall IsRegisterableTool
+	jr nc, .ordinaryActions
+	farcall DrawToolActions
+	jr .handleActions
+.ordinaryActions
 	ld a, USE_INFO_TOSS_MENU_TEMPLATE
 	ld [wTextBoxID], a
 	call DisplayTextBoxID
@@ -407,12 +412,19 @@ StartMenu_Item::
 	ld [hli], a ; menu watched keys
 	xor a
 	ld [hl], a ; old menu item id
+.handleActions
 	call HandleMenuInput
 	call PlaceUnfilledArrowMenuCursor
 	bit BIT_B_BUTTON, a
 	jr z, .useOrTossItem
 	jp ItemMenuLoop
-.useOrTossItem ; if the player made the choice to use or toss the item
+.useOrTossItem
+	ld a, [wCurrentMenuItem]
+	cp 3
+	jr nz, .ordinaryAction
+	farcall ToggleRegisteredTool
+	jp ItemMenuLoop
+.ordinaryAction
 	ld a, [wcf91]
 	ld [wd11e], a
 	call GetItemName

@@ -108,10 +108,9 @@ _SentToBoxText::
 	line "room for #MON!"
 	cont "@"
 	text_ram wBoxMonNicks
-	text " was"
-	cont "sent to #MON"
-	cont "BOX @"
-	text_ram wStringBuffer
+	text " went to"
+	cont "@"
+	text_ram wBoxNumString
 	text " on PC!"
 	done
 

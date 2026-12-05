@@ -11,7 +11,7 @@ from random import Random
 
 from auto_install import checked_install, installer, simulated_install
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from build import PROFILES
+from build import CURRENT_FOLLOWERS, PROFILES
 from recover import newest
 from retention import MARKS, PROBE, TAG, TAG_OFFSET, assess, stage
 
@@ -714,6 +714,37 @@ success(box_entry, 0x1C)  # after the user has confirmed the switch
 result = check_commit()
 assert result[0x4000:0x4462] == box and result[0x6000:0x6002] == b"\x00\xff"
 print("PASS PC box switch across SRAM banks 2 and 3", flush=True)
+
+# Stop at the instruction after the confirmed move's ordinary save returns.
+# Older releases have no direct transfer command.
+move_signature = bytes.fromhex("3e 01 ea 2b cf 06 1c 21")
+move_offset = rom.find(move_signature)
+if p == PROFILES[CURRENT_FOLLOWERS] or move_offset >= 0:
+    assert move_offset >= 3 and rom.count(move_signature) == 1
+    assert rom[move_offset - 3] == 0xcd and rom[move_offset + 10] == 0xc7
+    setup_entry()
+    source = bytearray(0x462)
+    source[:3] = bytes([1, 0x13, 0xff])
+    source[22:55] = bytes([0x13, *range(1, 33)])
+    source[682:693] = bytes([0x93, 0x84, 0x92, 0x93] + [0x50] * 7)
+    source[902:913] = bytes([0x96, 0x80, 0x95, 0x84] + [0x50] * 7)
+    for i, value in enumerate(source):
+        lib.poke(0xda7f + i, value)
+    before = bytearray(ram())
+    before[0x6000:0x6462] = bytes(0x462)
+    before[0x6001] = 0xff
+    lib.set_ram(bytes(before))
+    lib.poke(0xd5ed, 0x80)  # active source box 1
+    lib.poke(0xcf25, 0)
+    lib.poke(0xcf26, 6)  # destination box 7
+    lib.poke(0xcf27, 0)
+    entry = 0x4000 + move_offset % 0x4000 - 3
+    success(entry, move_offset // 0x4000, entry + 14)
+    result = check_commit()
+    assert result[0x30c0:0x30c2] == bytes([0, 255])
+    assert result[0x6000:0x6462] == source
+    assert result[0x35b1] == 0  # the internal transfer record is retired
+    print("PASS confirmed Pokémon transfer commits both boxes in one flash generation", flush=True)
 
 setup_entry()
 lib.poke(0xD162, 3)  # identifiable party data for the post-trade save

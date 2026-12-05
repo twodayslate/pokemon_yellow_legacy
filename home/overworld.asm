@@ -71,7 +71,7 @@ OverworldLoopLessDelay::
 	ldh a, [hJoyHeld]
 	jr .checkIfStartIsPressed
 .notSimulating
-	ldh a, [hJoyPressed]
+	jr .readFieldButtons
 .checkIfStartIsPressed
 	bit BIT_START, a
 	jr z, .startButtonNotPressed
@@ -102,7 +102,8 @@ OverworldLoopLessDelay::
 	jr nz, .displayDialogue
 	predef TryFieldMove
 	jp OverworldLoop
-	jp z, OverworldLoop
+.readFieldButtons
+	jp ReadFieldButtons
 
 .displayDialogue
 	predef GetTileAndCoordsInFrontOfPlayer
@@ -2344,35 +2345,23 @@ LoadSprite::
 	ret
 
 CheckForUserInterruption::
-; Return carry if Up+Select+B, Start or A are pressed in c frames.
-; Used only in the intro and title screen.
-	call DelayFrame
-
 	push bc
-	call JoypadLowSensitivity
+	push hl
+	farcall CheckForIntroButtons
+	pop hl
 	pop bc
-
-	ldh a, [hJoyHeld]
-	cp D_UP + SELECT + B_BUTTON
-	jr z, .input
-
-	ldh a, [hJoy5]
-IF DEF(_DEBUG)
-	and START | SELECT | A_BUTTON
-ELSE
-	and START | A_BUTTON
-ENDC
-	jr nz, .input
-
-	dec c
-	jr nz, CheckForUserInterruption
-
-	and a
 	ret
 
-.input
-	scf
-	ret
+; Ordinary input stays in the home bank. The shortcut is only dispatched
+; after warp/script/battle checks, and returns through normal text teardown.
+ReadFieldButtons:
+	ldh a, [hJoyPressed]
+	cp SELECT
+	jp nz, OverworldLoopLessDelay.checkIfStartIsPressed
+	farcall FieldToolFromOverworld
+	jp OverworldLoopLessDelay.checkForOpponent
+	; Preserve the home-bank layout used by the cartridge save overlay.
+	ds 27 - (@ - CheckForUserInterruption)
 
 ; function to load position data for destination warp when switching maps
 ; INPUT:

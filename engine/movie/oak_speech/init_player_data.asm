@@ -39,6 +39,10 @@ DEF START_MONEY EQU $3000
 
 	ld [wObtainedBadges], a
 	ld [wPreferredFollowerSlot], a
+	ld [wRegisteredTool], a
+	ld [wRegisteredToolCheck], a
+	ld [wBoxNamesKey], a
+	ld [wBoxNamesKey + 1], a
 
 	ld hl, wPlayerCoins
 	ld [hli], a

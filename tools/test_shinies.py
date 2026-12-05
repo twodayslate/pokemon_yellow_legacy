@@ -68,6 +68,11 @@ class Game:
         self.capture = capture
         self.tick(1500)
         self.tap("start", 170)
+        # Replaying an interrupted PC transfer can delay the Continue menu.
+        for _ in range(12):
+            if "CONTINUE" in self.text():
+                break
+            self.tick(10)
         assert "CONTINUE" in self.text(), self.text()
         self.tap("a", 65)
         self.tap("a", 160)

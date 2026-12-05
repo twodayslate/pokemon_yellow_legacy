@@ -1,5 +1,13 @@
 # Save verification
 
+## Registered field tools and PC storage, December 5, 2026
+
+The clean RGBDS build and the BPS applied to Yellow Legacy v1.0.10 produced the same portable SHA-256, `dcc0d71c08f06c8754e869e64c75457fe8cfeffe1fad75ccfab13fd298513ab6`. The dedicated red-cart image has SHA-256 `6f307651f2d894cc76e4dd799bba048cd0910cac1a7e4b02e98fce73e1de6e8c`.
+
+Run `python tools/test_registered_tools_and_boxes.py pokeyellow_portable.gbc` with PyBoy after `make yellow_portable`. Starting from older 32 KiB saves, both Game Boy and Game Boy Color modes exercised registration, replacement, removal, field use for all eight tools and cold reload. The PC tests entered a ten-character name, canceled edits, displayed the custom name after a catch, on the Celadon Eevee gift and on the printer page and moved Pokémon with a full party. They compared species, boxed data, original trainer and nickname byte for byte. Resets between the two box writes recovered the transfer with an active source and with two inactive boxes.
+
+Both shipping images passed the SameBoy red-cartridge simulation. A confirmed transfer committed the active and inactive box together in one flash generation. The suite also checked normal saving, cold restore, interrupted writes, corrupt copies, save deletion, trades and Hall of Fame. Hardware testing for this release was limited to simulation.
+
 ## Crystal tree canopy, December 5, 2026
 
 The clean build and applied BPS patch both produced portable SHA-256 `9cab27c32f59db6b15335860d6df33e542236b4399022a0e7ba089243631e110`. The dedicated red-cart SHA-256 is `f195bd7dd0ceb5f87a19d161ad3bc8c4340703121877e27477bf2d34c937f521`. Both editions passed the SameBoy save and recovery suite. In PyBoy, the four tree tiles loaded in Game Boy and Game Boy Color modes, and the Viridian canopy matched the approved color preview. [Viridian before and after](../../docs/screenshots/Crystal_Tree_Canopy.png)

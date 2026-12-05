@@ -32,6 +32,20 @@ sOptionsMagic:: dw
 sSavedOptions:: db
 sSavedPrinterSettings:: db
 
+; Optional PC extensions in previously unused bank 1 space. The legacy main
+; block, all twelve original box records and the battery probe keep their offsets.
+sBoxNamesID:: dw
+sBoxNames:: ds NUM_BOXES * NAME_LENGTH
+sMoveMarker:: ds 4
+sMoveSource:: db
+sMoveDest:: db
+sMoveTrainerID:: dw
+sMoveChecksum:: db
+sMoveSourceImage:: ds wBoxDataEnd - wBoxDataStart
+sMoveDestImage:: ds wBoxDataEnd - wBoxDataStart
+sMoveImagesEnd::
+ASSERT sMoveImagesEnd <= $bff0
+
 
 ; The PC boxes will not fit into one SRAM bank,
 ; so they use multiple SECTIONs

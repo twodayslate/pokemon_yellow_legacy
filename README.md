@@ -28,6 +28,10 @@ Once you have the HM and its badge, a compatible party member can use Cut, Fly, 
 
 The TM clerk on **Celadon Department Store 2F** starts stocking **TM18 Counter** after you receive it from the **3F clerk**, and **TM41 Softboiled** after you receive it from the **man across the pond in Celadon City**. Each gift unlocks its own repeat purchases, including on older saves where you already claimed it. These two TMs cost **₽100,000 per copy** before your first Hall of Fame entry and **₽9,800** afterward, the same price as the vitamins on 5F.
 
+In **ITEM**, choose the Bicycle, Town Map, Coin Case, Itemfinder, Poké Flute or any fishing rod and select **REGISTER**. Press **SELECT** in the field to use it. Registering another tool replaces the shortcut. Choose **UNREGISTER** to clear it. Your next game save keeps the choice.
+
+In **Bill’s PC**, choose **RENAME BOX** to give any of the 12 boxes a name of up to ten characters. Choose **MOVE** to pick a source box, a Pokémon and a destination box, even with a full party. The box name also appears when you catch or receive a Pokémon and on box printouts. Left and Right jump through longer lists. Confirming a rename or move saves your game.
+
 Apply the BPS patch to a Yellow Legacy v1.0.10 ROM to get the portable edition. Press **SAVE** normally on a compatible cartridge, EverDrive or emulator. On the supported red reproduction, the Chromatic installer automatically enables a flash backup from the first save. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1) · [Cartridge save instructions](tools/cartridge_save/PORTABLE.md)
 
 See all 151 front sprites side by side in Pokédex order. Each trio shows retail Yellow with its Game Boy Color palette, retail Red/Blue with their shared Super Game Boy palette, and this build’s battle sprite. [Open the full-resolution front sprite chart](docs/screenshots/Kanto_Front_Sprites_Yellow_Red_Blue_Ours.png?raw=1)

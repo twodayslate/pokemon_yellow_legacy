@@ -296,8 +296,8 @@ _DepositWhichMonText::
 
 _MonWasStoredText::
 	text_ram wStringBuffer
-	text " was"
-	line "stored in Box @"
+	text " went to"
+	line "@"
 	text_ram wBoxNumString
 	text "."
 	prompt

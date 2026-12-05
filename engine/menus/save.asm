@@ -32,6 +32,7 @@ FileDataDestroyedText:
 	text_end
 
 LoadSAV0:
+	farcall RecoverPCBoxMove
 	call EnableSRAMAndLatchClockData
 	ld a, $1
 	ld [MBC1SRamBank], a
@@ -344,6 +345,10 @@ SaveSAVtoSRAM1:
 	ret
 
 SaveSAVtoSRAM2:
+	call SavePartyAndChecksum
+	jp FinishSAVtoSRAM
+
+SavePartyAndChecksum:
 	call EnableSRAMAndLatchClockData
 	ld a, $1
 	ld [MBC1SRamBank], a
@@ -366,6 +371,8 @@ SaveSAVtoSRAM2:
 	ld bc, sGameDataEnd - sGameData
 	call SAVCheckSum
 	ld [sMainDataCheckSum], a
+	ret
+
 FinishSAVtoSRAM:
 	call DisableSRAMAndPrepareClockData
 	ret
@@ -431,6 +438,14 @@ GetBoxSRAMLocation:
 	ld l, a
 	ret
 
+; Cross-bank caller passes the index in E and receives the SRAM bank in D.
+IndexedBoxAddress::
+	ld a, e
+	ld hl, BoxSRAMPointerTable
+	call GetBoxSRAMLocation.forIndex
+	ld d, b
+	ret
+
 BoxSRAMPointerTable:
 	dw sBox1 ; sBox7
 	dw sBox2 ; sBox8
@@ -446,18 +461,19 @@ ChangeBox::
 	ld a, [wCurrentMenuItem]
 	and a
 	ret nz ; return if No was chosen
-	ld hl, wCurrentBoxNum
-	bit 7, [hl] ; is it the first time player is changing the box?
-	call z, EmptyAllSRAMBoxes ; if so, empty all boxes in SRAM
-	call DisplayChangeBoxMenu
-	call UpdateSprites
-	ld hl, hUILayoutFlags
-	set 1, [hl]
-	call HandleMenuInput
-	ld hl, hUILayoutFlags
-	res 1, [hl]
-	bit BIT_B_BUTTON, a
+	farcall ChooseChangeBox
+	ret c
+	push de
+	farcall ConfirmPCOverwrite
+	pop de
 	ret nz
+	push de
+	ld hl, wCurrentBoxNum
+	bit 7, [hl]
+	call z, EmptyAllSRAMBoxes
+	pop de
+	ld a, e
+	ld [wCurrentMenuItem], a
 	ld a, $b6
 	call PlaySoundWaitForCurrent
 	call WaitForSoundToFinish
@@ -472,18 +488,37 @@ ChangeBox::
 	call GetBoxSRAMLocation
 	ld de, wBoxDataStart
 	call CopyBoxToOrFromSRAM ; copy new box from SRAM to WRAM
+SavePCChanges::
+	; Predefined PC text can temporarily replace the map's text pointer.
 	ld hl, wCurMapTextPtr
-	ld de, wChangeBoxSavedMapTextPointer
 	ld a, [hli]
-	ld [de], a
-	inc de
-	ld a, [hl]
-	ld [de], a
+	ld h, [hl]
+	ld l, a
+	ld a, h
+	cp HIGH(TextPredefs)
+	jr nz, .save
+	ld a, l
+	cp LOW(TextPredefs)
+	jr nz, .save
+	push hl
 	call RestoreMapTextPointer
-	call SaveSAVtoSRAM
-	ld hl, wChangeBoxSavedMapTextPointer
-	call SetMapTextPointer
-	ret
+	call .save
+	pop hl
+	jp SetMapTextPointer
+.save
+	ld a, [wPCMovePrepared]
+	and a
+	jr z, .ordinary
+	xor a
+	ld [wPCMovePrepared], a
+	ld a, 2
+	ld [wSaveFileStatus], a
+	call SaveSAVtoSRAM0
+	call SavePartyAndChecksum
+	farcall CommitPCBoxMove
+	jp FinishSAVtoSRAM
+.ordinary
+	jp SaveSAVtoSRAM
 
 WhenYouChangeBoxText:
 	text_far _WhenYouChangeBoxText
@@ -505,103 +540,22 @@ CopyBoxToOrFromSRAM:
 	dec a
 	ld [hl], a
 
+	call RefreshPCBankChecksums
+	jp DisableSRAMAndPrepareClockData
+
+RefreshMainSaveChecksum::
+	ld hl, sGameData
+	ld bc, sGameDataEnd - sGameData
+	call SAVCheckSum
+	ld [sMainDataCheckSum], a
+	ret
+
+RefreshPCBankChecksums::
 	ld hl, sBox1 ; sBox7
 	ld bc, sBank2AllBoxesChecksum - sBox1
 	call SAVCheckSum
 	ld [sBank2AllBoxesChecksum], a ; sBank3AllBoxesChecksum
-	call CalcIndividualBoxCheckSums
-	call DisableSRAMAndPrepareClockData
-	ret
-
-DisplayChangeBoxMenu:
-	xor a
-	ldh [hAutoBGTransferEnabled], a
-	ld a, A_BUTTON | B_BUTTON
-	ld [wMenuWatchedKeys], a
-	ld a, 11
-	ld [wMaxMenuItem], a
-	ld a, 1
-	ld [wTopMenuItemY], a
-	ld a, 12
-	ld [wTopMenuItemX], a
-	xor a
-	ld [wMenuWatchMovingOutOfBounds], a
-	ld a, [wCurrentBoxNum]
-	and $7f
-	ld [wCurrentMenuItem], a
-	ld [wLastMenuItem], a
-	hlcoord 0, 0
-	lb bc, 2, 9
-	call TextBoxBorder
-	ld hl, ChooseABoxText
-	call PrintText
-	hlcoord 11, 0
-	lb bc, 12, 7
-	call TextBoxBorder
-	ld hl, hUILayoutFlags
-	set 2, [hl]
-	ld de, BoxNames
-	hlcoord 13, 1
-	call PlaceString
-	ld hl, hUILayoutFlags
-	res 2, [hl]
-	ld a, [wCurrentBoxNum]
-	and $7f
-	cp 9
-	jr c, .singleDigitBoxNum
-	sub 9
-	hlcoord 8, 2
-	ld [hl], "1"
-	add "0"
-	jr .next
-.singleDigitBoxNum
-	add "1"
-.next
-	ldcoord_a 9, 2
-	hlcoord 1, 2
-	ld de, BoxNoText
-	call PlaceString
-	call GetMonCountsForAllBoxes
-	hlcoord 18, 1
-	ld de, wBoxMonCounts
-	ld bc, SCREEN_WIDTH
-	ld a, $c
-.loop
-	push af
-	ld a, [de]
-	and a ; is the box empty?
-	jr z, .skipPlacingPokeball
-	ld [hl], $78 ; place pokeball tile next to box name if box not empty
-.skipPlacingPokeball
-	add hl, bc
-	inc de
-	pop af
-	dec a
-	jr nz, .loop
-	ld a, 1
-	ldh [hAutoBGTransferEnabled], a
-	ret
-
-ChooseABoxText:
-	text_far _ChooseABoxText
-	text_end
-
-BoxNames:
-	db   "BOX 1"
-	next "BOX 2"
-	next "BOX 3"
-	next "BOX 4"
-	next "BOX 5"
-	next "BOX 6"
-	next "BOX 7"
-	next "BOX 8"
-	next "BOX 9"
-	next "BOX10"
-	next "BOX11"
-	next "BOX12@"
-
-BoxNoText:
-	db "BOX No.@"
+	jp CalcIndividualBoxCheckSums
 
 EmptyAllSRAMBoxes:
 ; marks all boxes in SRAM as empty (initialisation for the first time the
@@ -642,45 +596,6 @@ EmptySRAMBox:
 	ld [hli], a
 	dec a
 	ld [hl], a
-	ret
-
-GetMonCountsForAllBoxes:
-	ld hl, wBoxMonCounts
-	push hl
-	call EnableSRAMAndLatchClockData
-	ld a, $2
-	ld [MBC1SRamBank], a
-	call GetMonCountsForBoxesInBank
-	ld a, $3
-	ld [MBC1SRamBank], a
-	call GetMonCountsForBoxesInBank
-	call DisableSRAMAndPrepareClockData
-	pop hl
-
-; copy the count for the current box from WRAM
-	ld a, [wCurrentBoxNum]
-	and $7f
-	ld c, a
-	ld b, 0
-	add hl, bc
-	ld a, [wBoxCount]
-	ld [hl], a
-
-	ret
-
-GetMonCountsForBoxesInBank:
-	ld a, [sBox1] ; sBox7
-	ld [hli], a
-	ld a, [sBox2] ; sBox8
-	ld [hli], a
-	ld a, [sBox3] ; sBox9
-	ld [hli], a
-	ld a, [sBox4] ; sBox10
-	ld [hli], a
-	ld a, [sBox5] ; sBox11
-	ld [hli], a
-	ld a, [sBox6] ; sBox12
-	ld [hli], a
 	ret
 
 SAVCheckRandomID:

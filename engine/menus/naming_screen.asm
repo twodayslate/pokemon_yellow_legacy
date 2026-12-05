@@ -91,7 +91,11 @@ DisplayNamingScreen:
 	call RunPaletteCommand
 	call LoadHpBarAndStatusTilePatterns
 	call LoadEDTile
+	ld a, [wNamingScreenType]
+	cp NAME_BOX_SCREEN
+	jr z, .keyboard
 	farcall LoadMonPartySpriteGfx
+.keyboard
 	hlcoord 0, 4
 	lb bc, 9, 18
 	call TextBoxBorder
@@ -124,11 +128,15 @@ DisplayNamingScreen:
 .dPadReturnPoint
 	call PlaceMenuCursor
 .inputLoop
+	ld a, [wNamingScreenType]
+	cp NAME_BOX_SCREEN
+	jr z, .readKeys
 	ld a, [wCurrentMenuItem]
 	push af
 	farcall AnimatePartyMon_ForceSpeed1
 	pop af
 	ld [wCurrentMenuItem], a
+.readKeys
 	call JoypadLowSensitivity
 	ldh a, [hJoyPressed]
 	and a
@@ -251,7 +259,12 @@ DisplayNamingScreen:
 .pressedB
 	ld a, [wNamingScreenNameLength]
 	and a
-	ret z
+	jr nz, .eraseLetter
+	ld a, [wNamingScreenType]
+	cp NAME_BOX_SCREEN
+	ret nz
+	jr .pressedStart ; backing out of an empty box name cancels
+.eraseLetter
 	call CalcStringLength
 	dec hl
 	ld [hl], "@"
@@ -437,6 +450,9 @@ CalcStringLength:
 PrintNamingText:
 	hlcoord 0, 1
 	ld a, [wNamingScreenType]
+	cp NAME_BOX_SCREEN
+	ld de, .boxPrompt
+	jp z, PlaceString
 	ld de, YourTextString
 	and a
 	jr z, .notNickname
@@ -466,6 +482,8 @@ PrintNamingText:
 .placeString
 	jp PlaceString
 
+.boxPrompt db "BOX NAME?@"
+
 YourTextString:
 	db "YOUR @"
 
@@ -477,3 +495,8 @@ NameTextString:
 
 NicknameTextString:
 	db "NICKNAME?@"
+
+EnterPCBoxName::
+	ld h, d
+	ld l, e
+	jp DisplayNamingScreen

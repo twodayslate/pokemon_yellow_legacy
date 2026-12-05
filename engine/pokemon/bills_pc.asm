@@ -90,6 +90,8 @@ PKMNLeaguePCText: db "<PKMN>LEAGUE@"
 LogOffPCText:     db "LOG OFF@"
 
 BillsPC_::
+	xor a
+	ld [wPCMovePrepared], a
 	ld hl, wd730
 	set 6, [hl]
 	xor a
@@ -116,12 +118,10 @@ BillsPCMenu:
 	lb bc, BANK(PokeballTileGraphics), 1
 	call CopyVideoData
 	call LoadScreenTilesFromBuffer2DisableBGTransfer
-	hlcoord 0, 12
-	lb bc, 4, 18
-	call TextBoxBorder
 	hlcoord 0, 0
-	lb bc, 12, 12
+	lb bc, 16, 18
 	call TextBoxBorder
+
 	call UpdateSprites
 	hlcoord 2, 2
 	ld de, BillsPCMenuText
@@ -133,7 +133,7 @@ BillsPCMenu:
 	ld [hli], a ; wTopMenuItemX
 	inc hl
 	inc hl
-	ld a, 5
+	ld a, 7
 	ld [hli], a ; wMaxMenuItem
 	ld a, A_BUTTON | B_BUTTON
 	ld [hli], a ; wMenuWatchedKeys
@@ -144,25 +144,9 @@ BillsPCMenu:
 	ld [hli], a ; wListScrollOffset
 	ld [hl], a ; wMenuWatchMovingOutOfBounds
 	ld [wPlayerMonNumber], a
-	hlcoord 9, 14
-	lb bc, 2, 9
-	call TextBoxBorder
-	ld a, [wCurrentBoxNum]
-	and $7f
-	cp 9
-	jr c, .singleDigitBoxNum
-; two digit box num
-	sub 9
-	hlcoord 17, 16
-	ld [hl], "1"
-	add "0"
-	jr .next
-.singleDigitBoxNum
-	add "1"
-.next
-	ldcoord_a 18, 16
-	hlcoord 10, 16
-	ld de, BoxNoPCText
+	farcall CurrentPCBoxLabel
+	hlcoord 2, 1
+	ld de, wBoxNumString
 	call PlaceString
 	ld a, 1
 	ldh [hAutoBGTransferEnabled], a
@@ -181,8 +165,19 @@ BillsPCMenu:
 	jp z, BillsPCRelease ; release
 	cp $3
 	jp z, BillsPCChangeBox ; change box
-	cp $4
+	cp 4
+	jr z, .move
+	cp 5
+	jr z, .rename
+	cp 6
 	jp z, BillsPCPrintBox
+	jr ExitBillsPC
+.move
+	farcall MoveBetweenBoxes
+	jp BillsPCMenu
+.rename
+	farcall RenamePCBox
+	jp BillsPCMenu
 
 ExitBillsPC:
 	ld a, [wFlags_0xcd60]
@@ -252,21 +247,7 @@ BillsPCDeposit:
 	ld [wRemoveMonFromBox], a
 	call RemovePokemon
 	call WaitForSoundToFinish
-	ld hl, wBoxNumString
-	ld a, [wCurrentBoxNum]
-	and $7f
-	cp 9
-	jr c, .singleDigitBoxNum
-	sub 9
-	ld [hl], "1"
-	inc hl
-	add "0"
-	jr .next
-.singleDigitBoxNum
-	add "1"
-.next
-	ld [hli], a
-	ld [hl], "@"
+	farcall CurrentPCBoxLabel
 	ld hl, MonWasStoredText
 	call PrintText
 	jp BillsPCMenu
@@ -383,12 +364,11 @@ BillsPCMenuText:
 	next "DEPOSIT <PKMN>"
 	next "RELEASE <PKMN>"
 	next "CHANGE BOX"
+	next "MOVE <PKMN>"
+	next "RENAME BOX"
 	next "PRINT BOX"
 	next "SEE YA!"
 	db "@"
-
-BoxNoPCText:
-	db "BOX No.@"
 
 KnowsHMMove::
 ; returns whether mon with party index [wWhichPokemon] knows an HM move

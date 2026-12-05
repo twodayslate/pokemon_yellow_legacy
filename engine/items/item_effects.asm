@@ -591,10 +591,9 @@ ItemUseBall:
 	farcall SwitchToNextCatchBox
 .boxReady
 	call SendNewMonToBox
-	ld a, [wCurrentBoxNum]
-	and $7f
-	inc a
-	ld [wBoxNumString], a
+	farcall CurrentPCBoxLabel
+	ld hl, CatchNamedBoxText
+	jr c, .printDestination
 	ld hl, ItemUseBallText07
 	CheckEvent EVENT_MET_BILL
 	jr nz, .printDestination
@@ -628,6 +627,14 @@ ItemUseBall:
 
 .emptyString
 	db "@"
+
+CatchNamedBoxText:
+	text_ram wBoxMonNicks
+	text " went to"
+	line "@"
+	text_ram wBoxNumString
+	text "!"
+	prompt
 
 CatchBoxSwitchText:
 	text "Switched BOXES."
