@@ -2,9 +2,10 @@
 import argparse
 import re
 from pathlib import Path
+from struct import iter_unpack
 
 from test_machines import warp
-from test_shinies import DEX, Game, ROOT, SYMBOL, addr
+from test_shinies import DEX, Game, ROOT, SHINY, SPECIES, SYMBOL, addr
 
 MAPS = {name: (int(map_id, 16), int(width), int(height)) for name, width, height, map_id in
         re.findall(r"map_const\s+(\w+),\s*(\d+),\s*(\d+)\s*;\s*\$(\w+)",
@@ -148,6 +149,64 @@ def pokedex_colors(g):
         assert hardware_colors(g, 0xff68, 1) == remap(colors, g.mem[0xff47]), species
 
 
+def healing_colors(g, town, party_slot, shiny):
+    mon = f"wPartyMon{party_slot}"
+    g.put(mon, SPECIES["PIKACHU"])
+    g.mem[addr("wPartySpecies") + party_slot - 1] = SPECIES["PIKACHU"]
+    g.put(mon + "OT", g.get("wPlayerName", 11))
+    g.put(mon + "OTID", g.get("wPlayerID", 2))
+    g.put(mon + "HP", [0, 5])
+    if shiny:
+        g.put(mon + "DVs", SHINY)
+    g.put("wPreferredFollowerSlot", party_slot if party_slot > 1 else 0)
+    warp(g, town, 3, 5)
+    g.gb.button("up", 43)
+    g.tick(65)
+    assert (g.get("wXCoord"), g.get("wYCoord")) == (3, 3)
+    assert g.get("wFollowerPartySlot") == party_slot - 1
+    player = rom_bytes(g, "FieldSpriteColors", 0, 8)
+    pikachu = g.table("ShinyFollowerColors" if shiny else "FollowerColors", DEX.index("PIKACHU") + 1)
+    visited = set()
+    phases = ("ApplyPikachuMovementData_", "AnimateHealingMachine", "HealParty")
+    for name in phases:
+        g.gb.hook_register(*SYMBOL[name], visited.add, name)
+
+    def field_loop(_):
+        if "HealParty" in visited:
+            visited.add("field")
+
+    g.gb.hook_register(*SYMBOL["OverworldLoopLessDelay"], field_loop, None)
+    returned = 0
+    jump_frames = 0
+    for frame in range(2200):
+        if frame % 28 == 0 and "field" not in visited:
+            g.gb.button("a", 3)
+        g.tick()
+        visible = set()
+        for y, x, tile, flags in iter_unpack("4B", bytes(g.mem[0xfe00:0xfea0])):
+            if not (0 < x < 168 and 0 < y < 160):
+                continue
+            if (tile & 0x7f) < 12:
+                visible.add(("player", flags & 7))
+            elif 12 <= (tile & 0x7f) < 24 or 0xcc <= tile < 0xd8:
+                # Joy's script relocates Pikachu's walking frames to $cc-$d7.
+                visible.add(("pikachu", flags & 7))
+        for who, slot in visible:
+            assert hardware_colors(g, 0xff6a, slot) == (player if who == "player" else pikachu), (
+                town, who, slot, frame)
+        both_visible = len({who for who, _ in visible}) == 2
+        if g.get("wSpritePlayerStateData2ImageBaseOffset") == 2 and both_visible:
+            jump_frames += 1
+        if "field" in visited and both_visible:
+            returned += 1
+            if returned == 12:
+                break
+    for name in (*phases, "OverworldLoopLessDelay"):
+        g.gb.hook_deregister(*SYMBOL[name])
+    assert visited == {*phases, "field"} and jump_frames > 10 and returned == 12, (town, visited, jump_frames, returned)
+    assert g.get(mon + "HP", 2) == g.get(mon + "MaxHP", 2)
+
+
 def audit(rom):
     g = Game(rom, True, None)
     seed = g.state()
@@ -164,6 +223,10 @@ def audit(rom):
         g.restore(seed)
         door(g, *entry)
     print(f"Checked doorway entry and exit in {len(DOORS)} towns, including roof colors and the blackout.", flush=True)
+    for town, slot, shiny in (("VIRIDIAN_POKECENTER", 1, False), ("SAFFRON_POKECENTER", 6, True)):
+        g.restore(seed)
+        healing_colors(g, town, slot, shiny)
+    print("Checked player and follower colors during healing with ordinary and shiny starter Pikachu.", flush=True)
     g.restore(seed)
     party_fade(g)
     g.restore(seed)

@@ -70,8 +70,11 @@ PrepareOAMData::
 	ldh a, [hFieldOBJColorsActive]
 	and a
 	jr z, .legacyPriority
-	ldh a, [hSpriteOffset2]
-	cp $f0 ; the follower uses a fixed slot and a synthetic picture ID
+	; Scripted Pikachu movements swap the player and follower records.
+	; Image indices $10-$1f still draw the reserved follower tile sheet.
+	ld a, [wSavedSpriteImageIndex]
+	and $f0
+	cp $10
 	jr nz, .pictureColor
 	ld a, [wFollowerPaletteSlot]
 	and a
@@ -79,6 +82,7 @@ PrepareOAMData::
 	ld a, 6
 	jr .combineColor
 .pictureColor
+	ldh a, [hSpriteOffset2]
 	ld e, a
 	ld d, HIGH(wSpriteStateData1)
 	ld a, [de]

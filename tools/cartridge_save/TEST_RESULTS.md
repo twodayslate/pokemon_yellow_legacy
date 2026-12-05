@@ -1,5 +1,9 @@
 # Save verification
 
+## Pokémon Center follower colors, December 5, 2026
+
+A clean RGBDS build and the release BPS applied to Yellow Legacy v1.0.10 both produced portable SHA-256 `823eecce8ccd30e44dcf2f4372de6e19d2959de574dc403e48bb76a62efdd0e8`. The dedicated red-cart image has SHA-256 `f40f6f638cf57f37391a98c307271a840bd3dbc1db45c15ae2ff8d8a9a64f30f`. Both passed the SameBoy cartridge simulation, including cold save and reload, interrupted flash writes, corrupt-copy recovery, trades and Hall of Fame saves. The two healing sequences were checked in PyBoy. [Healing animation screenshots and results](../../docs/color-audit.md#pikachu-at-the-pokémon-center)
+
 ## Map color audit, December 5, 2026
 
 The release BPS and a clean RGBDS build both produced portable SHA-256 `9dbaedcd89e178f16c03fd1eaab668623dac989c0b13b2f3f4d091d358a208a3`. The dedicated red-cart image has SHA-256 `8172faaad6376da6a4a5b1a0caa416064e8648886d57811fcfc42160294a1d76`. Both images passed the SameBoy cartridge simulation, including save/reload, interrupted writes, corrupt-copy recovery, trades and Hall of Fame persistence. [Color checks and screenshots](../../docs/color-audit.md)

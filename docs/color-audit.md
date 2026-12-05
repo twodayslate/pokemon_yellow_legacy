@@ -8,6 +8,14 @@ The north side of the Route 6 gate now uses Saffron’s yellow roof. The Vermili
 
 ![Emulator screenshots comparing the previous and fixed ROMs](screenshots/Field_Color_Audit.png)
 
+## Pikachu at the Pokémon Center
+
+In Viridian City, the starter Pikachu turned green for 68 frames while jumping onto the counter. The trainer turned yellow at the same time. The healing script swaps their sprite records to animate the jump. The renderer now identifies the follower by the tiles it draws, so both characters keep their colors throughout the swap.
+
+![Same frame in the Viridian Pokémon Center before and after the fix](screenshots/Pikachu_Healing_Colors.png)
+
+PyBoy checked the colors of both sprites on every visible frame, from speaking to the nurse until control returned. An ordinary lead Pikachu in Viridian and a shiny Pikachu selected from party slot six in Saffron both recovered full HP and kept their walking colors.
+
 ## Coverage
 
 | Check | Result |
