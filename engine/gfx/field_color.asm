@@ -128,12 +128,33 @@ LoadFieldColors:
 	ldh [hColorTransferReady], a
 	inc a
 	ldh [hFieldOBJColorsActive], a
+	; Use the scene on screen for every step of a fade, through the next map load.
+	ld a, [wCurMap]
+	cp ROUTE_6
+	jr nz, .roofMap
+	ld a, [wYCoord]
+	cp 2 ; the north entrance to the gate opens onto Saffron
+	ld a, ROUTE_6
+	jr nc, .roofMap
+	ld a, SAFFRON_CITY
+.roofMap
+	ldh [hFieldRoofMap], a
 	ld a, [wCurMapTileset]
+	ldh [hFieldTileset], a
 	ld e, a
 	ld d, 0
 	ld hl, FieldAttributePages
 	add hl, de
+	ld a, [wCurMap]
+	cp CELADON_MART_ROOF
+	ld a, HIGH(CeladonMartRoofPalMap)
+	jr z, .page
+	ld a, [wCurMap]
+	cp CELADON_MART_1F
+	ld a, HIGH(CeladonMart1FPalMap)
+	jr z, .page
 	ld a, [hl]
+.page
 	ldh [hMapColorPage], a
 	call UpdateFieldBGColors
 	ld c, CONVERT_OBP0
@@ -282,7 +303,7 @@ WriteFieldTileColor:
 UpdateFieldBGColors:
 	ldh a, [rBGP]
 	ld [wLastBGP], a
-	ld a, [wCurMapTileset]
+	ldh a, [hFieldTileset]
 	add a
 	ld e, a
 	ld d, 0
@@ -309,13 +330,13 @@ UpdateFieldBGColors:
 	ld a, b
 	cp 2 ; slot 6 holds roofs on outdoor maps
 	jr nz, .palette
-	ld a, [wCurMapTileset]
+	ldh a, [hFieldTileset]
 	and a
 	jr z, .roof
 	cp PLATEAU
 	jr nz, .palette
 .roof
-	ld a, [wCurMap]
+	ldh a, [hFieldRoofMap]
 	cp FIRST_INDOOR_MAP
 	jr nc, .palette
 	add a
@@ -469,6 +490,17 @@ WriteSpeciesOBJPalette:
 	; fall through
 ; HL = four BGR555 colors, A = DMG shade mapping, C = color data port.
 WriteFieldPalette:
+	; A fully faded frame must have one color across all BG and OBJ palettes.
+	and a
+	jr nz, .checkBlack
+	ld hl, .white
+	jr .mapped
+.checkBlack
+	cp $ff
+	jr nz, .mapped
+	ld hl, .black
+	xor a
+.mapped
 	ld d, h
 	ld e, l
 	ld b, a
@@ -495,6 +527,10 @@ WriteFieldPalette:
 		rrc b
 	ENDR
 	ret
+.white
+	RGB 31,31,31
+.black
+	RGB 0,0,0
 
 FieldSpriteColors:
 	RGB 31,31,31, 31,23,16, 27,6,5, 3,3,4 ; red

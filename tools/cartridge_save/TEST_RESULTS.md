@@ -1,5 +1,9 @@
 # Save verification
 
+## Map color audit, December 5, 2026
+
+The release BPS and a clean RGBDS build both produced portable SHA-256 `9dbaedcd89e178f16c03fd1eaab668623dac989c0b13b2f3f4d091d358a208a3`. The dedicated red-cart image has SHA-256 `8172faaad6376da6a4a5b1a0caa416064e8648886d57811fcfc42160294a1d76`. Both images passed the SameBoy cartridge simulation, including save/reload, interrupted writes, corrupt-copy recovery, trades and Hall of Fame persistence. [Color checks and screenshots](../../docs/color-audit.md)
+
 ## Follower palette fix, December 5, 2026
 
 PyBoy reproduced a 12-frame switch to the player's palette while the starter Pikachu walked from Route 1 into Pallet Town. The release kept the expected walking colors on every visible frame in that crossing and in both directions between Route 8 and Lavender Town. The checks covered ordinary and shiny starters. A clean build and the BPS round trip from Yellow Legacy v1.0.10 produced portable SHA-256 `123ef7ebb5b69a1d1ad9bd854f41627df17d876a4a2e58e407ea01e2a4fbf105`. The dedicated red-cart SHA-256 is `9cc68373e1fb584b3bd74ef138ac70c8c1d7a86860435a5bdd1ab17de118b501`.

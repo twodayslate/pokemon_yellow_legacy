@@ -392,7 +392,9 @@ hLCDCPointer:: db
 
 hJoyInput:: db
 
-	ds 2
+; Palette fades can run after the game has selected the next warp destination.
+hFieldTileset:: db
+hFieldRoofMap:: db
 
 hDisableJoypadPolling:: db
 
