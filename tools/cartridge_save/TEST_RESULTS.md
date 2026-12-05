@@ -1,5 +1,9 @@
 # Save verification
 
+## Crystal tree canopy, December 5, 2026
+
+The clean build and applied BPS patch both produced portable SHA-256 `9cab27c32f59db6b15335860d6df33e542236b4399022a0e7ba089243631e110`. The dedicated red-cart SHA-256 is `f195bd7dd0ceb5f87a19d161ad3bc8c4340703121877e27477bf2d34c937f521`. Both editions passed the SameBoy save and recovery suite. In PyBoy, the four tree tiles loaded in Game Boy and Game Boy Color modes, and the Viridian canopy matched the approved color preview. [Viridian before and after](../../docs/screenshots/Crystal_Tree_Canopy.png)
+
 ## Trainer battle portraits, December 5, 2026
 
 The clean build and the patch applied to Yellow Legacy v1.0.10 produced portable SHA-256 `b4eeb4715b372b39571fe62d06374040ff1710824778fd9299795ad225de935e`. The dedicated red-cart image has SHA-256 `57600606f73ca61d679a57182605505b2934494904c7c56cd6185decb7eac032`. Both passed the SameBoy cartridge simulation for normal saves, interrupted writes, corrupt-copy recovery, intentional deletion, PC box changes, trades and Hall of Fame saves. The graphics were checked in PyBoy. [Trainer battle comparisons](../../docs/color-audit.md#trainer-battle-portraits)
