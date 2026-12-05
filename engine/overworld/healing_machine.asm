@@ -12,7 +12,7 @@ AnimateHealingMachine:
 	push af
 	ld a, $e0
 	ldh [rOBP1], a
-	call UpdateGBCPal_OBP1
+	call UpdateHealingMachinePalette
 	ld hl, wShadowOAMSprite33
 	ld de, PokeCenterOAMData
 	call CopyHealingMachineOAM
@@ -45,7 +45,8 @@ AnimateHealingMachine:
 	ld [wNewSoundID], a
 	call PlaySound
 	ld d, $28
-	call FlashSprite8Times
+	ld hl, UpdateHealingMachinePalette
+	call FlashSprite8TimesWithPalette
 .waitLoop2
 	ld a, [wChannelSoundIDs]
 	cp MUSIC_PKMN_HEALED ; is the healed music still playing?
@@ -58,30 +59,50 @@ AnimateHealingMachine:
 	pop hl
 	pop af
 	ld [hl], a
-	jp UpdateSprites
+	call UpdateSprites
+	ldh a, [hFieldOBJColorsActive]
+	and a
+	ret z
+	call DelayFrame ; remove the machine sprites from OAM before restoring their slot
+	ld c, CONVERT_OBP0
+	farjp UpdateFieldOBJColors
+
+UpdateHealingMachinePalette:
+	ldh a, [hFieldOBJColorsActive]
+	and a
+	jp z, UpdateGBCPal_OBP1
+	farjp WriteHealingMachineColors
 
 PokeCenterFlashingMonitorAndHealBall:
 	INCBIN "gfx/overworld/heal_machine.2bpp"
 
 PokeCenterOAMData:
 	; heal machine monitor
-	dbsprite  6,  4,  4,  4, $7c, OAM_OBP1 | OAM_HIGH_PALS
+	dbsprite  6,  4,  4,  4, $7c, OAM_OBP1 | HEAL_MACHINE_OBJ_PAL
 	; poke balls 1-6
-	dbsprite  6,  5,  0,  3, $7d, OAM_OBP1 | OAM_HIGH_PALS
-	dbsprite  7,  5,  0,  3, $7d, OAM_OBP1 | OAM_HIGH_PALS | OAM_HFLIP
-	dbsprite  6,  6,  0,  0, $7d, OAM_OBP1 | OAM_HIGH_PALS
-	dbsprite  7,  6,  0,  0, $7d, OAM_OBP1 | OAM_HIGH_PALS | OAM_HFLIP
-	dbsprite  6,  6,  0,  5, $7d, OAM_OBP1 | OAM_HIGH_PALS
-	dbsprite  7,  6,  0,  5, $7d, OAM_OBP1 | OAM_HIGH_PALS | OAM_HFLIP
+	dbsprite  6,  5,  0,  3, $7d, OAM_OBP1 | HEAL_MACHINE_OBJ_PAL
+	dbsprite  7,  5,  0,  3, $7d, OAM_OBP1 | HEAL_MACHINE_OBJ_PAL | OAM_HFLIP
+	dbsprite  6,  6,  0,  0, $7d, OAM_OBP1 | HEAL_MACHINE_OBJ_PAL
+	dbsprite  7,  6,  0,  0, $7d, OAM_OBP1 | HEAL_MACHINE_OBJ_PAL | OAM_HFLIP
+	dbsprite  6,  6,  0,  5, $7d, OAM_OBP1 | HEAL_MACHINE_OBJ_PAL
+	dbsprite  7,  6,  0,  5, $7d, OAM_OBP1 | HEAL_MACHINE_OBJ_PAL | OAM_HFLIP
 
 ; d = value to xor with palette
 FlashSprite8Times:
+	ld hl, UpdateGBCPal_OBP1 ; Ghost Marowak uses the battle palettes
+FlashSprite8TimesWithPalette:
 	ld b, 8
 .loop
 	ldh a, [rOBP1]
 	xor d
 	ldh [rOBP1], a
-	call UpdateGBCPal_OBP1
+	push bc
+	push de
+	push hl
+	call JumpToAddress
+	pop hl
+	pop de
+	pop bc
 	ld c, 10
 	call DelayFrames
 	dec b

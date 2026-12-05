@@ -46,6 +46,10 @@ PyBoy compared the rendered opponent and player portraits and their hardware pal
 
 ## Pikachu at the Pokémon Center
 
+The healing machine adds one Poké Ball per party member. During the jingle, the balls and the monitor now brighten and dim together four times. In Viridian, the previous build showed the same frame throughout. With six Pokémon, all 154 pixels that change between the two phases now match Red Full Color in both states. The comparison uses emulator captures and shows the original ten-frame interval between changes.
+
+![Viridian healing machine blinking in the updated game and Red Full Color, alongside the previous build](screenshots/Healing_Machine.gif)
+
 In Viridian City, the starter Pikachu turned green for 68 frames while jumping onto the counter. The trainer turned yellow at the same time. The healing script swaps their sprite records to animate the jump. The renderer now identifies the follower by the tiles it draws, so both characters keep their colors throughout the swap.
 
 ![Same frame in the Viridian Pokémon Center before and after the fix](screenshots/Pikachu_Healing_Colors.png)

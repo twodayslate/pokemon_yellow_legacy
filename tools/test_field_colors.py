@@ -57,6 +57,9 @@ def check_scene(g, name):
     map_id = MAPS[name][0]
     assert g.get("wCurMap") == map_id and g.get("hMapColorActive"), name
     ts = g.get("wCurMapTileset")
+    if name.endswith("_POKECENTER") or name == "INDIGO_PLATEAU_LOBBY":
+        # The healing machine uses slot 4 while the room's characters stay on screen.
+        assert g.get("wSprite05StateData2FieldPaletteID") == 0xff, name
     bank, _ = SYMBOL["FieldAttributePages"]
     page = rom_bytes(g, "FieldAttributePages", ts, 1)[0] << 8
     if name in ("CELADON_MART_1F", "CELADON_MART_ROOF"):
@@ -149,7 +152,9 @@ def pokedex_colors(g):
         assert hardware_colors(g, 0xff68, 1) == remap(colors, g.mem[0xff47]), species
 
 
-def healing_colors(g, town, party_slot, shiny):
+def healing_colors(g, town, party_slot, shiny, party_size=6):
+    g.put("wPartyCount", party_size)
+    g.mem[addr("wPartySpecies") + party_size] = 0xff
     mon = f"wPartyMon{party_slot}"
     g.put(mon, SPECIES["PIKACHU"])
     g.mem[addr("wPartySpecies") + party_slot - 1] = SPECIES["PIKACHU"]
@@ -166,6 +171,11 @@ def healing_colors(g, town, party_slot, shiny):
     assert g.get("wFollowerPartySlot") == party_slot - 1
     player = rom_bytes(g, "FieldSpriteColors", 0, 8)
     pikachu = g.table("ShinyFollowerColors" if shiny else "FollowerColors", DEX.index("PIKACHU") + 1)
+    field_palettes = hardware_colors(g, 0xff6a, count=64)
+    normal = remap(player, 0xe4)
+    lit = remap(player, 0x90)
+    light_frames = []
+    balls_seen = set()
     visited = set()
     phases = ("ApplyPikachuMovementData_", "AnimateHealingMachine", "HealParty")
     for name in phases:
@@ -183,6 +193,7 @@ def healing_colors(g, town, party_slot, shiny):
             g.gb.button("a", 3)
         g.tick()
         visible = set()
+        machine = []
         for y, x, tile, flags in iter_unpack("4B", bytes(g.mem[0xfe00:0xfea0])):
             if not (0 < x < 168 and 0 < y < 160):
                 continue
@@ -191,6 +202,28 @@ def healing_colors(g, town, party_slot, shiny):
             elif 12 <= (tile & 0x7f) < 24 or 0xcc <= tile < 0xd8:
                 # Joy's script relocates Pikachu's walking frames to $cc-$d7.
                 visible.add(("pikachu", flags & 7))
+            if tile in (0x7c, 0x7d):
+                assert flags & 7 == 4
+                machine.append((x - 8, y - 16, tile, flags))
+        if machine:
+            assert machine[0][2] == 0x7c and all(m[2] == 0x7d for m in machine[1:])
+            balls_seen.add(len(machine) - 1)
+            palette = hardware_colors(g, 0xff6a, 4)
+            assert palette in (normal, lit)
+            bright = palette == lit
+            if bright != (light_frames[-1][1] if light_frames else False):
+                light_frames.append((frame, bright))
+            if light_frames and frame == light_frames[-1][0] + 2:
+                assert len(machine) == 1 + party_size
+                image = g.gb.screen.image.convert("RGB")
+                for x, y, tile, flags in machine:
+                    # One opaque pixel on each screen/ball, mirrored on the right.
+                    x += 4 if flags & 0x20 else 3
+                    if tile == 0x7c:
+                        expected = (216, 248, 216) if bright else (248, 152, 80)
+                    else:
+                        expected = (248, 56, 8) if bright else (0, 0, 0)
+                    assert image.getpixel((x, y + 3)) == expected, (town, tile, frame)
         for who, slot in visible:
             assert hardware_colors(g, 0xff6a, slot) == (player if who == "player" else pikachu), (
                 town, who, slot, frame)
@@ -205,6 +238,10 @@ def healing_colors(g, town, party_slot, shiny):
         g.gb.hook_deregister(*SYMBOL[name])
     assert visited == {*phases, "field"} and jump_frames > 10 and returned == 12, (town, visited, jump_frames, returned)
     assert g.get(mon + "HP", 2) == g.get(mon + "MaxHP", 2)
+    assert balls_seen == set(range(party_size + 1)), (town, balls_seen)
+    assert [on for _, on in light_frames] == [True, False] * 4
+    assert all(b - a == 10 for (a, _), (b, _) in zip(light_frames, light_frames[1:]))
+    assert hardware_colors(g, 0xff6a, count=64) == field_palettes
 
 
 def audit(rom):
@@ -223,10 +260,12 @@ def audit(rom):
         g.restore(seed)
         door(g, *entry)
     print(f"Checked doorway entry and exit in {len(DOORS)} towns, including roof colors and the blackout.", flush=True)
-    for town, slot, shiny in (("VIRIDIAN_POKECENTER", 1, False), ("SAFFRON_POKECENTER", 6, True)):
+    for town, slot, shiny, party_size in (("VIRIDIAN_POKECENTER", 1, False, 6),
+                                         ("SAFFRON_POKECENTER", 6, True, 6),
+                                         ("VIRIDIAN_POKECENTER", 1, False, 1)):
         g.restore(seed)
-        healing_colors(g, town, slot, shiny)
-    print("Checked player and follower colors during healing with ordinary and shiny starter Pikachu.", flush=True)
+        healing_colors(g, town, slot, shiny, party_size)
+    print("Checked all four healing pulses with parties of one and six, including ordinary and shiny Pikachu.", flush=True)
     g.restore(seed)
     party_fade(g)
     g.restore(seed)

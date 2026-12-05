@@ -410,6 +410,19 @@ UpdateFieldOBJColors:
 	jr nz, .loop
 	ret
 
+WriteHealingMachineColors::
+	ld a, $80 | (HEAL_MACHINE_OBJ_PAL * 8)
+	ldh [rOBPI], a
+	ld c, LOW(rOBPD)
+	ld hl, FieldSpriteColors ; the machine uses Red Full Color's red palette
+	ldh a, [rOBP1]
+	cp $e0 ; Yellow's resting phase
+	ld a, %11100100
+	jr z, .write
+	ld a, %10010000 ; lit phase
+.write
+	jp WriteFieldPalette
+
 GetCurrentFollowerColors:
 	ld a, [wFollowerShiny]
 	cp 1

@@ -1,5 +1,11 @@
 # Save verification
 
+## Pokémon Center healing machine, December 5, 2026
+
+The clean RGBDS build and the release BPS applied to Yellow Legacy v1.0.10 produced portable SHA-256 `4e83ecae30c2bbd66e388f01d4b643b7e0cda49e74b268102758e3211ea01636`. The dedicated red-cart ROM has SHA-256 `a1bb2315e785928c449abe3b81fc2a0b44d8d3eabcd65594e633887c45a70c34`. Both passed the SameBoy cartridge simulation, including saving, cold restore, interrupted flash writes, corrupt records, deletion, trades and Hall of Fame.
+
+In PyBoy, the healing lights pulsed four times at all 12 healing counters, including Indigo Plateau, with party sizes ranging from one to six. Both monochrome phases matched the previous build pixel for pixel. [Animated comparison](../../docs/screenshots/Healing_Machine.gif)
+
 ## Trainer alert colors, December 5, 2026
 
 The clean build and the BPS applied to Yellow Legacy v1.0.10 produced portable SHA-256 `2e52bdd818e07e404483cd913d347b2bccd615bd3aa528c1934ddd655ab70ba7`. The dedicated red-cart ROM has SHA-256 `7a85af91fa591afd56c1831bb0485a30fb0fd53dcd49971149a369727cc13d57`. Both passed the SameBoy cartridge simulation for saving, cold reload, interrupted writes, corrupt records and deletion. PyBoy exercised the Route 3 trainer alert in both Game Boy and Game Boy Color modes. [Route 3 comparison](../../docs/color-audit.md#trainer-alerts)
