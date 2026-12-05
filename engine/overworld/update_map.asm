@@ -47,6 +47,12 @@ ReplaceTileBlock:
 	ret c ; return if the replaced tile block is above the map view in memory
 
 RedrawMapView:
+	ld b, 0
+	jr RedrawMapViewCommon
+
+RedrawMapViewForCut:
+	ld b, 1
+RedrawMapViewCommon:
 	ld a, [wIsInBattle]
 	inc a
 	ret z
@@ -57,8 +63,14 @@ RedrawMapView:
 	xor a
 	ldh [hAutoBGTransferEnabled], a
 	ldh [hTileAnimations], a
+	push bc
 	call LoadCurrentMapView
 	call RunDefaultPaletteCommand
+	pop bc
+	; Install Cut's pieces after the field palette reload and before the
+	; first row of replacement map tiles reaches the screen.
+	bit 0, b
+	call nz, InitCutAnimOAM
 	ld hl, wMapViewVRAMPointer
 	ld a, [hli]
 	ld h, [hl]

@@ -56,10 +56,9 @@ Cut2::
 	res 6, [hl]
 	ld a, $ff
 	ld [wUpdateSpritesEnabled], a
-	call InitCutAnimOAM
 	ld de, CutTreeBlockSwaps
 	call ReplaceTreeTileBlock
-	call RedrawMapView
+	call RedrawMapViewForCut
 	farcall AnimCut
 	ld a, $1
 	ld [wUpdateSpritesEnabled], a
@@ -105,7 +104,8 @@ InitCutAnimOAM:
 	call WriteCutOrBoulderDustAnimationOAMBlock
 	ld hl, wShadowOAMSprite36Attributes
 	ld de, 4
-	ld a, $30
+	ld a, [hl]
+	or OAM_HFLIP
 	ld c, e
 .loop
 	ld [hl], a
@@ -124,11 +124,12 @@ WriteCutOrBoulderDustAnimationOAMBlock:
 	call GetCutOrBoulderDustAnimationOffsets
 	ld a, $9
 	ld de, CutOrBoulderDustAnimationTilesAndAttributes
-	jp WriteOAMBlock
+	call WriteOAMBlock
+	farjp ColorCutOrDustOAM
 
 CutOrBoulderDustAnimationTilesAndAttributes:
-	dbsprite  2, -1,  4,  4, $fd, OAM_OBP1 | OAM_HIGH_PALS
-	dbsprite  2, -1,  4,  6, $ff, OAM_OBP1 | OAM_HIGH_PALS
+	db $fc, OAM_OBP1, $fd, OAM_OBP1
+	db $fe, OAM_OBP1, $ff, OAM_OBP1
 
 GetCutOrBoulderDustAnimationOffsets:
 	ld hl, wSpritePlayerStateData1YPixels

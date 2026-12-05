@@ -8,6 +8,16 @@ The north side of the Route 6 gate now uses Saffron’s yellow roof. The Vermili
 
 ![Emulator screenshots comparing the previous and fixed ROMs](screenshots/Field_Color_Audit.png)
 
+## Scripted field and battle effects
+
+During the S.S. Anne departure, all 212 water tiles in the comparison frame use the dock’s blue palette. Previously, 43 were gray and four were brown. The smoke now uses the reference’s brown accent. Cut uses the green tree palette, Strength dust uses the cave rock colors in Seafoam, and all eight field reactions use a white bubble. These animations borrow an unused sprite palette until their last visible frame. The field tests compare the other seven palettes throughout the animation and check all eight after it ends.
+
+In both Game Boy modes, PyBoy also replayed Cut at the Viridian tree using the field prompt, Cut on Route 1 grass using the party menu, and a Strength boulder push in Seafoam.
+
+Ghost Marowak now draws its eight reveal phases with the enemy portrait palette. An Ultra Ball or Master Ball exchanges the shell’s red and white shades in flight, then settles back to its usual colors. Poké Balls and Great Balls keep their steady colors. The battle test follows each ball from the Bag through the catch text in Game Boy and Game Boy Color modes.
+
+The columns show emulator frames from the previous portable release, the fixed release and Red Full Color. The two Ultra Ball crops track successive positions in flight. [Side-by-side screenshots](screenshots/Scripted_Effect_Colors.png)
+
 ## Battle moves and captures
 
 In the old build, a Poké Ball could pick up the defending Pokémon’s green when the catch text appeared. The shell now holds the same red, white and outline colors from the throw through the success message. Battle effects use the two original 79-tile sheets with Red Full Color’s tile palette assignments. Shared particles follow the move type, with overrides for effects such as Stun Spore, Toxic and Mist. Moves that shake the screen or blink a battler keep those effects.
@@ -83,6 +93,7 @@ Build with RGBDS 0.6.1 and run these commands from the repository root with PyBo
 ```sh
 make yellow_portable
 python3 tools/test_field_colors.py pokeyellow_portable.gbc
+python3 tools/test_field_effect_colors.py pokeyellow_portable.gbc
 python3 tools/test_battle_balls.py pokeyellow_portable.gbc
 python3 tools/test_battle_effect_colors.py pokeyellow_portable.gbc
 python3 tools/test_field_features.py pokeyellow_portable.gbc

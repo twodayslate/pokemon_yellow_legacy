@@ -54,7 +54,19 @@ SetBattleEffectTileColor:
 	jr c, .type
 	cp ULTRATOSS_ANIM + 1
 	jr nc, .type
-	ld c, 8 ; white lower shell
+	ld c, 8 ; red and white shell
+	cp TOSS_ANIM
+	jr z, .toss
+	cp GREATTOSS_ANIM
+	jr c, .color ; shaking, opening or deflecting the ball
+.toss
+	ld a, [wcf91]
+	cp ULTRA_BALL + 1
+	jr nc, .color
+	ld a, [wSubAnimCounter]
+	bit 0, a
+	jr z, .color
+	inc c ; exchange the two shell colors during alternate toss frames
 	jr .color
 .type
 	ld a, [wAnimationID]

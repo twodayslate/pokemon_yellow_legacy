@@ -22,11 +22,12 @@ AnimateBoulderDust:
 	ldh a, [rOBP1]
 	xor %01100100
 	ldh [rOBP1], a
-	call UpdateGBCPal_OBP1
+	call UpdateCutOrDustFlash
 	call Delay3
 	pop bc
 	dec c
 	jr nz, .loop
+	call EndCutOrDustColors
 	pop af
 	ld [wUpdateSpritesEnabled], a
 	jp LoadPlayerSpriteGraphics

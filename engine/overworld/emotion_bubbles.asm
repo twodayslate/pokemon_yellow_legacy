@@ -40,7 +40,7 @@ EmotionBubble:
 	or b
 	jr nz, .loop
 
-	call GetEmotionBubbleOAM
+	ld de, EmotionBubblesOAM
 ; get the screen coordinates of the sprite the bubble is to be displayed above
 	ld hl, wSpritePlayerStateData1YPixels
 	ld a, [wEmotionBubbleSpriteIndex]
@@ -57,8 +57,11 @@ EmotionBubble:
 
 	xor a
 	call WriteOAMBlock
+	farcall ColorEmotionBubble
 	ld c, 60
 	call DelayFrames
+	ld e, LOW(wShadowOAMSprite00)
+	farcall EndFieldEffectColors
 	pop af
 	ld [wUpdateSpritesEnabled], a
 	call DelayFrame
@@ -66,49 +69,8 @@ EmotionBubble:
 	ret
 
 
-GetEmotionBubbleOAM:
-	ld de, EmotionBubblesOAM
-	ldh a, [hFieldOBJColorsActive]
-	and a
-	ret z
-	ld a, [wWhichEmotionBubble]
-	and $f
-	cp EXCLAMATION_BUBBLE
-	ret nz
-
-	; Unassigned field slots already contain the alert palette. Skip the
-	; player (slot 0) and follower (slot 7). All trainer maps have room.
-	ld hl, wSprite02StateData2FieldPaletteID
-	ld bc, SPRITESTATEDATA2_LENGTH
-	ld e, 1
-.find
-	ld a, [hl]
-	cp $ff
-	jr z, .found
-	add hl, bc
-	inc e
-	ld a, e
-	cp FIELD_FOLLOWER_SLOT
-	jr nz, .find
-	ld de, EmotionBubblesOAM
-	ret
-.found
-	ld a, e
-	add a
-	add a
-	add a
-	ld e, a
-	ld d, 0
-	ld hl, EmotionBubblesOAM
-	add hl, de
-	ld d, h
-	ld e, l
-	ret
-
 EmotionBubblesOAM:
-	FOR slot, FIELD_FOLLOWER_SLOT
-		db $f8, slot, $f9, slot, $fa, slot, $fb, slot
-	ENDR
+	db $f8, 0, $f9, 0, $fa, 0, $fb, 0
 
 EmotionBubbles:
 ShockEmote:    INCBIN "gfx/emotes/shock.2bpp"

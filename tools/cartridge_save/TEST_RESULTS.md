@@ -1,5 +1,11 @@
 # Save verification
 
+## Scripted field and battle effects, December 5, 2026
+
+The clean RGBDS build and the release BPS applied to Yellow Legacy v1.0.10 produced portable SHA-256 `1da61458bbff4843e22e1d35f05ea8e0c4205a86a59bc14c52ef19ff73a86b53`. The dedicated red-cart ROM has SHA-256 `793c5807266107ad32c86224d901d96efa6cc3bd63f9cf67afa6ef309b77e522`. Both passed the SameBoy cartridge simulation, including normal saves, cold restore, interrupted flash writes, corrupt records, deletion, trades and Hall of Fame. PyBoy exercised Cut, Strength, field reactions, the S.S. Anne, Ghost Marowak and all four capture balls. [Graphics checks and screenshots](../../docs/color-audit.md#scripted-field-and-battle-effects)
+
+Simulated upgrades from both previous healing-machine releases preserved every byte in both committed flash save sectors.
+
 ## Pokémon Center healing machine, December 5, 2026
 
 The clean RGBDS build and the release BPS applied to Yellow Legacy v1.0.10 produced portable SHA-256 `4e83ecae30c2bbd66e388f01d4b643b7e0cda49e74b268102758e3211ea01636`. The dedicated red-cart ROM has SHA-256 `a1bb2315e785928c449abe3b81fc2a0b44d8d3eabcd65594e633887c45a70c34`. Both passed the SameBoy cartridge simulation, including saving, cold restore, interrupted flash writes, corrupt records, deletion, trades and Hall of Fame.

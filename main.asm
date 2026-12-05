@@ -470,6 +470,7 @@ ClassicTitleAttributes:
 
 SECTION "Field Color", ROMX, BANK[$41]
 INCLUDE "engine/gfx/field_color.asm"
+INCLUDE "engine/gfx/field_effect_colors.asm"
 INCLUDE "data/cgb/field_tilesets.asm"
 INCLUDE "data/pokemon/follower_colors.asm"
 

@@ -1315,3 +1315,4 @@ BattleEffectPalettes:
 	RGB 31,31,31, 16,0,20, 12,0,13, 0,0,0 ; purple
 BattleEffectBallColors:
 	RGB 31,31,31, 31,31,31, 28,5,5, 3,3,3 ; capture and party balls
+	RGB 31,31,31, 28,5,5, 31,31,31, 3,3,3 ; Ultra and Master Ball shimmer

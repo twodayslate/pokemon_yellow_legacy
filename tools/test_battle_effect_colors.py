@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 from struct import iter_unpack
 
-from test_field_colors import hardware_colors, rom_bytes
+from test_field_colors import MAPS, hardware_colors, remap, rom_bytes
 from test_shinies import Game, SPECIES, SYMBOL
 
 BALL_COLORS = bytes.fromhex("ff7f ff7f bc14 630c")
@@ -21,7 +21,9 @@ def wild_battle(g):
     g.until("FIGHT")
 
 
-def catch(g, cgb):
+def catch(g, cgb, item):
+    g.put("wBagItems", [item, 40, 255])
+    toss_anim = {4: 193, 3: 197, 2: 198, 1: 198}[item]
     g.put("wEnemyMonHP", [0, 1])
     g.put("wEnemyMonStatus", 5)
     g.put("wEnemyMonActualCatchRate", 255)
@@ -30,6 +32,8 @@ def catch(g, cgb):
     assert "BALL" in g.text()
     g.gb.button("a", 2)
     phases = set()
+    toss_colors = set()
+    shimmer = BALL_COLORS[:2] + BALL_COLORS[4:6] + BALL_COLORS[2:4] + BALL_COLORS[6:]
     for frame in range(1400):
         g.tick()
         anim = g.get("wAnimationID")
@@ -38,11 +42,15 @@ def catch(g, cgb):
         oam = bytes(g.mem[0xfe00:0xfea0])
         shell = [(x, y, attr & 7) for y, x, tile, attr in iter_unpack("4B", oam)
                  if 0 < x < 168 and 0 < y < 160 and tile in SHELL_TILES]
-        if shell and anim in (193, 194):
+        if shell and anim in (toss_anim, 194):
             phases.add(anim)
             if cgb:
                 for slot in {slot for _, _, slot in shell}:
-                    assert hardware_colors(g, 0xff6a, slot) == BALL_COLORS, (anim, slot)
+                    color = hardware_colors(g, 0xff6a, slot)
+                    if anim == toss_anim:
+                        toss_colors.add(color)
+                    else:
+                        assert color == BALL_COLORS, (item, anim, slot)
         if caught:
             g.tick(12)
             assert len(shell) == 4
@@ -50,11 +58,46 @@ def catch(g, cgb):
                 left, top = min(x for x, _, _ in shell) - 8, min(y for _, y, _ in shell) - 16
                 pixels = set(g.gb.screen.image.convert("RGB").crop((left, top, left + 16, top + 16)).getdata())
                 assert pixels == {(224, 40, 40), (248, 248, 248), (24, 24, 24)}, pixels
-            assert phases == {193, 194}, phases
+                assert toss_colors == ({BALL_COLORS, shimmer} if item in (1, 2) else {BALL_COLORS}), (item, toss_colors)
+            assert phases == {toss_anim, 194}, phases
             return
         if frame % 32 == 31:
             g.gb.button("a", 2)
     raise AssertionError(g.text())
+
+
+def ghost_reveal(g):
+    frames, shades = [], []
+    tower = MAPS["POKEMON_TOWER_6F"][0]
+    hooks = {
+        "InitBattleCommon": lambda _: g.put("wCurMap", tower),
+        "FlashSprite8TimesWithPalette.loop": lambda _: frames.append(g.gb.frame_count),
+    }
+    for name, callback in hooks.items():
+        g.gb.hook_register(*SYMBOL[name], callback, None)
+    try:
+        g.put("wOptions", 1)
+        g.put("wNumBagItems", 1)
+        g.put("wBagItems", [0x48, 1, 255])  # Silph Scope
+        g.put("wCurEnemyLVL", 35)
+        g.put("wCurOpponent", SPECIES["MAROWAK"])
+        for frame in range(2500):
+            if frame % 32 == 0:
+                g.gb.button("a", 3)
+            g.tick()
+            if frames and g.gb.frame_count == frames[-1] + 4:
+                slot = g.mem[0xfe03] & 7
+                enemy_colors = hardware_colors(g, 0xff68, 3)
+                shade = g.mem[0xff49]
+                assert hardware_colors(g, 0xff6a, slot) == remap(enemy_colors, shade)
+                shades.append(shade)
+            if len(shades) == 8 and "FIGHT" in g.text():
+                break
+        assert shades == [0x64, 0xe4] * 4 and "FIGHT" in g.text()
+    finally:
+        for name in hooks:
+            g.gb.hook_deregister(*SYMBOL[name])
+    print("Ghost Marowak used the enemy colors through all eight reveal phases", flush=True)
 
 
 def moves(g, battle):
@@ -112,11 +155,16 @@ if __name__ == "__main__":
     for cgb in (True, False):
         game = Game(args.rom, cgb, None)
         try:
+            field = game.state()
             wild_battle(game)
             battle = game.state()
-            catch(game, cgb)
-            print("CGB" if cgb else "DMG", "successful Poké Ball throw, shake and catch passed", flush=True)
+            for item in (4, 3, 2, 1):
+                game.restore(battle)
+                catch(game, cgb, item)
+            print("CGB" if cgb else "DMG", "four ball types through landing, shakes and catch text", flush=True)
             if cgb:
+                game.restore(field)
+                ghost_reveal(game)
                 moves(game, battle)
         finally:
             game.gb.stop(False)

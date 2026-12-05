@@ -77,7 +77,7 @@ CopyMonPicFromBGToSpriteVRAM:
 	ld [hli], a
 	ld a, d
 	ld [hli], a
-	ld a, OAM_OBP1 | OAM_HIGH_PALS
+	ld a, OAM_OBP1 | (OAM_HIGH_PALS + 3) ; enemy portrait is battle palette 3
 	ld [hli], a
 	inc d
 	dec c

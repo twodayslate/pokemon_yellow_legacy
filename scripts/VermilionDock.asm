@@ -106,6 +106,8 @@ VermilionDockSSAnneLeavesScript:
 	xor a
 	ldh [rWY], a
 	ldh [hWY], a
+	ld e, LOW(wShadowOAMSprite04)
+	farcall EndFieldEffectColors
 	call VermilionDock_EraseSSAnne
 	ld a, $90
 	ldh [hWY], a
@@ -152,7 +154,7 @@ VermilionDock_EmitSmokePuff:
 	ld a, $1
 	ld de, VermilionDockOAMBlock
 	call WriteOAMBlock
-	ret
+	farjp ColorDockSmoke
 
 VermilionDockOAMBlock:
 	; tile id, attribute
@@ -181,6 +183,12 @@ VermilionDock_SyncScrollWithLY:
 
 VermilionDock_EraseSSAnne:
 ; Fill the area the S.S. Anne occupies in BG map 0 with water tiles.
+	ldh a, [hMapColorActive]
+	and a
+	jr z, .tilesOnly
+	farcall DrawDockWater
+	jr .blocks
+.tilesOnly
 	ld hl, wVermilionDockTileMapBuffer
 	ld bc, wVermilionDockTileMapBufferEnd - wVermilionDockTileMapBuffer
 	ld a, $14 ; water tile
@@ -190,6 +198,7 @@ VermilionDock_EraseSSAnne:
 	lb bc, BANK(wVermilionDockTileMapBuffer), 12
 	call CopyVideoData
 
+.blocks
 ; Replace the blocks of the lower half of the ship with water blocks. This
 ; leaves the upper half alone, but that doesn't matter because replacing any of
 ; the blocks is unnecessary because the blocks the ship occupies are south of

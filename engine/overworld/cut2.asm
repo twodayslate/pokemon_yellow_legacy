@@ -18,12 +18,12 @@ AnimCut:
 	ldh a, [rOBP1]
 	xor $64
 	ldh [rOBP1], a
-	call UpdateGBCPal_OBP1
+	call UpdateCutOrDustFlash
 	call DelayFrame
 	pop bc
 	dec c
 	jr nz, .cutTreeLoop
-	ret
+	jr EndCutOrDustColors
 .grass
 	ld c, 2
 .cutGrassLoop
@@ -42,6 +42,15 @@ AnimCut:
 	pop bc
 	dec c
 	jr nz, .cutGrassLoop
+EndCutOrDustColors:
+	ld e, LOW(wShadowOAMSprite36)
+	farjp EndFieldEffectColors
+
+UpdateCutOrDustFlash:
+	call UpdateGBCPal_OBP1
+	push bc
+	farcall WriteCutOrDustColors
+	pop bc
 	ret
 
 AnimCutGrass_UpdateOAMEntries:
@@ -69,7 +78,7 @@ AnimCutGrass_UpdateOAMEntries:
 	ldh a, [rOBP1]
 	xor $64
 	ldh [rOBP1], a
-	call UpdateGBCPal_OBP1
+	call UpdateCutOrDustFlash
 	call DelayFrame
 	pop bc
 	dec c
