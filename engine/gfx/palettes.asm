@@ -1048,6 +1048,16 @@ TransferBGPPals::
 	jr nz, .loop
 	ret
 
+LoadPartyBallColors::
+	ld hl, .colors
+	ld de, wGBCPal
+	ld bc, PALETTE_SIZE
+	call CopyData
+	ld a, PARTY_BALL_OBJ_PAL
+	jp TransferCurOBPData
+.colors
+	RGB 31,31,31, 31,31,31, 28,5,5, 3,3,3
+
 TransferCurOBPData:
 	push de
 	add a

@@ -14,7 +14,19 @@ LoadPartyPokeballGfx:
 	ld de, PokeballTileGraphics
 	ld hl, vSprites tile $31
 	lb bc, BANK(PokeballTileGraphics), (PokeballTileGraphicsEnd - PokeballTileGraphics) / $10
+	call CopyVideoData
+	ldh a, [hGBC]
+	and a
+	ret z
+	farcall LoadPartyBallColors
+	; The original empty ring uses the same shade as the white half of a ball.
+	ld de, .emptySlot
+	ld hl, vSprites tile $34
+	lb bc, BANK(.emptySlot), 1
 	jp CopyVideoData
+
+.emptySlot
+	dw $0000, $1c1c, $2222, $4141, $4141, $4141, $2222, $1c1c
 
 SetupOwnPartyPokeballs:
 	call PlacePlayerHUDTiles
@@ -27,8 +39,6 @@ SetupOwnPartyPokeballs:
 	ld [hl], a
 	ld a, 8
 	ld [wHUDPokeballGfxOffsetX], a
-	xor a
-	ld [wdef5], a
 	ld hl, wShadowOAM
 	jp WritePokeballOAMData
 
@@ -43,8 +53,6 @@ SetupEnemyPartyPokeballs:
 	ld [hl], $20
 	ld a, -8
 	ld [wHUDPokeballGfxOffsetX], a
-	ld a, $1
-	ld [wdef5], a
 	ld hl, wShadowOAMSprite06
 	jp WritePokeballOAMData
 
@@ -108,7 +116,7 @@ WritePokeballOAMData:
 	ld [hli], a
 	ld a, [de]
 	ld [hli], a
-	ld a, [wdef5]
+	ld a, PARTY_BALL_OBJ_PAL ; low bits are ignored on monochrome hardware
 	ld [hli], a
 	ld a, [wBaseCoordX]
 	ld b, a
@@ -178,8 +186,6 @@ SetupPlayerAndEnemyPokeballs:
 	ld [hl], $40
 	ld a, 8
 	ld [wHUDPokeballGfxOffsetX], a
-	xor a
-	ld [wdef5], a
 	ld hl, wShadowOAM
 	call WritePokeballOAMData
 	ld hl, wEnemyMons
@@ -189,8 +195,6 @@ SetupPlayerAndEnemyPokeballs:
 	ld a, $50
 	ld [hli], a
 	ld [hl], $68
-	ld a, $1
-	ld [wdef5], a
 	ld hl, wShadowOAMSprite06
 	jp WritePokeballOAMData
 

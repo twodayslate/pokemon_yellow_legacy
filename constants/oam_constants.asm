@@ -4,6 +4,7 @@ DEF OAMFLAG_CANBEMASKED EQU %00000010 ; pseudo OAM flag, only used by game logic
 
 ; OAM attribute flags
 DEF OAM_PALETTE   EQU %111
+DEF PARTY_BALL_OBJ_PAL EQU 7 ; CGB sprite palette while the party indicators are on screen
 DEF OAM_TILE_BANK EQU 3
 DEF OAM_OBP_NUM   EQU 4 ; Non CGB Mode Only
 DEF OAM_X_FLIP    EQU 5

@@ -16,6 +16,14 @@ In Viridian City, the starter Pikachu turned green for 68 frames while jumping o
 
 PyBoy checked the colors of both sprites on every visible frame, from speaking to the nurse until control returned. An ordinary lead Pikachu in Viridian and a shiny Pikachu selected from party slot six in Saffron both recovered full HP and kept their walking colors.
 
+## Party Poké Balls in battle
+
+The party icons at the start of battle used the HP-bar palettes, giving healthy Poké Balls a green top and yellow bottom. Both trainers’ rows now use a dedicated red-and-white palette on Game Boy Color. A solid ball indicates a status condition, a crossed ball indicates a fainted Pokémon, and a hollow ring marks an empty slot.
+
+![Trainer battle before and after the fix, with the player’s party row enlarged](screenshots/Battle_Party_Balls.png)
+
+PyBoy checked the displayed colors in wild battles, trainer battles, and the link VS screen, and checked that the HP bars still used green, yellow, and red at the corresponding HP levels. The link screen test supplied the opponent’s party on one emulated console. The monochrome tests verified the original four icon tiles and their Game Boy palette selection.
+
 ## Coverage
 
 | Check | Result |
@@ -35,6 +43,7 @@ Build with RGBDS 0.6.1 and run these commands from the repository root with PyBo
 ```sh
 make yellow_portable
 python3 tools/test_field_colors.py pokeyellow_portable.gbc
+python3 tools/test_battle_balls.py pokeyellow_portable.gbc
 python3 tools/test_field_features.py pokeyellow_portable.gbc
 python3 tools/test_shinies.py pokeyellow_portable.gbc
 ```

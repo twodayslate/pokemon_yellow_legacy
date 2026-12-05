@@ -1,5 +1,9 @@
 # Save verification
 
+## Battle party indicators, December 5, 2026
+
+A clean RGBDS build and the release BPS applied to Yellow Legacy v1.0.10 both produced portable SHA-256 `cf6e46324bc18b0602fbcaea9cea8b97c09cf8596e3a0c11e182691af656a9fa`. The dedicated red-cart SHA-256 is `8db1cd30e0ae9567d7cf62a76fb053af816f93f2101fc2d594364966cd6fe064`. Both passed the SameBoy cartridge simulation, including cold save and reload, power cuts, corrupt-copy recovery, trade saves and Hall of Fame saves. [Battle color checks and screenshots](../../docs/color-audit.md#party-poké-balls-in-battle)
+
 ## Pokémon Center follower colors, December 5, 2026
 
 A clean RGBDS build and the release BPS applied to Yellow Legacy v1.0.10 both produced portable SHA-256 `823eecce8ccd30e44dcf2f4372de6e19d2959de574dc403e48bb76a62efdd0e8`. The dedicated red-cart image has SHA-256 `f40f6f638cf57f37391a98c307271a840bd3dbc1db45c15ae2ff8d8a9a64f30f`. Both passed the SameBoy cartridge simulation, including cold save and reload, interrupted flash writes, corrupt-copy recovery, trades and Hall of Fame saves. The two healing sequences were checked in PyBoy. [Healing animation screenshots and results](../../docs/color-audit.md#pikachu-at-the-pokémon-center)
