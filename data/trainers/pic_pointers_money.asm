@@ -31,7 +31,7 @@ TrainerPicAndMoneyPointers::
 	pic_money BirdKeeperPic,   2500
 	pic_money BlackbeltPic,    2500
 	pic_money Rival1Pic,       3500
-	pic_money ProfOakPic,      9900
+	pic_money ProfOakBattlePic, 9900
 	pic_money PKMNTrainerMPic, 9900
 	pic_money PKMNTrainerMPic, 9900
 	pic_money ScientistPic,    5000

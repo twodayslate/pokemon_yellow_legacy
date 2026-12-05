@@ -18,6 +18,16 @@ The gallery uses the standing tiles and palettes from each compiled ROM. It cove
 
 PyBoy loaded all 227 named maps in each build and checked the hardware colors for 752 human placements and 221 map Pokémon and props. For 705 human placements, the test also compared the returning NPC directly with the corresponding Red object. It checked the player’s palette on every map, the special assignment at Bill’s house, the darkened palettes in Rock Tunnel, and all eight occupied slots in Fuchsia City. A separate 520-frame check for each Viridian Youngster sampled standing and walking tiles in OAM. The regular and shiny healing, map-crossing and party tests also passed. [Red Full Color sprite assignments](https://github.com/dannye/pokered-gbc/blob/c1a3b6c5a7591472241036d0cf09c3817f841f93/color/sprites.asm)
 
+## Trainer battle portraits
+
+The 45 trainer classes shared with Red Full Color use the portraits and class palettes from its default Gen II graphics build. The link opponent’s portrait of Red and all three rival portraits already used the reference drawings. Red and the Old Man now have native 48 × 48 battle backs. The female player and Professor Oak retain their Yellow Legacy back sprites. [Reference artwork](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93/gfx/gstrainers) · [Reference palettes](https://github.com/dannye/pokered-gbc/blob/c1a3b6c5a7591472241036d0cf09c3817f841f93/data/sgb/sgb_palettes.asm)
+
+![Youngster and player in battle, before and after](screenshots/Youngster_Battle_Before_After.png)
+
+Six trainer classes and the Jessie & James encounter retain their Legacy or Yellow artwork. Smith, Craig and Nurse Joy use the hero palette, Weebra uses Bird Keeper blue, Janine uses Koga purple, Officer Jenny uses Sailor blue, and Jessie & James use Rocket red. [All 52 battle-opening comparisons](screenshots/All_Trainer_Battles_Before_After.png)
+
+PyBoy compared the rendered opponent and player portraits and their hardware palettes for all 51 trainer classes, Jessie & James and a link opponent with a seeded remote party. It also checked the Old Man’s tutorial frame and the Youngster’s palette after victory. The compiled overworld sheets and all 151 follower sheets matched the previous release byte for byte.
+
 ## Pikachu at the Pokémon Center
 
 In Viridian City, the starter Pikachu turned green for 68 frames while jumping onto the counter. The trainer turned yellow at the same time. The healing script swaps their sprite records to animate the jump. The renderer now identifies the follower by the tiles it draws, so both characters keep their colors throughout the swap.
@@ -62,5 +72,6 @@ The character and classic-title comparisons additionally require the built Red a
 
 ```sh
 python3 tools/test_overworld_characters.py pokeyellow_portable.gbc /path/to/full-color-checkout
+python3 tools/test_trainer_portraits.py pokeyellow_portable.gbc /path/to/full-color-checkout
 python3 tools/compare_title_portraits.py pokeyellow_portable.gbc pokeyellow.sym /path/to/full-color-checkout
 ```

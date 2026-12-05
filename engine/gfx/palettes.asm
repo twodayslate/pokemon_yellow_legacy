@@ -44,23 +44,38 @@ SetPal_Battle:
 	ld hl, wBattleMonSpecies
 	ld a, [hl]
 	and a
-	jr z, .asm_71ef9
+	jr z, .playerTrainer
 	ld hl, wPartyMon1
 	ld a, [wPlayerMonNumber]
 	ld bc, wPartyMon2 - wPartyMon1
 	call AddNTimes
-.asm_71ef9
 	push hl
 	call DeterminePaletteID
 	pop hl
 	ld bc, wPartyMon1DVs - wPartyMon1
 	add hl, bc
 	call GetIndividualPalette
+	jr .playerPalette
+.playerTrainer
+	call GetTrainerBattlePalette ; A = 0 for the player
+.playerPalette
 	ld hl, wPalPacket + 5
 	ld [hl], e
 	inc hl
 	ld [hl], d
 	ld hl, wEnemyMonSpecies2
+	ld a, [hl]
+	and a
+	jr nz, .enemyMon
+	ld a, [wLinkState]
+	and a
+	ld a, 0 ; link opponents use the player's portrait
+	jr nz, .enemyTrainer
+	ld a, [wTrainerClass]
+.enemyTrainer
+	call GetTrainerBattlePalette
+	jr .enemyPalette
+.enemyMon
 	call DeterminePaletteID
 	ld e, a
 	ld d, 0
@@ -92,6 +107,21 @@ SetPal_Battle:
 	ld de, BlkPacket_Battle
 	ld a, SET_PAL_BATTLE
 	ld [wDefaultPaletteCommand], a
+	ret
+
+; A = trainer class. PAL_SET indices are relative to the hardware's palette table.
+GetTrainerBattlePalette:
+	ld e, a
+	ld d, 0
+	ldh a, [hGBC]
+	and a
+	ld hl, (TrainerBattlePalettes - GBCBasePalettes) / 8
+	jr nz, .base
+	ld hl, (TrainerBattlePalettes - SuperPalettes) / 8
+.base
+	add hl, de
+	ld d, h
+	ld e, l
 	ret
 
 SetPal_TownMap:

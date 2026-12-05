@@ -353,7 +353,7 @@ Rival1Pic::        INCBIN "gfx/trainers/rival1.pic"
 
 SECTION "Trainer Pics 2", ROMX
 
-ProfOakPic::       INCBIN "gfx/trainers/prof.oak.pic"
+ProfOakBattlePic:: INCBIN "gfx/trainers/battle/prof.oak.pic"
 PKMNTrainerMPic::  INCBIN "gfx/trainers/chris.pic"
 ScientistPic::     INCBIN "gfx/trainers/scientist.pic"
 GiovanniPic::      INCBIN "gfx/trainers/giovanni.pic"
@@ -389,7 +389,12 @@ SECTION "Pics 7", ROMX
 
 RedPicBack::       INCBIN "gfx/player/redb.pic"
 GreenPicBack::     INCBIN "gfx/player/greenb.pic"
-OldManPicBack::    INCBIN "gfx/battle/oldmanb.pic"
 ProfOakPicBack::   INCBIN "gfx/battle/prof.oakb.pic"
 
 INCLUDE "gfx/red_portraits.asm"
+
+SECTION "Additional trainer pictures", ROMX, BANK[$53]
+ProfOakPic::       INCBIN "gfx/trainers/prof.oak.pic"
+
+RedBattlePicBack::  INCBIN "gfx/trainers/battle/redb.pic"
+OldManPicBack::     INCBIN "gfx/battle/oldmanb.pic"

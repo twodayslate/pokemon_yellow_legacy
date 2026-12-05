@@ -1,5 +1,9 @@
 # Save verification
 
+## Trainer battle portraits, December 5, 2026
+
+The clean build and the patch applied to Yellow Legacy v1.0.10 produced portable SHA-256 `b4eeb4715b372b39571fe62d06374040ff1710824778fd9299795ad225de935e`. The dedicated red-cart image has SHA-256 `57600606f73ca61d679a57182605505b2934494904c7c56cd6185decb7eac032`. Both passed the SameBoy cartridge simulation for normal saves, interrupted writes, corrupt-copy recovery, intentional deletion, PC box changes, trades and Hall of Fame saves. The graphics were checked in PyBoy. [Trainer battle comparisons](../../docs/color-audit.md#trainer-battle-portraits)
+
 ## Overworld character colors, December 5, 2026
 
 A clean build and the BPS round trip from Yellow Legacy v1.0.10 both produced portable SHA-256 `2cd8a1da6046298f13ee91a07acc6cc9d14a80dc3e97e66f2804e9e0544cd073`. The dedicated red-cart SHA-256 is `74516ff7be586840d2838aabf961db96e9152d76b8bdb51b08b1ce73c3164ed4`. Both images passed the SameBoy save and flash-journal tests, including interrupted writes, corruption, intentional deletion, trade saves and Hall of Fame saves. [Overworld character checks and comparison images](../../docs/color-audit.md#overworld-characters)

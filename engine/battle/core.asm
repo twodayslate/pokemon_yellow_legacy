@@ -6586,27 +6586,33 @@ SwapPlayerAndEnemyLevels:
 LoadPlayerBackPic:
 	ld a, [wBattleType]
 	ld de, OldManPicBack
-	cp BATTLE_TYPE_OLD_MAN ; is it the old man tutorial?
-	jr z, .next
+	cp BATTLE_TYPE_OLD_MAN
+	jr z, .nativeSize
 	ld de, ProfOakPicBack
-	cp BATTLE_TYPE_PIKACHU ; is it the pikachu battle at the beginning of the game?
-	jr z, .next
+	cp BATTLE_TYPE_PIKACHU
+	jr z, .doubleSize
 	ld a, [wPlayerGender]
 	and a
-	jr z, .RedBack
 	ld de, GreenPicBack
+	jr nz, .doubleSize
+	ld de, RedBattlePicBack
+.nativeSize
+	ASSERT BANK(RedBattlePicBack) == BANK(OldManPicBack)
+	ld a, BANK(RedBattlePicBack)
+	call UncompressSpriteFromDE
+	ld de, vBackPic
+	ld a, $66 ; native 48 by 48 portrait in the 7 by 7 tile canvas
+	ld c, a
+	call LoadUncompressedSpriteData
+	jr .head
+.doubleSize
+	ASSERT BANK(GreenPicBack) == BANK(ProfOakPicBack)
 	ld a, BANK(GreenPicBack)
-	jr .GreenSpriteLoaded
-.RedBack
-	ld de, RedPicBack
-.next
-	ld a, BANK(RedPicBack)
-.GreenSpriteLoaded
-	ASSERT BANK(GreenPicBack) == BANK(OldManPicBack) ; These two ASSERTs make sure to cover
-	ASSERT BANK(RedPicBack) == BANK(OldManPicBack)   ; both sprite cases
-	ASSERT BANK(RedPicBack) == BANK(ProfOakPicBack)
 	call UncompressSpriteFromDE
 	predef ScaleSpriteByTwo
+	ld de, vBackPic
+	call InterlaceMergeSpriteBuffers
+.head
 	ld hl, wShadowOAM
 	xor a
 	ldh [hOAMTile], a ; initial tile number
@@ -6640,8 +6646,6 @@ LoadPlayerBackPic:
 	ld e, a
 	dec b
 	jr nz, .loop
-	ld de, vBackPic
-	call InterlaceMergeSpriteBuffers
 	ld a, $0
 	call SwitchSRAMBankAndLatchClockData
 	ld hl, vSprites
