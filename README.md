@@ -56,6 +56,12 @@ Yellow Legacy aims to give each Pokémon a special niche. Balance changes were m
 While Yellow Legacy is not designed as a “Kaizo” project, Pokémon trainer fights (especially bosses) throughout the game have been made more difficult. Difficulty is used as a tool to make the game as engaging as possible to the most amount of players. It will not be difficult for the sake of being difficult, but rather, to provide you with a challenge that gives reaching the title of Champion a feeling of genuine earned satisfaction. Major trainers will have Pokémon and attacks designed to counter players attempting to easily sweep through the fight with a single super-effective Pokémon. However, players will also have more opportunities to create unique teams of stellar Pokémon to tackle each major fight. Pokémon availability has also been altered throughout the world to provide appropriately-powerful Pokémon based on your progression through the game. Finally, all 151 Pokémon will be obtainable in a single playthrough, and a small amount of post-game content has been added as well.
 
 
+## Wild catch odds
+
+Each ordinary throw uses the lowest chance from Yellow Legacy, Pokémon Yellow and Pokémon Crystal for that species, ball, HP and status. A healthy Pidgey at 20/20 HP has a 33.59% chance with a Poké Ball. At 10/20 HP the chance is 66.80%, and at 1/20 HP it is 96.48%. Putting that 1 HP Pidgey to sleep guarantees the catch. Master Balls and scripted encounters keep their original rules. [Related upstream issue](https://github.com/cRz-Shadows/Pokemon_Yellow_Legacy/issues/48)
+
+Safari bait and rocks apply to both sets of species rates, using Crystal’s programmed Safari Ball multiplier. At 342 or 683 maximum HP, Crystal’s capture routine divides by zero. The game uses the lower defined Gen I chance for those two cases. [Crystal capture routine](https://github.com/pret/pokecrystal/blob/96e5274b540c3b7f82be6622c18b6c419ea81f72/engine/items/item_effects.asm#L271-L381)
+
 ## Download and Play
 
 * ### **You should use RGBDS version 0.6.1.**

@@ -34,6 +34,10 @@ INCLUDE "engine/menus/players_pc.asm"
 INCLUDE "engine/pokemon/remove_mon.asm"
 INCLUDE "engine/events/display_pokedex.asm"
 
+ResetSafariCatchRates:
+	ld [wEnemyMonActualCatchRate], a
+	farjp InitCrystalSafariRate
+
 
 SECTION "bank3", ROMX
 
@@ -497,3 +501,5 @@ MoveAnimationTiles2:
 
 MoveAnimationTiles1:
 	INCBIN "gfx/battle/move_anim_1.2bpp"
+
+INCLUDE "engine/items/catch_chance.asm"

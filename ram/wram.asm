@@ -641,8 +641,7 @@ wTotalPayDayMoney:: ds 3
 
 wSafariEscapeFactor:: db
 wSafariBaitFactor:: db
-
-	ds 1
+wSafariCrystalCatchRate:: db
 
 wTransformedEnemyMonOriginalDVs:: dw
 

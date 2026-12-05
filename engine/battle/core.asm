@@ -6487,6 +6487,9 @@ LoadEnemyMonData:
 	ld hl, wMonHCatchRate
 	ld a, [hli]
 	ld [de], a
+	push hl
+	farcall InitCrystalSafariRate
+	pop hl
 	inc de
 	ld a, [hl]     ; base exp
 	ld [de], a

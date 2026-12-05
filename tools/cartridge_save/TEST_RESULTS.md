@@ -1,5 +1,9 @@
 # Save verification
 
+## Wild catch odds, December 5, 2026
+
+The clean build and the BPS applied to Yellow Legacy v1.0.10 both produced portable ROM `d5307c27c2f6a5ed0a16e506bfe3211c11ba1f7199ec2658820d4d6cdd80537c`. The dedicated red-cart ROM is `edc263da671b75efdadd1b91c2a6df5ef94fcfcfc879326252fc7673b5c248df`. Both passed the SameBoy cartridge simulation, including normal saves, interrupted writes, corrupt records and deletion. The PyBoy field suite also exercised failed throws and caught Pokémon sent to a PC box.
+
 ## Battle animation colors, December 5, 2026
 
 The clean build and the BPS round trip both produced portable ROM `bbcd60bf981d023b5fdeb03a44e4d6fb8777760ae5c1d084a2276e807ee35f6a`. The dedicated red-cart ROM is `faf11e286c6f072acb94dd79fbfe4cccc087e04316f8c6b0911a726ef6e7b739`. Both passed the SameBoy cartridge simulation, including cold load, interrupted writes, corrupt copies, deletion, box changes, trades and Hall of Fame. The installer identified both files in its offline check.
