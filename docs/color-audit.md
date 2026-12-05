@@ -8,6 +8,14 @@ The north side of the Route 6 gate now uses Saffron’s yellow roof. The Vermili
 
 ![Emulator screenshots comparing the previous and fixed ROMs](screenshots/Field_Color_Audit.png)
 
+## Battle moves and captures
+
+In the old build, a Poké Ball could pick up the defending Pokémon’s green when the catch text appeared. The shell now holds the same red, white and outline colors from the throw through the success message. Battle effects use the two original 79-tile sheets with Red Full Color’s tile palette assignments. Shared particles follow the move type, with overrides for effects such as Stun Spore, Toxic and Mist. Moves that shake the screen or blink a battler keep those effects.
+
+The PyBoy regression ran all 165 move animation scripts on both turns and checked representative effect palettes. It also followed an ordinary Poké Ball through the throw, shakes and success text on CGB and DMG, and checked the final CGB shell pixels. With battle animations switched off, catches of Bulbasaur, Charmander and Gyarados still showed the red-and-white ball.
+
+The comparison shows Lapras facing Bulbasaur in four games. The three Gen I columns show matching animation phases. Crystal has its own choreography. The frames come from PyBoy running the previous portable release, the updated portable release, Red Full Color, and English Pokémon Crystal. The test fixture supplies the party, encounter and moves. All four games run their own animation code. [Still comparison](screenshots/Battle_Animation_Colors.png) · [Animated comparison](screenshots/Battle_Animation_Colors.gif) · [Red Full Color tile-color source](https://github.com/dannye/pokered-gbc/blob/c1a3b6c5a7591472241036d0cf09c3817f841f93/color/sprites.asm)
+
 ## Overworld characters
 
 Viridian’s west Youngster wears blue and the east Youngster wears brown. Both have Red Full Color’s skin tone. The two frames in each row come from the previous and updated portable ROMs in PyBoy. The disposable fixture holds each Youngster facing the camera for comparison.
@@ -64,6 +72,7 @@ Build with RGBDS 0.6.1 and run these commands from the repository root with PyBo
 make yellow_portable
 python3 tools/test_field_colors.py pokeyellow_portable.gbc
 python3 tools/test_battle_balls.py pokeyellow_portable.gbc
+python3 tools/test_battle_effect_colors.py pokeyellow_portable.gbc
 python3 tools/test_field_features.py pokeyellow_portable.gbc
 python3 tools/test_shinies.py pokeyellow_portable.gbc
 ```

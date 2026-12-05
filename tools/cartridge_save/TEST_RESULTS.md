@@ -1,5 +1,9 @@
 # Save verification
 
+## Battle animation colors, December 5, 2026
+
+The clean build and the BPS round trip both produced portable ROM `bbcd60bf981d023b5fdeb03a44e4d6fb8777760ae5c1d084a2276e807ee35f6a`. The dedicated red-cart ROM is `faf11e286c6f072acb94dd79fbfe4cccc087e04316f8c6b0911a726ef6e7b739`. Both passed the SameBoy cartridge simulation, including cold load, interrupted writes, corrupt copies, deletion, box changes, trades and Hall of Fame. The installer identified both files in its offline check.
+
 ## Registered field tools and PC storage, December 5, 2026
 
 The clean RGBDS build and the BPS applied to Yellow Legacy v1.0.10 produced the same portable SHA-256, `dcc0d71c08f06c8754e869e64c75457fe8cfeffe1fad75ccfab13fd298513ab6`. The dedicated red-cart image has SHA-256 `6f307651f2d894cc76e4dd799bba048cd0910cac1a7e4b02e98fce73e1de6e8c`.

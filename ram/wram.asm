@@ -684,7 +684,10 @@ wEnemyNumHits:: ; db
 ; the amount of damage accumulated by the enemy while biding
 wEnemyBideAccumulatedDamage:: dw
 
-	ds 8
+; Logical colors resident in the four spare battle OBJ palettes.
+wBattleEffectColors:: ds 4
+wBattleEffectTileset:: db
+	ds 3
 wMiscBattleDataEnd::
 NEXTU
 	ds 2

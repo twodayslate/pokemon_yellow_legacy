@@ -59,6 +59,7 @@ DrawFrameBlock:
 	ld a, [hli]
 	add $31 ; base tile ID for battle animations
 	ld [de], a ; store tile ID
+	call SetBattleEffectTileColor
 	inc de
 	ld a, [hli]
 	ld b, a
@@ -93,6 +94,7 @@ DrawFrameBlock:
 	ld a, [hli]
 	add $31 ; base tile ID for battle animations
 	ld [de], a ; store tile ID
+	call SetBattleEffectTileColor
 	inc de
 ; toggle horizontal and vertical flip
 	ld a, [hli] ; flags
@@ -136,6 +138,7 @@ DrawFrameBlock:
 	ld a, [hli]
 	add $31 ; base tile ID for battle animations
 	ld [de], a ; store tile ID
+	call SetBattleEffectTileColor
 	inc de
 	ld a, [hli]
 	bit 5, a ; is horizontal flip enabled?
@@ -373,6 +376,7 @@ GetSubanimationTransform2:
 
 ; loads tile patterns for battle animations
 LoadMoveAnimationTiles:
+	call ResetBattleEffectColors
 	ld a, [wWhichBattleAnimTileset]
 	add a
 	add a
@@ -404,12 +408,7 @@ MoveAnimationTilesPointers:
 	anim_tileset 79, MoveAnimationTiles1
 	anim_tileset 64, MoveAnimationTiles2
 
-MoveAnimationTiles0:
-MoveAnimationTiles2:
-	INCBIN "gfx/battle/move_anim_0.2bpp"
-
-MoveAnimationTiles1:
-	INCBIN "gfx/battle/move_anim_1.2bpp"
+INCLUDE "engine/battle/effect_colors.asm"
 
 SlotMachineTiles2:
 	INCBIN "gfx/slots/slots_2.2bpp"
@@ -1181,33 +1180,23 @@ AnimationWaterDropletsEverywhere:
 	ret
 
 _AnimationWaterDroplets:
+	; All droplets in the sheet use the same tile and palette.
+	xor a
+	ld [wdef5], a
+	ld a, [wDropletTile]
+	call SetBattleEffectTileColor
 	ld hl, wShadowOAM
 .loop
-	ld a, $1
-	ld [wdef5], a
 	ld a, [wBaseCoordY]
-	ld [hli], a ; Y
-	cp 40
-	jr c, .asm_792d7
-	ld a, [wdef5]
-	inc a
-	ld [wdef5], a
-.asm_792d7
+	ld [hli], a
 	ld a, [wBaseCoordX]
 	add 27
 	ld [wBaseCoordX], a
-	ld [hli], a ; X
-	cp 88
-	jr c, .asm_792ee
-	ld a, [wdef5]
-	add $2
-	and $3
-	ld [wdef5], a
-.asm_792ee
+	ld [hli], a
 	ld a, [wDropletTile]
-	ld [hli], a ; tile
+	ld [hli], a
 	ld a, [wdef5]
-	ld [hli], a ; attribute
+	ld [hli], a
 	ld a, [wBaseCoordX]
 	cp 144
 	jr c, .loop
@@ -1372,6 +1361,7 @@ BattleAnimWriteOAMEntry:
 .asm_793e8
 	ld a, d
 	ld [hli], a
+	call SetBattleEffectTileColor
 	ld a, [wdef5]
 	ld [hli], a
 	ret
@@ -1412,11 +1402,9 @@ AdjustOAMBlockYPos2:
 	ld a, [hl]
 	add b
 	cp 112
-	jr c, .skipSettingPreviousEntrysAttribute
-	dec hl
-	ld a, 160 ; bug, sets previous OAM entry's attribute
-	ld [hli], a
-.skipSettingPreviousEntrysAttribute
+	jr c, .storeY
+	ld a, 160 ; hide this sprite without changing the preceding tile
+.storeY
 	ld [hl], a
 	add hl, de
 	dec c
@@ -1577,8 +1565,6 @@ AnimationSpiralBallsInward:
 	ld a, [hl]
 	cp $ff
 	jr z, .done
-	ld a, $2
-	ld [wdef5], a
 	ld a, [wSpiralBallsBaseY]
 	add [hl]
 	ld [de], a ; Y
@@ -1587,20 +1573,9 @@ AnimationSpiralBallsInward:
 	ld a, [wSpiralBallsBaseX]
 	add [hl]
 	ld [de], a ; X
-	cp 88
-	jr c, .asm_79524
-	ld a, $3
-	ld [wdef5], a
-.asm_79524
 	inc hl
 	inc de
 	inc de
-	ld a, [de]
-	and $f0
-	ld b, a
-	ld a, [wdef5]
-	or b
-	ld [de], a
 	inc de
 	dec c
 	jr nz, .innerLoop
@@ -2529,8 +2504,6 @@ FallingObjects_UpdateOAMEntry:
 ; movement byte.
 	ld hl, wShadowOAM
 	add hl, de
-	ld a, $1
-	ld [wdef5], a
 	ld a, [hl]
 	inc a
 	inc a
@@ -2539,12 +2512,6 @@ FallingObjects_UpdateOAMEntry:
 	ld a, 160 ; if Y >= 112, put it off-screen
 .next
 	ld [hli], a ; Y
-	cp 40
-	jr c, .asm_79e51
-	ld a, [wdef5]
-	inc a
-	ld [wdef5], a
-.asm_79e51
 	ld a, [wFallingObjectMovementByte]
 	ld b, a
 	ld de, FallingObjects_DeltaXs
@@ -2561,13 +2528,6 @@ FallingObjects_UpdateOAMEntry:
 	ld a, [de]
 	add [hl]
 	ld [hli], a ; X
-	cp 88
-	jr c, .asm_79e75
-	ld a, [wdef5]
-	add $2
-	and $3
-	ld [wdef5], a
-.asm_79e75
 	inc hl
 	xor a ; no horizontal flip
 	jr .next2
@@ -2577,18 +2537,12 @@ FallingObjects_UpdateOAMEntry:
 	ld a, [hl]
 	sub b
 	ld [hli], a ; X
-	cp 88
-	jr c, .asm_79e5c
-	ld a, [wdef5]
-	add $2
-	and $3
-	ld [wdef5], a
-.asm_79e5c
 	inc hl
 	ld a, (1 << OAM_X_FLIP)
 .next2
 	ld b, a
-	ld a, [wdef5]
+	ld a, [hl]
+	res OAM_X_FLIP, a
 	or b
 	ld [hl], a ; attribute
 	ret

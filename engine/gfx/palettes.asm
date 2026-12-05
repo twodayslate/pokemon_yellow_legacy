@@ -1079,14 +1079,12 @@ TransferBGPPals::
 	ret
 
 LoadPartyBallColors::
-	ld hl, .colors
+	ld hl, BattleEffectBallColors
 	ld de, wGBCPal
 	ld bc, PALETTE_SIZE
 	call CopyData
 	ld a, PARTY_BALL_OBJ_PAL
 	jp TransferCurOBPData
-.colors
-	RGB 31,31,31, 31,31,31, 28,5,5, 3,3,3
 
 TransferCurOBPData:
 	push de
@@ -1286,3 +1284,34 @@ INCLUDE "data/sgb/sgb_palettes.asm"
 INCLUDE "data/sgb/sgb_border.asm"
 
 INCLUDE "engine/gfx/shiny.asm"
+
+; C = logical effect color, E = hardware OBJ slot (4..7).
+LoadBattleEffectColor::
+	ld a, c
+	add a
+	add a
+	add a
+	ld c, a
+	ld b, 0
+	ld hl, BattleEffectPalettes
+	add hl, bc
+	ld a, e
+	push af
+	ld de, wGBCPal
+	ld bc, PALETTE_SIZE
+	call CopyData
+	pop af
+	jp TransferCurOBPData
+
+; Attack sprite palettes from Pokémon Red Full Color (dannye/pokered-gbc).
+BattleEffectPalettes:
+	RGB 31,31,31, 25,25,25, 13,13,13, 0,0,0 ; grey
+	RGB 31,31,31, 8,12,31, 1,4,31, 0,0,0 ; blue
+	RGB 31,31,31, 31,19,10, 31,7,1, 0,0,0 ; red
+	RGB 31,31,31, 20,14,0, 10,6,0, 0,0,0 ; brown
+	RGB 31,31,31, 29,29,5, 19,19,0, 0,0,0 ; yellow
+	RGB 31,31,31, 13,31,7, 2,24,2, 0,0,0 ; green
+	RGB 31,31,31, 0,20,26, 9,22,30, 0,0,0 ; ice
+	RGB 31,31,31, 16,0,20, 12,0,13, 0,0,0 ; purple
+BattleEffectBallColors:
+	RGB 31,31,31, 31,31,31, 28,5,5, 3,3,3 ; capture and party balls

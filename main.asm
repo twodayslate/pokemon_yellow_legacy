@@ -489,3 +489,11 @@ INCLUDE "engine/menus/pokedex_here.asm"
 SECTION "Registered tools and PC storage", ROMX, BANK[$6b]
 INCLUDE "engine/items/registered_tool.asm"
 INCLUDE "engine/pokemon/box_manager.asm"
+
+; Both sheets share a bank for LoadMoveAnimationTiles.
+MoveAnimationTiles0:
+MoveAnimationTiles2:
+	INCBIN "gfx/battle/move_anim_0.2bpp"
+
+MoveAnimationTiles1:
+	INCBIN "gfx/battle/move_anim_1.2bpp"
