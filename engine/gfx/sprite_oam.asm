@@ -74,25 +74,15 @@ PrepareOAMData::
 	; Image indices $10-$1f still draw the reserved follower tile sheet.
 	ld a, [wSavedSpriteImageIndex]
 	and $f0
+	jr z, .combineColor ; player art always uses slot zero, even during a swap
 	cp $10
-	jr nz, .pictureColor
-	ld a, [wFollowerPaletteSlot]
-	and a
-	jr nz, .combineColor
-	ld a, 6
-	jr .combineColor
-.pictureColor
+	ld a, FIELD_FOLLOWER_SLOT
+	jr z, .combineColor
 	ldh a, [hSpriteOffset2]
+	add LOW(wSpritePlayerStateData2FieldSlot)
 	ld e, a
-	ld d, HIGH(wSpriteStateData1)
+	ld d, HIGH(wSpriteStateData2)
 	ld a, [de]
-	push hl
-	ld e, a
-	ld d, 0
-	ld hl, FieldSpritePalettes
-	add hl, de
-	ld a, [hl]
-	pop hl
 .combineColor
 	or b
 	jr .cachePriority
@@ -274,190 +264,262 @@ _IsTilePassable::
 
 INCLUDE "data/tilesets/collision_tile_ids.asm"
 
-; Allocate one of the CGB's eight OBJ palettes to the follower. Include
-; hidden NPCs so revealing a scripted sprite cannot change its colors.
-SelectFollowerPaletteSlot::
-	ld b, 1 ; slot zero is used by the player and field effects
-	ld c, 14
+BuildFieldSpritePalettes::
+	; Keep the player's red and the follower's species palette in fixed slots.
+	; Claim the clothing colors used on this map before placing its Pokémon and
+	; props in the remaining slots. Include hidden objects for later scripts.
+	ld hl, wSprite01StateData2FieldPaletteID
+	ld de, SPRITESTATEDATA2_LENGTH
+	xor a
+	ld [hl], a
+	add hl, de
+	dec a
+	ld b, FIELD_FOLLOWER_SLOT - 1
+.clear
+	ld [hl], a
+	add hl, de
+	dec b
+	jr nz, .clear
+	ld [hl], FIELD_MON_YELLOW
 	ld de, wSprite01StateData1PictureID
+	ld c, 1
 .scan
 	ld a, [de]
 	and a
-	jr z, .next
+	jr z, .cache
 	ld hl, FieldSpritePalettes
 	add l
 	ld l, a
-	jr nc, .picture
+	jr nc, .lookup
 	inc h
-.picture
+.lookup
 	ld a, [hl]
-	ld hl, .masks
-	add l
-	ld l, a
-	jr nc, .mask
-	inc h
-.mask
-	ld a, [hl]
-	or b
+	cp FIELD_VARY
+	call z, .clothing
+	cp FIELD_MON_RED
+	jr nc, .cache
 	ld b, a
-.next
+	swap a
+	add LOW(wSprite01StateData2FieldPaletteID)
+	ld l, a
+	ld h, HIGH(wSpriteStateData2)
+	ld [hl], b
+	ld a, b
+.cache
+	ld b, a
+	ld a, e
+	add LOW(wSpritePlayerStateData2FieldSlot)
+	ld l, a
+	ld h, HIGH(wSpriteStateData2)
+	ld [hl], b
 	ld a, e
 	add $10
 	ld e, a
-	dec c
+	inc c
+	ld a, c
+	cp NUM_SPRITESTATEDATA_STRUCTS - 1
 	jr nz, .scan
-	ld c, 8
+
+	ld de, wSprite01StateData2FieldSlot
+	ld b, NUM_SPRITESTATEDATA_STRUCTS - 2
+.assign
+	ld a, [de]
+	cp FIELD_MON_RED
+	jr c, .next
+	ld c, a
+	ld hl, wSprite07StateData2FieldPaletteID
+	ld a, FIELD_FOLLOWER_SLOT - 1
 .find
-	dec c
-	rlc b
-	jr nc, .use
-	ld a, c
-	and a
+	; Search from the top. Earlier allocations fill every free slot we pass,
+	; so the first empty entry is safe to take when no match preceded it.
+	push af
+	ld a, [hl]
+	cp c
+	jr z, .found
+	cp $ff
+	jr z, .occupy
+	ld a, l
+	sub SPRITESTATEDATA2_LENGTH
+	ld l, a
+	pop af
+	dec a
 	jr nz, .find
-.use
-	ld hl, wFollowerPaletteSlot
-	ld a, c
-	cp [hl]
-	ret z
-	; On a visible map connection OAM can immediately use the new slot.
-	; Give it the follower's colors before publishing its number.
-	ldh a, [hFieldOBJColorsActive]
-	and a
-	jr z, .setSlot
-	push bc
-	farcall PrimeFollowerPalette
-	pop bc
-.setSlot
-	ld a, c
-	ld hl, wFollowerPaletteSlot
-	ld [hl], a
+	; Slot zero is the player. The map budget test covers all shipped maps.
+	jr .store
+.occupy
+	ld [hl], c
+.found
+	pop af
+.store
+	ld [de], a
+.next
+	ld a, e
+	add SPRITESTATEDATA2_LENGTH
+	ld e, a
+	dec b
+	jr nz, .assign
+	ld a, FIELD_FOLLOWER_SLOT
+	ld [wFollowerPaletteSlot], a
 	ldh a, [rOBP0]
 	cpl
 	ld [wLastOBP0], a
 	ret
-.masks
-	db 1, 2, 4, 8, 16, 32, 64, 128
+
+.clothing
+	; Red Full Color uses the object's map index modulo four, except at Bill's.
+	ld a, [wCurMap]
+	cp BILLS_HOUSE
+	ld a, FIELD_CLOTHES_BROWN
+	ret z
+	; These returning NPCs have different indices in Yellow's object lists.
+	ld a, [wCurMap]
+	cp OAKS_LAB
+	jr nz, .forest
+	ld a, c
+	cp OAKSLAB_GIRL
+	ld a, FIELD_CLOTHES_BLUE
+	ret z
+.forest
+	ld a, [wCurMap]
+	cp VIRIDIAN_FOREST
+	jr nz, .viridian
+	ld a, c
+	cp VIRIDIANFOREST_YOUNGSTER6
+	ld a, FIELD_CLOTHES_RED
+	ret z
+.viridian
+	ld a, [wCurMap]
+	cp VIRIDIAN_CITY
+	jr nz, .byIndex
+	ld a, c
+	cp VIRIDIANCITY_OLD_MAN2
+	ld a, FIELD_CLOTHES_BROWN
+	ret z
+.byIndex
+	ld a, c
+	and 3
+	ret
 
 FieldSpritePalettes:
 	table_width 1, FieldSpritePalettes
-	db 3 ; NONE
-	db 0 ; RED
-	db 1 ; BLUE
-	db 5 ; OAK
-	db 2 ; YOUNGSTER
-	db 3 ; MONSTER
-	db 0 ; COOLTRAINER_F
-	db 1 ; COOLTRAINER_M
-	db 7 ; LITTLE_GIRL
-	db 3 ; BIRD
-	db 3 ; MIDDLE_AGED_MAN
-	db 3 ; GAMBLER
-	db 3 ; SUPER_NERD
-	db 0 ; GIRL
-	db 3 ; HIKER
-	db 0 ; BEAUTY
-	db 5 ; GENTLEMAN
-	db 7 ; DAISY
-	db 1 ; BIKER
-	db 1 ; SAILOR
-	db 5 ; COOK
-	db 3 ; BIKE_SHOP_CLERK
-	db 3 ; MR_FUJI
-	db 3 ; GIOVANNI
-	db 0 ; ROCKET
-	db 4 ; CHANNELER
-	db 3 ; WAITER
-	db 3 ; SILPH_WORKER_F
-	db 3 ; MIDDLE_AGED_WOMAN
-	db 3 ; BRUNETTE_GIRL
-	db 0 ; LANCE
-	db 3 ; UNUSED_RED_1
-	db 5 ; SCIENTIST
-	db 3 ; ROCKER
-	db 1 ; SWIMMER
-	db 2 ; SAFARI_ZONE_WORKER
-	db 3 ; GYM_GUIDE
-	db 3 ; GRAMPS
-	db 3 ; CLERK
-	db 3 ; FISHING_GURU
-	db 5 ; GRANNY
-	db 0 ; NURSE
-	db 3 ; LINK_RECEPTIONIST
-	db 5 ; SILPH_PRESIDENT
-	db 3 ; SILPH_WORKER_M
-	db 5 ; WARDEN
-	db 3 ; CAPTAIN
-	db 1 ; FISHER
-	db 4 ; KOGA
-	db 1 ; GUARD
-	db 3 ; UNUSED_RED_2
-	db 7 ; MOM
-	db 5 ; BALDING_GUY
-	db 3 ; LITTLE_BOY
-	db 3 ; UNUSED_RED_3
-	db 3 ; GAMEBOY_KID
-	db 7 ; FAIRY
-	db 4 ; AGATHA
-	db 3 ; BRUNO
-	db 3 ; LORELEI
-	db 5 ; SEEL
-	db 6 ; PIKACHU
-	db 1 ; OFFICER_JENNY
-	db 6 ; SANDSHREW
-	db 2 ; ODDISH
-	db 2 ; BULBASAUR
-	db 7 ; JIGGLYPUFF
-	db 7 ; CLEFAIRY
-	db 7 ; CHANSEY
-	db 0 ; JESSIE
-	db 1 ; JAMES
-	db 3 ; BROCK
-	db 3 ; MISTY
-	db 2 ; SURGE
-	db 2 ; ERIKA
-	db 4 ; SABRINA
-	db 3 ; BLAINE
-	db 4 ; JANINE
-	db 1 ; ARTICUNO
-	db 0 ; MOLTRES
-	db 6 ; ZAPDOS
-	db 3 ; MRMIME
-	db 4 ; MEWTWO
-	db 7 ; MEW
-	db 1 ; KRIS
-	db 3 ; KABUTO
-	db 1 ; LAPRAS
-	db 1 ; POLIWRATH
-	db 6 ; MEOWTH
-	db 3 ; CUBONE
-	db 6 ; PSYDUCK
-	db 4 ; NIDORANM
-	db 4 ; NIDORINO
-	db 4 ; NIDORANF
-	db 5 ; MACHOP
-	db 5 ; MACHOKE
-	db 3 ; PIDGEY
-	db 3 ; PIDGEOT
-	db 3 ; SPEAROW
-	db 3 ; FEAROW
-	db 5 ; SEEL2
-	db 3 ; KANGASKHAN
-	db 7 ; SLOWPOKE
-	db 3 ; DODUO
-	db 1 ; VAPOREON
-	db 0 ; POKE_BALL
-	db 3 ; FOSSIL
-	db 5 ; BOULDER
-	db 5 ; PAPER
-	db 3 ; POKEDEX
-	db 5 ; CLIPBOARD
-	db 5 ; SNORLAX
-	db 3 ; UNUSED_OLD_AMBER
-	db 3 ; OLD_AMBER
-	db 3 ; UNUSED_GAMBLER_ASLEEP_1
-	db 3 ; UNUSED_GAMBLER_ASLEEP_2
-	db 3 ; GAMBLER_ASLEEP
-	db 6 ; JOLTEON
-	db 0 ; FLAREON
-	db 7 ; WIGGLYTUFF
+	db FIELD_MON_BROWN ; NONE
+	db FIELD_CLOTHES_RED ; RED
+	db FIELD_CLOTHES_BLUE ; BLUE
+	db FIELD_CLOTHES_BROWN ; OAK
+	db FIELD_VARY ; YOUNGSTER
+	db FIELD_MON_BROWN ; MONSTER
+	db FIELD_VARY ; COOLTRAINER_F
+	db FIELD_VARY ; COOLTRAINER_M
+	db FIELD_VARY ; LITTLE_GIRL
+	db FIELD_MON_BROWN ; BIRD
+	db FIELD_VARY ; MIDDLE_AGED_MAN
+	db FIELD_VARY ; GAMBLER
+	db FIELD_VARY ; SUPER_NERD
+	db FIELD_VARY ; GIRL
+	db FIELD_VARY ; HIKER
+	db FIELD_VARY ; BEAUTY
+	db FIELD_CLOTHES_BLUE ; GENTLEMAN
+	db FIELD_CLOTHES_BLUE ; DAISY
+	db FIELD_VARY ; BIKER
+	db FIELD_VARY ; SAILOR
+	db FIELD_VARY ; COOK
+	db FIELD_VARY ; BIKE_SHOP_CLERK
+	db FIELD_CLOTHES_GREEN ; MR_FUJI
+	db FIELD_CLOTHES_BLUE ; GIOVANNI
+	db FIELD_CLOTHES_BROWN ; ROCKET
+	db FIELD_VARY ; CHANNELER
+	db FIELD_VARY ; WAITER
+	db FIELD_VARY ; SILPH_WORKER_F
+	db FIELD_VARY ; MIDDLE_AGED_WOMAN
+	db FIELD_VARY ; BRUNETTE_GIRL
+	db FIELD_CLOTHES_RED ; LANCE
+	db FIELD_CLOTHES_RED ; UNUSED_RED_1
+	db FIELD_CLOTHES_BROWN ; SCIENTIST
+	db FIELD_VARY ; ROCKER
+	db FIELD_VARY ; SWIMMER
+	db FIELD_VARY ; SAFARI_ZONE_WORKER
+	db FIELD_VARY ; GYM_GUIDE
+	db FIELD_VARY ; GRAMPS
+	db FIELD_VARY ; CLERK
+	db FIELD_VARY ; FISHING_GURU
+	db FIELD_VARY ; GRANNY
+	db FIELD_CLOTHES_RED ; NURSE
+	db FIELD_CLOTHES_GREEN ; LINK_RECEPTIONIST
+	db FIELD_CLOTHES_PURPLE ; SILPH_PRESIDENT
+	db FIELD_VARY ; SILPH_WORKER_M
+	db FIELD_VARY ; WARDEN
+	db FIELD_VARY ; CAPTAIN
+	db FIELD_VARY ; FISHER
+	db FIELD_VARY ; KOGA
+	db FIELD_CLOTHES_BLUE ; GUARD
+	db FIELD_CLOTHES_RED ; UNUSED_RED_2
+	db FIELD_CLOTHES_RED ; MOM
+	db FIELD_VARY ; BALDING_GUY
+	db FIELD_VARY ; LITTLE_BOY
+	db FIELD_CLOTHES_RED ; UNUSED_RED_3
+	db FIELD_VARY ; GAMEBOY_KID
+	db FIELD_MON_PINK ; FAIRY
+	db FIELD_CLOTHES_BLUE ; AGATHA
+	db FIELD_CLOTHES_BROWN ; BRUNO
+	db FIELD_CLOTHES_RED ; LORELEI
+	db FIELD_MON_GREY ; SEEL
+	db FIELD_MON_YELLOW ; PIKACHU
+	db FIELD_CLOTHES_BLUE ; OFFICER_JENNY
+	db FIELD_MON_YELLOW ; SANDSHREW
+	db FIELD_MON_GREEN ; ODDISH
+	db FIELD_MON_GREEN ; BULBASAUR
+	db FIELD_MON_PINK ; JIGGLYPUFF
+	db FIELD_MON_PINK ; CLEFAIRY
+	db FIELD_MON_PINK ; CHANSEY
+	db FIELD_CLOTHES_RED ; JESSIE
+	db FIELD_CLOTHES_BLUE ; JAMES
+	db FIELD_VARY ; BROCK
+	db FIELD_VARY ; MISTY
+	db FIELD_VARY ; SURGE
+	db FIELD_VARY ; ERIKA
+	db FIELD_VARY ; SABRINA
+	db FIELD_VARY ; BLAINE
+	db FIELD_CLOTHES_PURPLE ; JANINE
+	db FIELD_MON_BLUE ; ARTICUNO
+	db FIELD_MON_RED ; MOLTRES
+	db FIELD_MON_YELLOW ; ZAPDOS
+	db FIELD_MON_BROWN ; MRMIME
+	db FIELD_MON_PURPLE ; MEWTWO
+	db FIELD_MON_PINK ; MEW
+	db FIELD_CLOTHES_BLUE ; KRIS
+	db FIELD_MON_BROWN ; KABUTO
+	db FIELD_MON_BLUE ; LAPRAS
+	db FIELD_MON_BLUE ; POLIWRATH
+	db FIELD_MON_YELLOW ; MEOWTH
+	db FIELD_MON_BROWN ; CUBONE
+	db FIELD_MON_YELLOW ; PSYDUCK
+	db FIELD_MON_PURPLE ; NIDORANM
+	db FIELD_MON_PURPLE ; NIDORINO
+	db FIELD_MON_PURPLE ; NIDORANF
+	db FIELD_MON_GREY ; MACHOP
+	db FIELD_MON_GREY ; MACHOKE
+	db FIELD_MON_BROWN ; PIDGEY
+	db FIELD_MON_BROWN ; PIDGEOT
+	db FIELD_MON_BROWN ; SPEAROW
+	db FIELD_MON_BROWN ; FEAROW
+	db FIELD_MON_GREY ; SEEL2
+	db FIELD_MON_BROWN ; KANGASKHAN
+	db FIELD_MON_PINK ; SLOWPOKE
+	db FIELD_MON_BROWN ; DODUO
+	db FIELD_MON_BLUE ; VAPOREON
+	db FIELD_CLOTHES_RED ; POKE_BALL
+	db FIELD_MON_BROWN ; FOSSIL
+	db FIELD_MON_GREY ; BOULDER
+	db FIELD_MON_GREY ; PAPER
+	db FIELD_MON_BROWN ; POKEDEX
+	db FIELD_MON_GREY ; CLIPBOARD
+	db FIELD_MON_GREY ; SNORLAX
+	db FIELD_MON_BROWN ; UNUSED_OLD_AMBER
+	db FIELD_MON_BROWN ; OLD_AMBER
+	db FIELD_CLOTHES_BROWN ; UNUSED_GAMBLER_ASLEEP_1
+	db FIELD_CLOTHES_BROWN ; UNUSED_GAMBLER_ASLEEP_2
+	db FIELD_CLOTHES_BROWN ; GAMBLER_ASLEEP
+	db FIELD_MON_YELLOW ; JOLTEON
+	db FIELD_MON_RED ; FLAREON
+	db FIELD_MON_PINK ; WIGGLYTUFF
 	assert_table_length NUM_SPRITES + 1

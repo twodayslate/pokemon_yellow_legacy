@@ -89,7 +89,9 @@ MACRO spritestatedata2
 \1GrassPriority::        db
 \1MovementDelay::        db
 \1OrigFacingDirection::  db
-	ds 3
+\1FieldSlot::            db
+\1FieldPaletteID::       db ; records 1-8 hold the map's eight hardware colors
+	ds 1
 \1PictureID::            db
 \1ImageBaseOffset::      db
 	ds 1

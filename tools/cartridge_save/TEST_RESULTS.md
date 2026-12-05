@@ -1,5 +1,9 @@
 # Save verification
 
+## Overworld character colors, December 5, 2026
+
+A clean build and the BPS round trip from Yellow Legacy v1.0.10 both produced portable SHA-256 `2cd8a1da6046298f13ee91a07acc6cc9d14a80dc3e97e66f2804e9e0544cd073`. The dedicated red-cart SHA-256 is `74516ff7be586840d2838aabf961db96e9152d76b8bdb51b08b1ce73c3164ed4`. Both images passed the SameBoy save and flash-journal tests, including interrupted writes, corruption, intentional deletion, trade saves and Hall of Fame saves. [Overworld character checks and comparison images](../../docs/color-audit.md#overworld-characters)
+
 ## Battle party indicators, December 5, 2026
 
 A clean RGBDS build and the release BPS applied to Yellow Legacy v1.0.10 both produced portable SHA-256 `cf6e46324bc18b0602fbcaea9cea8b97c09cf8596e3a0c11e182691af656a9fa`. The dedicated red-cart SHA-256 is `8db1cd30e0ae9567d7cf62a76fb053af816f93f2101fc2d594364966cd6fe064`. Both passed the SameBoy cartridge simulation, including cold save and reload, power cuts, corrupt-copy recovery, trade saves and Hall of Fame saves. [Battle color checks and screenshots](../../docs/color-audit.md#party-poké-balls-in-battle)

@@ -11,6 +11,24 @@ DEF OAM_X_FLIP    EQU 5
 DEF OAM_Y_FLIP    EQU 6
 DEF OAM_PRIORITY  EQU 7 ; 0: OBJ above BG, 1: OBJ behind BG (colors 1-3)
 
+; FieldSpriteColors indices. Red Full Color supplies the five clothing palettes.
+	const_def
+	const FIELD_CLOTHES_RED
+	const FIELD_CLOTHES_BLUE
+	const FIELD_CLOTHES_GREEN
+	const FIELD_CLOTHES_BROWN
+	const FIELD_CLOTHES_PURPLE
+	const FIELD_MON_RED
+	const FIELD_MON_BLUE
+	const FIELD_MON_GREEN
+	const FIELD_MON_BROWN
+	const FIELD_MON_PURPLE
+	const FIELD_MON_GREY
+	const FIELD_MON_YELLOW
+	const FIELD_MON_PINK
+DEF FIELD_VARY EQU $ff ; choose clothing by the object's one-based map index
+DEF FIELD_FOLLOWER_SLOT EQU 7
+
 ; OAM attribute masks
 DEF OAM_HIGH_PALS EQU 1 << 2            ; palettes %100-%111 are OBP1
 DEF OAM_OBP1      EQU 1 << OAM_OBP_NUM  ; OBJ palette 1

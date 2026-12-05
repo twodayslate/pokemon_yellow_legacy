@@ -8,6 +8,16 @@ The north side of the Route 6 gate now uses Saffron’s yellow roof. The Vermili
 
 ![Emulator screenshots comparing the previous and fixed ROMs](screenshots/Field_Color_Audit.png)
 
+## Overworld characters
+
+Viridian’s west Youngster wears blue and the east Youngster wears brown. Both have Red Full Color’s skin tone. The two frames in each row come from the previous and updated portable ROMs in PyBoy. The disposable fixture holds each Youngster facing the camera for comparison.
+
+![Both Viridian Youngsters in the previous and updated ROMs](screenshots/Viridian_Youngsters_Before_After.png)
+
+The gallery uses the standing tiles and palettes from each compiled ROM. It covers all 70 human sprite entries, including five unused entries. Characters with multiple outfits show the colors worn at their different map placements. Jessie wears red, James and Officer Jenny wear blue, Janine wears purple, and Kris wears blue. These Yellow and Legacy characters use the reference clothing colors. Legacy’s custom Gym Leader drawings use their counterparts’ outfit assignments. [All overworld characters before and after](screenshots/All_Overworld_Characters_Before_After.png)
+
+PyBoy loaded all 227 named maps in each build and checked the hardware colors for 752 human placements and 221 map Pokémon and props. For 705 human placements, the test also compared the returning NPC directly with the corresponding Red object. It checked the player’s palette on every map, the special assignment at Bill’s house, the darkened palettes in Rock Tunnel, and all eight occupied slots in Fuchsia City. A separate 520-frame check for each Viridian Youngster sampled standing and walking tiles in OAM. The regular and shiny healing, map-crossing and party tests also passed. [Red Full Color sprite assignments](https://github.com/dannye/pokered-gbc/blob/c1a3b6c5a7591472241036d0cf09c3817f841f93/color/sprites.asm)
+
 ## Pikachu at the Pokémon Center
 
 In Viridian City, the starter Pikachu turned green for 68 frames while jumping onto the counter. The trainer turned yellow at the same time. The healing script swaps their sprite records to animate the jump. The renderer now identifies the follower by the tiles it draws, so both characters keep their colors throughout the swap.
@@ -48,8 +58,9 @@ python3 tools/test_field_features.py pokeyellow_portable.gbc
 python3 tools/test_shinies.py pokeyellow_portable.gbc
 ```
 
-The classic-title comparison additionally requires the built Red and Blue Full Color ROMs and their matching symbol files in the reference checkout.
+The character and classic-title comparisons additionally require the built Red and Blue Full Color ROMs and their matching symbol files in the reference checkout.
 
 ```sh
+python3 tools/test_overworld_characters.py pokeyellow_portable.gbc /path/to/full-color-checkout
 python3 tools/compare_title_portraits.py pokeyellow_portable.gbc pokeyellow.sym /path/to/full-color-checkout
 ```

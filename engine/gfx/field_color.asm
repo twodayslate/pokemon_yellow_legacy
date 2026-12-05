@@ -370,51 +370,44 @@ UpdateFieldOBJColors:
 	ld [wLastOBP0], a
 	ld a, $80
 	ldh [rOBPI], a
-	ld hl, FieldSpriteColors
+	ld hl, wSprite01StateData2FieldPaletteID
 	ld c, LOW(rOBPD)
 	ld b, 8
 .loop
-	push bc
+	ld a, [hl]
+	ld de, SPRITESTATEDATA2_LENGTH
+	add hl, de
 	push hl
-	ld a, [wFollowerPaletteSlot]
-	and a
-	jr z, .paletteReady
-	add b ; B counts down from eight as the hardware slot counts up
-	cp 8
-	jr nz, .paletteReady
+	push bc
+	ld e, a
+	ld a, b
+	cp 1 ; the last slot belongs to the walking follower
+	jr nz, .fieldPalette
 	ld a, [wFollowerDex]
 	and a
-	jr z, .paletteReady
+	jr z, .fieldPalette
 	call GetCurrentFollowerColors
-.paletteReady
-	call WriteSpeciesOBJPalette
-	pop hl
-	ld de, 8
+	jr .write
+.fieldPalette
+	ld a, e
+	cp FIELD_MON_PINK + 1
+	jr c, .valid
+	xor a ; unused slot
+.valid
+	add a
+	add a
+	add a
+	ld e, a
+	ld d, 0
+	ld hl, FieldSpriteColors
 	add hl, de
+.write
+	call WriteSpeciesOBJPalette
 	pop bc
+	pop hl
 	dec b
 	jr nz, .loop
 	ret
-
-; C = incoming slot. Keep the old slot intact for sprites still in OAM.
-PrimeFollowerPalette::
-	ldh a, [rLCDC]
-	and rLCDC_ENABLE_MASK
-	ret z
-	ld a, [wFollowerDex]
-	and a
-	ret z
-	ld a, c
-	and a
-	ret z
-	add a
-	add a
-	add a
-	or $80
-	ldh [rOBPI], a
-	call GetCurrentFollowerColors
-	ld c, LOW(rOBPD)
-	jp WriteSpeciesOBJPalette
 
 GetCurrentFollowerColors:
 	ld a, [wFollowerShiny]
@@ -533,6 +526,13 @@ WriteFieldPalette:
 	RGB 0,0,0
 
 FieldSpriteColors:
+	; Red Full Color's daytime, indoor and cave clothing palettes.
+	RGB 27,31,27, 31,19,10, 31,7,1, 0,0,0
+	RGB 27,31,27, 31,19,10, 10,9,31, 0,0,0
+	RGB 27,31,27, 31,19,10, 7,23,3, 0,0,0
+	RGB 27,31,27, 31,19,10, 15,10,3, 0,0,0
+	RGB 27,31,27, 31,19,10, 18,4,18, 0,0,0
+	; Map Pokémon and props retain their own colors.
 	RGB 31,31,31, 31,23,16, 27,6,5, 3,3,4 ; red
 	RGB 31,31,31, 31,23,16, 7,12,26, 3,3,4 ; blue
 	RGB 31,31,31, 24,30,15, 6,19,7, 3,4,3 ; green

@@ -352,7 +352,7 @@ LoadMonPartySpriteGfxWithLCDDisabled::
 	jp EnableLCD
 
 Func_14150:
-	farcall SelectFollowerPaletteSlot
+	farcall BuildFieldSpritePalettes
 	ld a, $1
 	ld [wSpritePlayerStateData2ImageBaseOffset], a ; vram slot for player
 	ld a, $2
