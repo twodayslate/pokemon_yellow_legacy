@@ -94,4 +94,8 @@ ShinyBattlePalettes:
 	INCLUDE "data/cgb/shiny_palettes.asm"
 	assert_table_length NUM_SGB_PALS + 2 * NUM_POKEMON
 	INCLUDE "data/cgb/trainer_palettes.asm"
+SGBPlayerHUDColors:
+	RGB 31,31,30, 06,16,29, 00,21,00, 06,06,06
+	RGB 31,31,30, 06,16,29, 28,23,09, 06,06,06
+	RGB 31,31,30, 06,16,29, 26,09,06, 06,06,06
 	ASSERT @ - SuperPalettes <= $1000 ; PAL_TRN copies 512 palettes

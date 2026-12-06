@@ -1,5 +1,11 @@
 # Save verification
 
+## Battle experience bar, December 6, 2026
+
+A clean RGBDS build and the BPS applied to Yellow Legacy v1.0.10 both produced portable SHA-256 `59634d957bc37a63bd9db4f9cb417c5ffdede6905f44bcdd13dfdb5e07c6fe95`. The dedicated red-cart SHA-256 is `bedcdd98792dede1830444f4e50e637a43b5bf83a66faaa387add60ff02901c0`. Both editions passed the offline SameBoy cartridge tests for save, cold restore, interrupted writes, corrupt records, deletion, PC transfers, trades and Hall of Fame.
+
+PyBoy tested the EXP strip during damage, menu redraw, a move flash and level-up. SameBoy rendered the blue strip at all three HP thresholds in Super Game Boy mode. All checks used emulation or simulation. [Before and after](../../docs/color-audit.md#battle-experience-bar)
+
 ## Battle rules and field fixes, December 5, 2026
 
 The clean RGBDS build and the BPS applied to Yellow Legacy v1.0.10 produced the same portable ROM, SHA-256 `855225b969f3f4fd7ce1c1c3b8ca7e863636901cb5c6cfc26bc5ddcc0b5a4b0a`. The dedicated red-cart ROM has SHA-256 `8fe38d659f15dd450cbbe4ba66c5ad80d0709135ccfe3a2272623db790264271`. PyBoy loaded two previous-release adventures with their original trainers and parties. A simulated cold boot with empty SRAM also restored the complete 32 KiB adventure from a copy of an enrolled cartridge. The SameBoy cartridge simulation passed for both builds, including interrupted writes, corrupt saves, deletion, trades and Hall of Fame induction.

@@ -8,6 +8,14 @@ The north side of the Route 6 gate now uses Saffron’s yellow roof. The Vermili
 
 ![Emulator screenshots comparing the previous and fixed ROMs](screenshots/Field_Color_Audit.png)
 
+## Battle experience bar
+
+The EXP strip stays blue as the player's HP crosses the green, amber and red thresholds. On Game Boy Color, the eight EXP tiles have their own background palette. On Super Game Boy, which has four palettes, the player's HUD uses one shade for experience and another for health. Both bars still participate in screen-wide flashes. The monochrome Game Boy uses the original EXP graphics.
+
+These PyBoy captures show the same level 8 Lapras with the same experience at 30, 12 and 5 HP. Only the 66 filled EXP pixels differ between the two releases at each HP value. The battle regression also follows Super Fang damage, a visit to the party stats screen, BubbleBeam's flash and a level-up. [Emulator test](../tools/test_battle_exp_bar.py)
+
+![Battle HUD before and after at three HP levels](screenshots/Battle_EXP_Bar.png)
+
 ## Scripted field and battle effects
 
 During the S.S. Anne departure, all 212 water tiles in the comparison frame use the dock’s blue palette. Previously, 43 were gray and four were brown. The smoke now uses the reference’s brown accent. Cut uses the green tree palette, Strength dust uses the cave rock colors in Seafoam, and all eight field reactions use a white bubble. These animations borrow an unused sprite palette until their last visible frame. The field tests compare the other seven palettes throughout the animation and check all eight after it ends.

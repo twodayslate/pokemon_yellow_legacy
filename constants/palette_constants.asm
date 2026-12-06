@@ -34,6 +34,9 @@ DEF NUM_ACTIVE_PALS EQU 4
 DEF SET_PAL_PARTY_MENU_HP_BARS EQU $fc
 DEF SET_PAL_DEFAULT EQU $ff
 
+; Native battle background palettes 0..3 follow the SGB layout.
+DEF BATTLE_EXP_BG_PAL EQU 4
+
 ; sgb palettes
 ; SuperPalettes indexes (see data/sgb/sgb_palettes.asm)
 	const_def

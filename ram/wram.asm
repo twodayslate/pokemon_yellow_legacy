@@ -483,7 +483,7 @@ wNPCMovementScriptPointerTableNum:: db
 ; ROM bank of current NPC movement script
 wNPCMovementScriptBank:: db
 
-	ds 2
+wBattleEXPBasePalette:: dw ; zero outside the CGB battle layout
 
 ; This union spans 180 bytes.
 UNION

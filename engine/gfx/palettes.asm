@@ -95,11 +95,20 @@ SetPal_Battle:
 	ld [hl], e
 	inc hl
 	ld [hl], d
-	ld hl, wPalPacket + 1
+	ldh a, [hGBC]
+	and a
+	ld bc, PAL_GREENBAR
+	jr nz, .hpColors
+	; SGB has four palettes. Its player HUD shares one between HP and EXP.
+	ld bc, (SGBPlayerHUDColors - SuperPalettes) / PALETTE_SIZE
+.hpColors
 	ld a, [wPlayerHPBarColor]
-	add PAL_GREENBAR
+	add c
+	ld hl, wPalPacket + 1
 	ld [hli], a
-	inc hl
+	ld a, b
+	adc 0
+	ld [hli], a
 	ld a, [wEnemyHPBarColor]
 	add PAL_GREENBAR
 	ld [hl], a
@@ -852,10 +861,32 @@ SendSGBPackets:
 	ldh a, [hGBC]
 	and a
 	jr z, .notGBC
+	; Only the battle layout assigns tiles to the fifth BG palette.
+	ld bc, 0
+	ld a, d
+	cp HIGH(BlkPacket_Battle)
+	jr nz, .storeEXP
+	ld a, e
+	cp LOW(BlkPacket_Battle)
+	jr nz, .storeEXP
+	ld bc, BattleEXPColors
+	ld a, h
+	cp HIGH(PalPacket_Black)
+	jr nz, .storeEXP
+	ld a, l
+	cp LOW(PalPacket_Black)
+	jr nz, .storeEXP
+	ld bc, GBCBasePalettes + PAL_BLACK * PALETTE_SIZE
+.storeEXP
+	ld a, c
+	ld [wBattleEXPBasePalette], a
+	ld a, b
+	ld [wBattleEXPBasePalette + 1], a
 	push de
 	call InitGBCPalettes
 	pop hl
 	call InitGBCPalettes
+	call UpdateBattleEXPColor
 	ldh a, [rLCDC]
 	and rLCDC_ENABLE_MASK
 	ret z
@@ -1159,7 +1190,54 @@ _UpdateGBCPal_BGP::
 	ENDR
 
 	call TransferBGPPals
-	ret
+	; Fall through so fades and battle flashes also remap the EXP strip.
+UpdateBattleEXPColor:
+	ld hl, wBattleEXPBasePalette
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+	or d
+	ret z
+	xor a ; CONVERT_BGP
+	call DMGPalToGBCPal
+	ld a, BATTLE_EXP_BG_PAL
+	jp TransferCurBGPData
+
+BattleEXPColors:
+	RGB 31,31,31, 19,25,31, 06,16,29, 03,03,03
+
+LoadEXPBarTiles::
+	ld de, EXPBarGraphics
+	ld b, BANK(EXPBarGraphics)
+	ldh a, [hGBC]
+	and a
+	jr nz, .copy
+	ld a, [wOnSGB]
+	and a
+	jr z, .copy
+	ld de, SGBEXPBarGraphics
+	ld b, BANK(SGBEXPBarGraphics)
+.copy
+	ldh a, [rLCDC]
+	bit 7, a
+	jr z, .lcdOff
+	ld hl, vChars1 tile $40
+	ld c, (EXPBarGraphicsEnd - EXPBarGraphics) / $10
+	jp CopyVideoData
+.lcdOff
+	ld h, d
+	ld l, e
+	ld a, b
+	ld de, vChars1 tile $40
+	ld bc, EXPBarGraphicsEnd - EXPBarGraphics
+	jp FarCopyData
+
+; Swap the two bitplanes so the SGB EXP fill uses shade 1 and HP uses shade 2.
+SGBEXPBarGraphics:
+	FOR row, 0, (EXPBarGraphicsEnd - EXPBarGraphics) / 2
+		INCBIN "gfx/font/exp_bar.2bpp", row * 2 + 1, 1
+		INCBIN "gfx/font/exp_bar.2bpp", row * 2, 1
+	ENDR
 
 _UpdateGBCPal_OBP::
 	ldh a, [hFieldOBJColorsActive]
