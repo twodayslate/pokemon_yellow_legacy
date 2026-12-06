@@ -28,6 +28,19 @@ These recordings show the previous Yellow Legacy build, the updated portable ROM
 
 The artwork and motion are adapted from Crystal’s battle animation sheets and move scripts. Yellow supplies the sounds, damage calculation and hit response. [Crystal graphics](https://github.com/pret/pokecrystal/tree/master/gfx/battle_anims) · [Crystal move scripts](https://github.com/pret/pokecrystal/blob/master/data/moves/animations.asm) · [Gameplay regression](../tools/test_crystal_moves.py)
 
+## More Crystal move previews
+
+These emulator recordings compare the current portable build on the left with Pokémon Crystal on the right. The Crystal column previews the proposed animation. Each pair uses the same attacking species, move, and target species and level. Both columns run at game speed, and the shorter recording holds its final frame.
+
+| Move | Comparison |
+| --- | --- |
+| Thunderbolt | [Pikachu using Thunderbolt](screenshots/Crystal_Move_Previews/Thunderbolt.gif) |
+| Ice Beam | [Lapras using Ice Beam](screenshots/Crystal_Move_Previews/Ice_Beam.gif) |
+| Flamethrower | [Charizard using Flamethrower](screenshots/Crystal_Move_Previews/Flamethrower.gif) |
+| Hyper Beam | [Dragonite using Hyper Beam](screenshots/Crystal_Move_Previews/Hyper_Beam.gif) |
+
+Thunderbolt and Ice Beam share much of their artwork between the two games. Flamethrower and Hyper Beam show the larger differences in motion. The current portable recording uses SHA-256 `61dccded9f032657398490d402b5fb0e50780dee1f017ecb18f473bdedf8d400`. The reference is English Pokémon Crystal v1.0 with SHA-1 `f4cd194bdee0d04ca4eac29e09b8e4e9d818c133`.
+
 ## Battle experience bar
 
 The EXP strip stays blue as the player's HP crosses the green, amber and red thresholds. On Game Boy Color, the eight EXP tiles have their own background palette. On Super Game Boy, which has four palettes, the player's HUD uses one shade for experience and another for health. Both bars still participate in screen-wide flashes. The monochrome Game Boy uses the original EXP graphics.
