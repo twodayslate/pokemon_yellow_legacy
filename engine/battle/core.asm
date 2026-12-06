@@ -6583,9 +6583,7 @@ SwapPlayerAndEnemyLevels:
 	pop bc
 	ret
 
-; loads either red back pic or old man back pic
-; also writes OAM data and loads tile patterns for the Red or Old Man back sprite's head
-; (for use when scrolling the player sprite and enemy's silhouettes on screen)
+; Load the trainer and the head sprites used during the battle slide-in.
 LoadPlayerBackPic:
 	ld a, [wBattleType]
 	ld de, OldManPicBack
@@ -6596,21 +6594,14 @@ LoadPlayerBackPic:
 	jr z, .doubleSize
 	ld a, [wPlayerGender]
 	and a
-	ld de, GreenPicBack
-	jr nz, .doubleSize
+	ld de, LeafPicBack
+	jr nz, .nativeSize
 	ld de, RedBattlePicBack
 .nativeSize
-	ASSERT BANK(RedBattlePicBack) == BANK(OldManPicBack)
-	ld a, BANK(RedBattlePicBack)
-	call UncompressSpriteFromDE
-	ld de, vBackPic
-	ld a, $66 ; native 48 by 48 portrait in the 7 by 7 tile canvas
-	ld c, a
-	call LoadUncompressedSpriteData
+	call LoadNativeTrainerBackPic
 	jr .head
 .doubleSize
-	ASSERT BANK(GreenPicBack) == BANK(ProfOakPicBack)
-	ld a, BANK(GreenPicBack)
+	ld a, BANK(ProfOakPicBack)
 	call UncompressSpriteFromDE
 	predef ScaleSpriteByTwo
 	ld de, vBackPic
@@ -6662,6 +6653,16 @@ LoadPlayerBackPic:
 	ldh [hStartTileID], a
 	hlcoord 1, 5
 	predef_jump CopyUncompressedPicToTilemap
+
+LoadNativeTrainerBackPic::
+	ASSERT BANK(LeafPicBack) == BANK(RedBattlePicBack)
+	ASSERT BANK(RedBattlePicBack) == BANK(OldManPicBack)
+	ld a, BANK(RedBattlePicBack)
+	call UncompressSpriteFromDE
+	ld de, vBackPic
+	ld a, $66 ; native 48 by 48 portrait in the 7 by 7 tile canvas
+	ld c, a
+	jp LoadUncompressedSpriteData
 
 ; does nothing since no stats are ever selected (barring glitches)
 DoubleOrHalveSelectedStats:

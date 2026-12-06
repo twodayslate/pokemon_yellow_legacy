@@ -388,7 +388,6 @@ JennyPic::         INCBIN "gfx/trainers/jenny.pic"
 SECTION "Pics 7", ROMX
 
 RedPicBack::       INCBIN "gfx/player/redb.pic"
-GreenPicBack::     INCBIN "gfx/player/greenb.pic"
 ProfOakPicBack::   INCBIN "gfx/battle/prof.oakb.pic"
 
 INCLUDE "gfx/red_portraits.asm"
@@ -396,5 +395,7 @@ INCLUDE "gfx/red_portraits.asm"
 SECTION "Additional trainer pictures", ROMX, BANK[$53]
 ProfOakPic::       INCBIN "gfx/trainers/prof.oak.pic"
 
+LeafCardPic::   INCBIN "gfx/player/leaf_card.pic"
+LeafPicBack::       INCBIN "gfx/player/greenb.pic"
 RedBattlePicBack::  INCBIN "gfx/trainers/battle/redb.pic"
 OldManPicBack::     INCBIN "gfx/battle/oldmanb.pic"

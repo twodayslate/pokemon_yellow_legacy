@@ -557,8 +557,8 @@ DrawTrainerInfo:
 	ld a, [wPlayerGender]
 	and a
 	jr z, .AreBoy
-	ld de, GreenPicFront
-	lb bc, BANK(GreenPicFront), $01
+	ld de, LeafCardPic ; four columns by six rows are visible inside the card
+	lb bc, BANK(LeafCardPic), $01
 .AreBoy
 	predef DisplayPicCenteredOrUpperRight
 	call DisableLCD

@@ -197,16 +197,14 @@ HoFMonInfoText:
 	next "TYPE2/@"
 
 HoFLoadPlayerPics:
-	ld a, [wPlayerGender] ; New gender check
-	and a      ; New gender check
-	jr nz, .GirlStuff1
+	ld a, [wPlayerGender]
+	and a
 	ld de, RedPicFront
-	ld a, BANK(RedPicFront)
-	jr .Routine ; skip the girl stuff and go to main routine
-.GirlStuff1
+	jr z, .front
 	ld de, GreenPicFront
-	ld a, BANK(GreenPicFront)
-.Routine ; resume original routine
+.front
+	ASSERT BANK(RedPicFront) == BANK(GreenPicFront)
+	ld a, BANK(RedPicFront)
 	call UncompressSpriteFromDE
 	ld a, $0
 	call SwitchSRAMBankAndLatchClockData
@@ -217,20 +215,20 @@ HoFLoadPlayerPics:
 	call PrepareRTCDataAndDisableSRAM
 	ld de, vFrontPic
 	call InterlaceMergeSpriteBuffers
-	ld a, [wPlayerGender] ; new gender check
-	and a      ; new gender check
-	jr nz, .GirlStuff2
+	ld a, [wPlayerGender]
+	and a
+	jr z, .redBack
+	ld de, LeafPicBack
+	farcall LoadNativeTrainerBackPic
+	jr .backLoaded
+.redBack
 	ld de, RedPicBack
 	ld a, BANK(RedPicBack)
-	jr .routine2 ; skip the girl stuff and continue original routine if guy
-.GirlStuff2
-	ld de, GreenPicBack
-	ld a, BANK(GreenPicBack)
-.routine2 ; original routine
 	call UncompressSpriteFromDE
 	predef ScaleSpriteByTwo
 	ld de, vBackPic
 	call InterlaceMergeSpriteBuffers
+.backLoaded
 	ld c, $1
 
 HoFLoadMonPlayerPicTileIDs:

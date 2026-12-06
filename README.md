@@ -10,6 +10,8 @@ On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs a
 
 The border trees in towns and on routes use the Kanto canopy from Pokémon Crystal with our existing field colors. [Compare the canopy in Viridian City](docs/screenshots/Crystal_Tree_Canopy.png?raw=1) · [Crystal’s Kanto artwork](https://github.com/pret/pokecrystal/blob/96e5274b540c3b7f82be6622c18b6c419ea81f72/gfx/tilesets/kanto.png)
 
+Choosing **Girl** plays as Leaf, including on existing saves. [In-game screenshots](docs/color-audit.md#leaf-as-the-player)
+
 The 45 opposing trainer classes shared with Red Full Color use its battle portraits and individual palettes. Red and the Old Man also use its native-resolution back sprites. [Compare every trainer battle portrait](docs/screenshots/All_Trainer_Battles_Before_After.png?raw=1)
 
 All 151 Pokémon can follow you on foot. The party list shows each Pokémon’s walking sprite and uses its field colors on Game Boy Color. Open **POKéMON**, select any party member, and choose **FOLLOW**. Your battle lead stays in place. The game remembers your companion when you reorder the party or save and reload. To return to the first healthy party member, open your chosen companion’s menu and select **AUTO**. [See Lapras follow while Charmander leads in battle](docs/screenshots/Follower_Selection.png)

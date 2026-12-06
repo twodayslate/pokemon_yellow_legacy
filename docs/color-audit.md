@@ -44,9 +44,15 @@ In the Route 3 encounter below, all 205 visible alert pixels match Red Full Colo
 
 ![Route 3 trainer alert in the previous build, updated build and Red Full Color](screenshots/Trainer_Alert.png)
 
+## Leaf as the player
+
+Choosing Girl now plays as Leaf. An existing save uses the same stored player choice. Her front portrait and six walking frames come from Polished Crystal. Her 48 × 48 battle back adapts the FireRed throwing pose to four shades. The bicycle and fishing poses carry her wide-brimmed hat onto Yellow's field animations. A smaller version of the front portrait keeps her hat and boots inside the Trainer Card. [Polished Crystal portrait](https://github.com/Rangi42/polishedcrystal/blob/cfeb944619031596a0008f89ae736624bf7a3831/gfx/trainers/leaf.png) · [Walking frames](https://github.com/Rangi42/polishedcrystal/blob/cfeb944619031596a0008f89ae736624bf7a3831/gfx/sprites/leaf.png) · [FireRed throwing animation](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/graphics/trainers/back_pics/leaf_back_pic.png)
+
+![Leaf in Oak’s introduction, a Youngster battle, on her Trainer Card, walking, cycling and fishing](screenshots/Leaf_Player.png)
+
 ## Trainer battle portraits
 
-The 45 trainer classes shared with Red Full Color use the portraits and class palettes from its default Gen II graphics build. The link opponent’s portrait of Red and all three rival portraits already used the reference drawings. Red and the Old Man now have native 48 × 48 battle backs. The female player and Professor Oak retain their Yellow Legacy back sprites. [Reference artwork](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93/gfx/gstrainers) · [Reference palettes](https://github.com/dannye/pokered-gbc/blob/c1a3b6c5a7591472241036d0cf09c3817f841f93/data/sgb/sgb_palettes.asm)
+The 45 trainer classes shared with Red Full Color use the portraits and class palettes from its default Gen II graphics build. The link opponent’s portrait of Red and all three rival portraits already used the reference drawings. Red and the Old Man now have native 48 × 48 battle backs. Professor Oak uses his Yellow Legacy back sprite. [Reference artwork](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93/gfx/gstrainers) · [Reference palettes](https://github.com/dannye/pokered-gbc/blob/c1a3b6c5a7591472241036d0cf09c3817f841f93/data/sgb/sgb_palettes.asm)
 
 ![Youngster and player in battle, before and after](screenshots/Youngster_Battle_Before_After.png)
 
@@ -94,6 +100,7 @@ Build with RGBDS 0.6.1 and run these commands from the repository root with PyBo
 make yellow_portable
 python3 tools/test_field_colors.py pokeyellow_portable.gbc
 python3 tools/test_field_effect_colors.py pokeyellow_portable.gbc
+python3 tools/test_leaf_player.py pokeyellow_portable.gbc
 python3 tools/test_battle_balls.py pokeyellow_portable.gbc
 python3 tools/test_battle_effect_colors.py pokeyellow_portable.gbc
 python3 tools/test_field_features.py pokeyellow_portable.gbc
