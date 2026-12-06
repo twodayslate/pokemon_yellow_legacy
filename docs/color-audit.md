@@ -14,7 +14,19 @@ Bite now closes two rows of Crystal teeth around the defender twice. Each snap h
 
 The port uses the tooth from Crystal’s cut sheet, four tiles from its hit sheet, the gray sprite palette and the original two-snap timing. PyBoy exercised player and enemy attacks on Color and monochrome Game Boy, including battles with animations disabled. [Crystal move scripts](https://github.com/pret/pokecrystal/blob/master/data/moves/animations.asm) · [Battle regression](../tools/test_battle_effect_colors.py)
 
-Three other moves are shown here for comparison. Each pair uses the same attacker, target and move in the two games. Both columns play at game speed, with the shorter clip holding its last frame. [Bonemerang](screenshots/Crystal_Move_Comparisons/Bonemerang.gif) · [Tri Attack](screenshots/Crystal_Move_Comparisons/Tri_Attack.gif) · [Surf](screenshots/Crystal_Move_Comparisons/Surf.gif)
+These earlier comparisons show the moves before the ports below. Each pair uses the same attacker, target and move in the two games. Both columns play at game speed, with the shorter clip holding its last frame. [Bonemerang](screenshots/Crystal_Move_Comparisons/Bonemerang.gif) · [Tri Attack](screenshots/Crystal_Move_Comparisons/Tri_Attack.gif) · [Surf](screenshots/Crystal_Move_Comparisons/Surf.gif)
+
+## Bonemerang, Tri Attack and Surf
+
+These recordings show the previous Yellow Legacy build, the updated portable ROM and Pokémon Crystal during the same matchup. Each column runs at game speed and holds its final frame while the others finish.
+
+| Move | What to watch |
+| --- | --- |
+| [Bonemerang](screenshots/Crystal_Move_Ports/Bonemerang.gif) | Cubone throws a spinning bone. It strikes the target and returns along an arc fitted to Yellow’s battle screen. Each successful hit plays its own flight. |
+| [Tri Attack](screenshots/Crystal_Move_Ports/Tri_Attack.gif) | Four pairs of flames circle the target, ice crystals appear around it, and a yellow lightning bolt grows down one side. The background inverts twice as the bolt descends. |
+| [Surf](screenshots/Crystal_Move_Ports/Surf.gif) | A blue crest rolls up the field and recedes. A small vertical ripple distorts the submerged picture while the text box stays still. |
+
+The artwork and motion are adapted from Crystal’s battle animation sheets and move scripts. Yellow supplies the sounds, damage calculation and hit response. [Crystal graphics](https://github.com/pret/pokecrystal/tree/master/gfx/battle_anims) · [Crystal move scripts](https://github.com/pret/pokecrystal/blob/master/data/moves/animations.asm) · [Gameplay regression](../tools/test_crystal_moves.py)
 
 ## Battle experience bar
 

@@ -509,3 +509,5 @@ BiteTiles:
 BiteTilesEnd:
 
 INCLUDE "engine/items/catch_chance.asm"
+
+INCLUDE "engine/battle/crystal_moves.asm"

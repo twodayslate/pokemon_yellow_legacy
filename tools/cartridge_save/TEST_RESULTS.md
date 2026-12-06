@@ -1,5 +1,11 @@
 # Save verification
 
+## Bonemerang, Tri Attack and Surf, December 6, 2026
+
+The portable SHA-256 is `61dccded9f032657398490d402b5fb0e50780dee1f017ecb18f473bdedf8d400`. The dedicated red-cart SHA-256 is `72e51e01fa8412f4750400fb7b4c6517f80c64a3da9e1f6135bfef56b7d102d4`. The BPS applied to Yellow Legacy v1.0.10 reproduces the portable build.
+
+PyBoy played each move from both sides in Color and monochrome battles, with animations enabled and disabled. The regression checks damage, both Bonemerang hits, fire/ice/lightning order, wave travel, and display state at the end. SameBoy also ran Surf in Super Game Boy mode and confirmed that the message box pixels stayed steady while the field rippled. Both release ROMs passed the existing cartridge simulations, including a cold restore, interrupted writes and a corrupt newest record. [Emulator recordings](../../docs/color-audit.md#bonemerang-tri-attack-and-surf)
+
 ## Crystal Bite, December 6, 2026
 
 A clean RGBDS build and the BPS applied to Yellow Legacy v1.0.10 produced portable SHA-256 `8d1cf62eafe338cf9c4f6a07357eb6578ac873a1c6aff6081bcf35ea0f5dc13e`. The dedicated red-cart SHA-256 is `036907e62b076dfbd7f01976dd7342a2fd0cb68b72dfe3756f430e8df593eca5`. Both builds passed the SameBoy cartridge simulation for save, cold restore, interrupted writes, corrupt records, deletion, PC transfers, trades and Hall of Fame. PyBoy exercised all 165 moves from both sides of a Color battle. [Bite animation and gameplay tests](../../docs/color-audit.md#bite)

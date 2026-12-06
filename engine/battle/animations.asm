@@ -413,6 +413,16 @@ DEF BITE_TILESET EQU (@ - MoveAnimationTilesPointers) / 4
 INCLUDE "engine/battle/effect_colors.asm"
 INCLUDE "engine/battle/bite_animation.asm"
 
+AnimationCrystalMove:
+	farjp PlayCrystalMove
+
+; C = move ID, used to select its native sound and pitch.
+CrystalMoveSound::
+	ld a, c
+	dec a
+	call GetMoveSound
+	jp PlaySound
+
 SlotMachineTiles2:
 	INCBIN "gfx/slots/slots_2.2bpp"
 SlotMachineTiles2End:

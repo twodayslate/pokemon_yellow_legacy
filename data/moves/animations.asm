@@ -516,8 +516,7 @@ HydroPumpAnim:
 	db -1 ; end
 
 SurfAnim:
-	battle_anim SURF, SE_WATER_DROPLETS_EVERYWHERE
-	battle_anim HYDRO_PUMP, SUBANIM_0_WATER_COLUMNS, 0, 6
+	battle_anim NO_MOVE, SE_CRYSTAL_MOVE
 	db -1 ; end
 
 IceBeamAnim:
@@ -1084,7 +1083,7 @@ FurySwipesAnim:
 	db -1 ; end
 
 BonemerangAnim:
-	battle_anim BONEMERANG, SUBANIM_0_STAR_THRICE, 0, 6
+	battle_anim NO_MOVE, SE_CRYSTAL_MOVE
 	db -1 ; end
 
 RestAnim:
@@ -1117,9 +1116,7 @@ ConversionAnim:
 	db -1 ; end
 
 TriAttackAnim:
-	battle_anim TRI_ATTACK, SE_DARK_SCREEN_FLASH
-	battle_anim NO_MOVE, SUBANIM_1_TRIANGLE_TOSS, 1, 6
-	battle_anim NO_MOVE, SE_DARK_SCREEN_FLASH
+	battle_anim NO_MOVE, SE_CRYSTAL_MOVE
 	db -1 ; end
 
 SuperFangAnim:

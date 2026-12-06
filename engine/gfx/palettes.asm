@@ -1394,3 +1394,9 @@ BattleEffectPalettes:
 BattleEffectBallColors:
 	RGB 31,31,31, 31,31,31, 28,5,5, 3,3,3 ; capture and party balls
 	RGB 31,31,31, 28,5,5, 31,31,31, 3,3,3 ; Ultra and Master Ball shimmer
+
+; Crystal's red and yellow move palettes. Gray and blue match entries 0 and 1.
+DEF CRYSTAL_FIRE_COLOR EQU (@ - BattleEffectPalettes) / PALETTE_SIZE
+	RGB 31,31,31, 31,19,24, 30,10,6, 0,0,0
+DEF CRYSTAL_THUNDER_COLOR EQU (@ - BattleEffectPalettes) / PALETTE_SIZE
+	RGB 31,31,31, 31,31,7, 31,16,1, 0,0,0
