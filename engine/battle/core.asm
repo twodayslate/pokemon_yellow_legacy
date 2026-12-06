@@ -5554,7 +5554,7 @@ AIGetTypeEffectiveness:
 	inc hl
 	ld c, [hl]                 ; c = type 2 of player's pokemon
 	; initialize to neutral effectiveness
-	ld a, $10 ; bug: should be EFFECTIVE (10)
+	ld a, EFFECTIVE
 	ld [wTypeEffectiveness], a
 	ld hl, TypeEffects
 .loop
@@ -6879,7 +6879,7 @@ ApplyBadgeStatBoosts:
 	jr nz, .loop
 	ret
 
-; multiply stat at hl by 1.125
+; Add one quarter for Pikachu, one eighth for other species.
 ; cap stat at MAX_STAT_VALUE
 .applyBoostToStat
 	ld a, [hli]
@@ -6889,9 +6889,9 @@ ApplyBadgeStatBoosts:
 	rr e
 	srl d
 	rr e
-    ld a, [wBattleMonSpecies] ; Check if the species is Pikachu
-    cp PIKACHU
-    jr nz, .continue ; times by 1.25 if its Pikachu
+	ld a, [wBattleMonSpecies]
+	cp PIKACHU
+	jr z, .continue
 	srl d
 	rr e
 .continue

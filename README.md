@@ -34,6 +34,8 @@ In **ITEM**, choose the Bicycle, Town Map, Coin Case, Itemfinder, Poké Flute or
 
 In **Bill’s PC**, choose **RENAME BOX** to give any of the 12 boxes a name of up to ten characters. Choose **MOVE** to pick a source box, a Pokémon and a destination box, even with a full party. The box name also appears when you catch or receive a Pokémon and on box printouts. Left and Right jump through longer lists. Confirming a rename or move saves your game.
 
+Badge boosts add 25% to the affected stat for Pikachu and 12.5% for other species. Link battles skip badge boosts. EXP.ALL displays the total experience it distributes to the party after the participants receive their own awards.
+
 Apply the BPS patch to a Yellow Legacy v1.0.10 ROM to get the portable edition. Press **SAVE** normally on a compatible cartridge, EverDrive or emulator. On the supported red reproduction, the Chromatic installer automatically enables a flash backup from the first save. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1) · [Cartridge save instructions](tools/cartridge_save/PORTABLE.md)
 
 See all 151 front sprites side by side in Pokédex order. Each trio shows retail Yellow with its Game Boy Color palette, retail Red/Blue with their shared Super Game Boy palette, and this build’s battle sprite. [Open the full-resolution front sprite chart](docs/screenshots/Kanto_Front_Sprites_Yellow_Red_Blue_Ours.png?raw=1)

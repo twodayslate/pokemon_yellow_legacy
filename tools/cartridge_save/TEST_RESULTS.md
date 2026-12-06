@@ -1,5 +1,11 @@
 # Save verification
 
+## Battle rules and field fixes, December 5, 2026
+
+The clean RGBDS build and the BPS applied to Yellow Legacy v1.0.10 produced the same portable ROM, SHA-256 `855225b969f3f4fd7ce1c1c3b8ca7e863636901cb5c6cfc26bc5ddcc0b5a4b0a`. The dedicated red-cart ROM has SHA-256 `8fe38d659f15dd450cbbe4ba66c5ad80d0709135ccfe3a2272623db790264271`. PyBoy loaded two previous-release adventures with their original trainers and parties. A simulated cold boot with empty SRAM also restored the complete 32 KiB adventure from a copy of an enrolled cartridge. The SameBoy cartridge simulation passed for both builds, including interrupted writes, corrupt saves, deletion, trades and Hall of Fame induction.
+
+PyBoy checked trainer move selection, each badge boost, link battle exemptions, the Cerulean Badge House, the S.S. Anne reward, PC lists and both Hall of Fame ceremonies. In a five-member party, EXP.ALL displayed a shared total of 380 after the participant's separate 396 EXP award. The cases also cover traded and fainted Pokémon, shared level-ups, Hard Mode caps and battles without EXP.ALL. [Regression checks](../test_upstream_fixes.py)
+
 ## Leaf player sprites, December 5, 2026
 
 Portable SHA-256 is `f2456a1dd6cf1242ffe331afc27198c7a7db0101b9bf931fcc765428b42f56ec`. Dedicated red-cart SHA-256 is `236b5fef2f9b9fbbc69d55a66529fd88cd3686f134f0d5c6ca12cc9722e7e3cf`. Both editions passed the SameBoy cartridge simulation, including saving, cold restore, interrupted writes, corrupt flash records and deletion. In PyBoy, an adventure saved on the previous portable release continued with Leaf at its saved position with its six party members. [Graphics tests and screenshots](../../docs/color-audit.md#leaf-as-the-player)

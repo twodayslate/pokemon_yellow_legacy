@@ -627,7 +627,8 @@ wLinkBattleRandomNumberListIndex:: db
 ; number of times remaining that AI action can occur
 wAICount:: db
 
-	ds 2
+; Total credited during the shared EXP All pass, excluding the participant award.
+wExpAllTotal:: dw
 
 wEnemyMoveListIndex:: db
 

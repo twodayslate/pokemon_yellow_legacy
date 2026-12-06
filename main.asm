@@ -38,6 +38,7 @@ ResetSafariCatchRates:
 	ld [wEnemyMonActualCatchRate], a
 	farjp InitCrystalSafariRate
 
+INCLUDE "engine/menus/list_menu_bounds.asm"
 
 SECTION "bank3", ROMX
 

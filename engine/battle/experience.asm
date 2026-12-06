@@ -3,14 +3,10 @@ GainExperience:
 	cp LINK_STATE_BATTLING
 	ret z ; return if link battle
 	call DivideExpDataByNumMonsGainingExp
-	ld a, [wBoostExpByExpAll] ;load in a if the EXP All is being used
-	ld hl, WithExpAllText ; this is preparing the text to show
-	and a ;check wBoostExpByExpAll value
-	jr z, .skipExpAll ; if wBoostExpByExpAll is zero, we are not using it, so we don't show anything and keep going on
-	call PrintText ; if the code reaches this point it means we have the Exp.All, so show the message
-.skipExpAll
-	ld hl, wPartyMon1
 	xor a
+	ld [wExpAllTotal], a
+	ld [wExpAllTotal + 1], a
+	ld hl, wPartyMon1
 	ld [wWhichPokemon], a
 .partyMonLoop ; loop over each mon and add gained exp
 	inc hl
@@ -96,14 +92,21 @@ GainExperience:
 	inc hl
 	inc hl
 ; add the gained exp to the party mon's exp
+; Keep the old 24-bit value to measure the actual gain after the level cap.
+	ld a, [hld]
+	ld c, a
+	ld a, [hld]
+	ld b, a
+	ld a, [hli]
+	inc hl
+	push af
+	push bc
 	ld b, [hl]
 	ldh a, [hQuotient + 3]
-	ld [wExpAmountGained + 1], a
 	add b
 	ld [hld], a
 	ld b, [hl]
 	ldh a, [hQuotient + 2]
-	ld [wExpAmountGained], a
 	adc b
 	ld [hl], a
 	jr nc, .noCarry
@@ -185,14 +188,40 @@ GainExperience:
 	ld [hld], a
 	dec hl
 .next2
+	pop bc
+	pop de ; D:B:C = experience before this award
+	inc hl
+	inc hl
+	ld a, [hld]
+	sub c
+	ld c, a
+	ld a, [hld]
+	sbc b
+	ld b, a
+	ld a, [hl]
+	sbc d
+	jr nc, .haveGain
+	ld bc, 0 ; an already over-cap Pokémon was clamped down
+.haveGain
 	push hl
-	ld a, [wWhichPokemon]
-	ld hl, wPartyMonNicks
-	call GetPartyMonName
-	ld a, [wBoostExpByExpAll] ; get using ExpAll flag
-	and a ; check the flag
-	jr nz, .skipExpText ; if there's EXP. all, skip showing any text
-	ld hl, GainedText ;there's no EXP. all, load the text to show
+	call GetPartyMonName2 ; level-up text also uses this nickname during the shared pass
+	ld a, [wBoostExpByExpAll]
+	and a
+	jr z, .individualGain
+	ld hl, wExpAllTotal + 1
+	ld a, [hl]
+	add c
+	ld [hld], a
+	ld a, [hl]
+	adc b
+	ld [hl], a
+	jr .skipExpText
+.individualGain
+	ld hl, wExpAmountGained
+	ld a, b
+	ld [hli], a
+	ld [hl], c
+	ld hl, GainedText
 	call PrintText
 .skipExpText
 	xor a ; PLAYER_PARTY_DATA
@@ -349,6 +378,12 @@ GainExperience:
 	call AddNTimes
 	jp .partyMonLoop
 .done
+	ld a, [wBoostExpByExpAll]
+	and a
+	jr z, .resetFlags
+	ld hl, WithExpAllText
+	call PrintText
+.resetFlags
 	ld hl, wPartyGainExpFlags
 	xor a
 	ld [hl], a ; clear gain exp flags
@@ -419,10 +454,6 @@ CallBattleCore:
 GainedText:
 	text_far _GainedText
 	text_asm
-	ld a, [wBoostExpByExpAll]
-	ld hl, WithExpAllText
-	and a
-	ret nz
 	ld hl, ExpPointsText
 	ld a, [wGainBoostedExp]
 	and a
@@ -432,9 +463,7 @@ GainedText:
 
 WithExpAllText:
 	text_far _WithExpAllText
-	text_asm
-	ld hl, ExpPointsText
-	ret
+	text_end
 
 BoostedText:
 	text_far _BoostedText

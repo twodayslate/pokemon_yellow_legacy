@@ -1238,9 +1238,11 @@ _GainedText::
 	text_end
 
 _WithExpAllText::
-	text "Party gained"
+	text "EXP.ALL shared"
 	line "@"
-	text_end
+	text_decimal wExpAllTotal, 2, 4
+	text " EXP. Points!"
+	prompt
 
 _BoostedText::
 	text "a boosted"
