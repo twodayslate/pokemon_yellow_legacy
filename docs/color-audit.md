@@ -8,6 +8,14 @@ The north side of the Route 6 gate now uses Saffron’s yellow roof. The Vermili
 
 ![Emulator screenshots comparing the previous and fixed ROMs](screenshots/Field_Color_Audit.png)
 
+## Bite
+
+Bite now closes two rows of Crystal teeth around the defender twice. Each snap has a sound and a brief impact flash. The jaws fit within Yellow’s battle portrait area on either side of the screen. [Squirtle using Bite on Rattata](screenshots/Crystal_Bite_in_Yellow.gif)
+
+The port uses the tooth from Crystal’s cut sheet, four tiles from its hit sheet, the gray sprite palette and the original two-snap timing. PyBoy exercised player and enemy attacks on Color and monochrome Game Boy, including battles with animations disabled. [Crystal move scripts](https://github.com/pret/pokecrystal/blob/master/data/moves/animations.asm) · [Battle regression](../tools/test_battle_effect_colors.py)
+
+Three other moves are shown here for comparison. Each pair uses the same attacker, target and move in the two games. Both columns play at game speed, with the shorter clip holding its last frame. [Bonemerang](screenshots/Crystal_Move_Comparisons/Bonemerang.gif) · [Tri Attack](screenshots/Crystal_Move_Comparisons/Tri_Attack.gif) · [Surf](screenshots/Crystal_Move_Comparisons/Surf.gif)
+
 ## Battle experience bar
 
 The EXP strip stays blue as the player's HP crosses the green, amber and red thresholds. On Game Boy Color, the eight EXP tiles have their own background palette. On Super Game Boy, which has four palettes, the player's HUD uses one shade for experience and another for health. Both bars still participate in screen-wide flashes. The monochrome Game Boy uses the original EXP graphics.

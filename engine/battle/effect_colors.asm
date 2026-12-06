@@ -37,6 +37,9 @@ SetBattleEffectTileColor:
 	and a
 	jp z, .done
 	ld a, [wBattleEffectTileset]
+	cp BITE_TILESET
+	ld c, 0 ; Crystal uses the gray OBJ palette for jaws and impacts
+	jp z, .color
 	cp 2
 	jp nc, .done
 	ld hl, BattleEffectTileColors0

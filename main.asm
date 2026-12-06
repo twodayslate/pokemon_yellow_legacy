@@ -504,4 +504,8 @@ MoveAnimationTiles2:
 MoveAnimationTiles1:
 	INCBIN "gfx/battle/move_anim_1.2bpp"
 
+BiteTiles:
+	INCBIN "gfx/battle/bite.2bpp"
+BiteTilesEnd:
+
 INCLUDE "engine/items/catch_chance.asm"

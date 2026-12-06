@@ -448,7 +448,7 @@ LeerAnim:
 	db -1 ; end
 
 BiteAnim:
-	battle_anim BITE, SUBANIM_0_STAR_THRICE, 0, 8
+	battle_anim NO_MOVE, SE_BITE_JAWS
 	db -1 ; end
 
 GrowlAnim:

@@ -100,6 +100,70 @@ def ghost_reveal(g):
     print("Ghost Marowak used the enemy colors through all eight reveal phases", flush=True)
 
 
+def bite(g, battle, cgb, turn, enabled=True):
+    g.restore(battle)
+    g.put("wOptions", 1 if enabled else 0x81)
+    # One battler uses Bite, the other uses Splash. The normal battle menu,
+    # move accuracy check and damage calculation all run.
+    player, enemy = (44, 150) if turn == 0 else (150, 44)
+    for name, move in (("wPartyMon1Moves", player), ("wBattleMonMoves", player),
+                       ("wEnemyMonMoves", enemy)):
+        g.put(name, [move, 0, 0, 0])
+    g.put("wBattleMonSpeed", [0, 80])
+    health = "wEnemyMonHP" if turn == 0 else "wBattleMonHP"
+    before = int.from_bytes(g.get(health, 2), "big")
+    cx, cy = (136, 41) if turn == 0 else (44, 81)
+    gaps, impacts, sounds = [], [], []
+
+    def pose(_):
+        sprites = [(y, x, tile, flags) for y, x, tile, flags in
+                   iter_unpack("4B", g.get("wShadowOAM", 160)) if y]
+        assert g.get("hWhoseTurn") == turn
+        jaws = [(y, x) for y, x, tile, flags in sprites if tile == 0x31 and flags & 0x40]
+        assert len(jaws) == 2 and {x for _, x in jaws} == {cx - 8, cx}
+        gaps.append(jaws[0][0] - cy)
+        hits = [(x, y) for y, x, tile, _ in sprites if tile == 0x35]
+        if hits:
+            impacts.append((g.get("wSubAnimCounter"), *hits[0]))
+        lo = 0 if turn == 0 else 40
+        assert all(lo <= y - 16 and y - 16 + 8 <= lo + 56 for y, _, _, _ in sprites)
+        if cgb:
+            slots = {flags & 7 for _, _, _, flags in sprites}
+            assert slots == {4}
+            assert hardware_colors(g, 0xff6a, 4) == rom_bytes(g, "BattleEffectPalettes", 0, 8)
+
+    def sound(_):
+        if g.get("wAnimationID") == 44 and g.gb.register_file.A == 43:
+            sounds.append(g.get("wSubAnimCounter"))
+
+    g.gb.hook_register(*SYMBOL["AnimationBiteJaws.advance"], pose, None)
+    g.gb.hook_register(*SYMBOL["GetMoveSound"], sound, None)
+    try:
+        g.tap("a", 35)
+        assert ("BITE" if turn == 0 else "SPLASH") in g.text()
+        g.gb.button("a", 2)
+        for frame in range(1400):
+            g.tick()
+            if int.from_bytes(g.get(health, 2), "big") < before:
+                break
+            if frame % 24 == 23:
+                g.gb.button("a", 2)
+        else:
+            raise AssertionError(("Bite never damaged the target", turn, g.text()))
+    finally:
+        g.gb.hook_deregister(*SYMBOL["AnimationBiteJaws.advance"])
+        g.gb.hook_deregister(*SYMBOL["GetMoveSound"])
+    if enabled:
+        assert len(gaps) == 37 and gaps.count(0) == 2 and max(gaps) == 23, gaps
+        assert sounds == [9, 26], sounds
+        assert [frame for frame, _, _ in impacts] == [*range(9, 16), *range(26, 33)]
+        first, second = impacts[0], impacts[-1]
+        expected_x = (cx + 4, cx - 12) if turn == 0 else (cx - 12, cx + 4)
+        assert (first[1], second[1]) == expected_x
+    else:
+        assert not gaps and not impacts and not sounds
+
+
 def moves(g, battle):
     g.restore(battle)
     g.put("wEnemyMonStatus", 5)
@@ -158,6 +222,10 @@ if __name__ == "__main__":
             field = game.state()
             wild_battle(game)
             battle = game.state()
+            for turn in (0, 1):
+                bite(game, battle, cgb, turn)
+                bite(game, battle, cgb, turn, enabled=False)
+            print("CGB" if cgb else "DMG", "Bite on both turns and with battle animations off", flush=True)
             for item in (4, 3, 2, 1):
                 game.restore(battle)
                 catch(game, cgb, item)

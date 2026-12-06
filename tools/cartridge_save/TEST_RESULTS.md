@@ -1,5 +1,9 @@
 # Save verification
 
+## Crystal Bite, December 6, 2026
+
+A clean RGBDS build and the BPS applied to Yellow Legacy v1.0.10 produced portable SHA-256 `8d1cf62eafe338cf9c4f6a07357eb6578ac873a1c6aff6081bcf35ea0f5dc13e`. The dedicated red-cart SHA-256 is `036907e62b076dfbd7f01976dd7342a2fd0cb68b72dfe3756f430e8df593eca5`. Both builds passed the SameBoy cartridge simulation for save, cold restore, interrupted writes, corrupt records, deletion, PC transfers, trades and Hall of Fame. PyBoy exercised all 165 moves from both sides of a Color battle. [Bite animation and gameplay tests](../../docs/color-audit.md#bite)
+
 ## Battle experience bar, December 6, 2026
 
 A clean RGBDS build and the BPS applied to Yellow Legacy v1.0.10 both produced portable SHA-256 `59634d957bc37a63bd9db4f9cb417c5ffdede6905f44bcdd13dfdb5e07c6fe95`. The dedicated red-cart SHA-256 is `bedcdd98792dede1830444f4e50e637a43b5bf83a66faaa387add60ff02901c0`. Both editions passed the offline SameBoy cartridge tests for save, cold restore, interrupted writes, corrupt records, deletion, PC transfers, trades and Hall of Fame.

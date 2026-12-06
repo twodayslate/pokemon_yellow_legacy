@@ -407,8 +407,11 @@ MoveAnimationTilesPointers:
 	anim_tileset 79, MoveAnimationTiles0
 	anim_tileset 79, MoveAnimationTiles1
 	anim_tileset 64, MoveAnimationTiles2
+DEF BITE_TILESET EQU (@ - MoveAnimationTilesPointers) / 4
+	anim_tileset (BiteTilesEnd - BiteTiles) / 16, BiteTiles
 
 INCLUDE "engine/battle/effect_colors.asm"
+INCLUDE "engine/battle/bite_animation.asm"
 
 SlotMachineTiles2:
 	INCBIN "gfx/slots/slots_2.2bpp"
