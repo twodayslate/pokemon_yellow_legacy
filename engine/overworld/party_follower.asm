@@ -1,6 +1,9 @@
 ; Refresh the companion after a map load, menu, battle, or party change.
 ; Carry means the visible companion is the player's original Pikachu.
 SyncPartyFollower::
+	ld a, [wPreferredFollowerSlot]
+	cp FOLLOWER_NONE
+	jp z, .noFollower
 	ld a, [wPartyCount]
 	cp PARTY_LENGTH + 1
 	jp nc, .noFollower
@@ -87,6 +90,10 @@ SyncPartyFollower::
 	xor a
 	ld [wFollowerSpecies], a
 	ld [wFollowerDex], a
+	ld [wFollowerShiny], a
+	dec a
+	ld [wFollowerPartySlot], a
+	ld [wSpritePikachuStateData1ImageIndex], a
 	jr .ordinaryFollower
 
 ; HL points to a party member. Return its species in D and dex number in A,

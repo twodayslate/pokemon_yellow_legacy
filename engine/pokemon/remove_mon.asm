@@ -3,6 +3,9 @@ _RemovePokemon::
 	ld a, [wRemoveMonFromBox]
 	and a
 	jr nz, .remove
+	ld a, [wPreferredFollowerSlot]
+	cp FOLLOWER_NONE
+	jr z, .party
 	; Party data below the removed member shifts up one slot.
 	ld a, [wWhichPokemon]
 	inc a

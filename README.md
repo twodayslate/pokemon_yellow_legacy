@@ -14,7 +14,9 @@ Choosing **Girl** plays as Leaf, including on existing saves. [In-game screensho
 
 The 45 opposing trainer classes shared with Red Full Color use its battle portraits and individual palettes. Red and the Old Man also use its native-resolution back sprites. [Compare every trainer battle portrait](docs/screenshots/All_Trainer_Battles_Before_After.png?raw=1)
 
-All 151 Pokémon can follow you on foot. The party list shows each Pokémon’s walking sprite and uses its field colors on Game Boy Color. Open **POKéMON**, select any party member, and choose **FOLLOW**. Your battle lead stays in place. The game remembers your companion when you reorder the party or save and reload. To return to the first healthy party member, open your chosen companion’s menu and select **AUTO**. [See Lapras follow while Charmander leads in battle](docs/screenshots/Follower_Selection.png)
+All 151 Pokémon can follow you on foot. The party list shows each Pokémon’s walking sprite and uses its field colors on Game Boy Color. Open **POKéMON**, select any party member, and choose **FOLLOW → THIS MON**. Your battle lead stays in place. Choose **FOLLOW → AUTO** to follow the first healthy party member, or **FOLLOW → NONE** to walk alone. **B** or **CANCEL** leaves the setting unchanged. Your next game save keeps the choice, including **NONE**, and party HMs still work without a follower. [See Lapras follow while Charmander leads in battle](docs/screenshots/Follower_Selection.png)
+
+Connected outdoor areas reuse their existing color attributes, reducing the tested boundary pauses from 13–14 frames to 2 frames on Game Boy Color. Buildings and other scene changes still rebuild their colors. [Follower menu and transition test results](docs/follower-and-transitions.md)
 
 In the **Pokédex**, press **Select** on the species list to open **HERE**. Use **Left** or **Right** to browse land, Surf and fishing encounters available on the current map. A Poké Ball marks each species you have caught. The caught total counts each species once across all methods. **B** returns to the species list.
 

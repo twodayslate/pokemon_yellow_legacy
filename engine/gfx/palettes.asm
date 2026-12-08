@@ -1,6 +1,13 @@
 _RunPaletteCommand:
 	call GetPredefRegisters
 	ld a, b
+	cp SET_PAL_CONNECTED_MAP
+	jr nz, .notConnection
+	ldh a, [hGBC]
+	and a
+	jr z, .sgbOverworld
+	farjp RefreshConnectedMapColors
+.notConnection
 	cp SET_PAL_DEFAULT
 	jr nz, .not_default
 	ld a, [wDefaultPaletteCommand]

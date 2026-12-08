@@ -203,6 +203,10 @@ DEF NUM_POKEMON_INDEXES EQU const_value - 1
 ; player starter
 DEF STARTER_PIKACHU EQU PIKACHU
 
+; Values stored in wPreferredFollowerSlot; party slots remain one-based.
+DEF FOLLOWER_AUTO EQU 0
+DEF FOLLOWER_NONE EQU $ff
+
 ; rival starters
 DEF RIVAL_STARTER_JOLTEON  EQU 1
 DEF RIVAL_STARTER_FLAREON  EQU 2

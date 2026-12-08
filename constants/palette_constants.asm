@@ -32,6 +32,7 @@ DEF NUM_ACTIVE_PALS EQU 4
 	const SET_PAL_SURFING_PIKACHU_MINIGAME ; $0F
 
 DEF SET_PAL_PARTY_MENU_HP_BARS EQU $fc
+DEF SET_PAL_CONNECTED_MAP EQU $fd
 DEF SET_PAL_DEFAULT EQU $ff
 
 ; Native battle background palettes 0..3 follow the SGB layout.

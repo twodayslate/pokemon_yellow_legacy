@@ -471,32 +471,12 @@ DisplayFieldMoveMonMenu:
 
 PlacePartyMenuActions:
 	ld de, .actions
-	call PlaceString
-	; PlaceString leaves HL at the start of the FOLLOW / AUTO row.
-	ld a, [wPreferredFollowerSlot]
-	dec a
-	ld b, a
-	ld a, [wWhichPokemon]
-	cp b
-	ld de, .follow
-	jr nz, .print
-	ld de, .auto
-.print
-	call PlaceString
-	ld de, .cancel
 	jp PlaceString
 .actions
 	db   "STATS"
 	next "SWITCH"
-	next "@"
-.follow
-	db "FOLLOW"
-	next "@"
-.auto
-	db "AUTO"
-	next "@"
-.cancel
-	db "CANCEL@"
+	next "FOLLOW"
+	next "CANCEL@"
 
 INCLUDE "data/moves/field_move_names.asm"
 

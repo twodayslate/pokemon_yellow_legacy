@@ -2000,7 +2000,8 @@ wOptions:: db
 
 wObtainedBadges:: flag_array NUM_BADGES
 
-; 0 selects the first healthy party member. Otherwise this is a one-based slot.
+; 0 selects the first healthy party member, $ff hides the follower;
+; otherwise this is a one-based party slot. Saved with the existing main data.
 wPreferredFollowerSlot:: db
 
 ; bit 0: If 0, limit the delay to 1 frame. Note that this has no effect if

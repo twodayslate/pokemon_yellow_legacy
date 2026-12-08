@@ -55,6 +55,8 @@ FindFieldHMUserInner:
 	jr .success
 .autoPick
 	ld a, [wPreferredFollowerSlot]
+	cp FOLLOWER_NONE
+	jr z, .scanParty
 	and a
 	jr z, .active
 	dec a
@@ -64,6 +66,7 @@ FindFieldHMUserInner:
 .preferred
 	call .eligible
 	jr z, .success
+.scanParty
 	xor a
 .scan
 	push af

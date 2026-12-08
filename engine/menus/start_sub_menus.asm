@@ -88,14 +88,8 @@ StartMenu_Pokemon::
 	add hl, bc
 	jp .choseOutOfBattleMove
 .choseFollower
-	ld a, [wWhichPokemon]
-	inc a
-	ld hl, wPreferredFollowerSlot
-	cp [hl]
-	jr nz, .setFollower
-	xor a ; AUTO restores the first healthy party member
-.setFollower
-	ld [hl], a
+	farcall ChoosePartyFollower
+	jp c, .loop
 	jp .goBackToMap
 .choseSwitch
 	ld a, [wPartyCount]

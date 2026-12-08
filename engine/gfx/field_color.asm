@@ -121,6 +121,22 @@ PrepareFieldWindowColors::
 	ldh [hColorTransferReady], a
 	ret
 
+; Connections retain the scrolling map and its attributes. Refresh palettes
+; without rebuilding both planes when the attribute page is unchanged.
+RefreshConnectedMapColors::
+	ldh a, [hMapColorActive]
+	and a
+	jr z, LoadFieldColors
+	ldh a, [hMapColorPage]
+	push af
+	call SelectFieldColorContext
+	pop bc
+	cp b
+	jr nz, LoadFieldColors
+	call UpdateFieldBGColors
+	ld c, CONVERT_OBP0
+	jp UpdateFieldOBJColors
+
 LoadFieldColors:
 	xor a
 	ld [wPartyIconColorsActive], a
@@ -128,34 +144,7 @@ LoadFieldColors:
 	ldh [hColorTransferReady], a
 	inc a
 	ldh [hFieldOBJColorsActive], a
-	; Use the scene on screen for every step of a fade, through the next map load.
-	ld a, [wCurMap]
-	cp ROUTE_6
-	jr nz, .roofMap
-	ld a, [wYCoord]
-	cp 2 ; the north entrance to the gate opens onto Saffron
-	ld a, ROUTE_6
-	jr nc, .roofMap
-	ld a, SAFFRON_CITY
-.roofMap
-	ldh [hFieldRoofMap], a
-	ld a, [wCurMapTileset]
-	ldh [hFieldTileset], a
-	ld e, a
-	ld d, 0
-	ld hl, FieldAttributePages
-	add hl, de
-	ld a, [wCurMap]
-	cp CELADON_MART_ROOF
-	ld a, HIGH(CeladonMartRoofPalMap)
-	jr z, .page
-	ld a, [wCurMap]
-	cp CELADON_MART_1F
-	ld a, HIGH(CeladonMart1FPalMap)
-	jr z, .page
-	ld a, [hl]
-.page
-	ldh [hMapColorPage], a
+	call SelectFieldColorContext
 	call UpdateFieldBGColors
 	ld c, CONVERT_OBP0
 	call UpdateFieldOBJColors
@@ -189,6 +178,37 @@ LoadFieldColors:
 	jr nz, .map
 	ld a, 1
 	ldh [hMapColorActive], a
+	ret
+
+SelectFieldColorContext:
+	; Use the scene on screen for every step of a fade, through the next map load.
+	ld a, [wCurMap]
+	cp ROUTE_6
+	jr nz, .roofMap
+	ld a, [wYCoord]
+	cp 2 ; the north entrance to the gate opens onto Saffron
+	ld a, ROUTE_6
+	jr nc, .roofMap
+	ld a, SAFFRON_CITY
+.roofMap
+	ldh [hFieldRoofMap], a
+	ld a, [wCurMapTileset]
+	ldh [hFieldTileset], a
+	ld e, a
+	ld d, 0
+	ld hl, FieldAttributePages
+	add hl, de
+	ld a, [wCurMap]
+	cp CELADON_MART_ROOF
+	ld a, HIGH(CeladonMartRoofPalMap)
+	jr z, .page
+	ld a, [wCurMap]
+	cp CELADON_MART_1F
+	ld a, HIGH(CeladonMart1FPalMap)
+	jr z, .page
+	ld a, [hl]
+.page
+	ldh [hMapColorPage], a
 	ret
 
 ; Draw attributes into the same toroidal map cells as RedrawRowOrColumn.

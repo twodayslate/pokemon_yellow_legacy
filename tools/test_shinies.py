@@ -236,6 +236,7 @@ def run(args, cgb):
         g.choose(5)
         g.tap("a", 60)
         g.action("FOLLOW")
+        g.action("THIS MON")
         assert g.get("wFollowerPartySlot") == 5 and g.get("wFollowerShiny") == 1
         assert g.obj_palette(g.get("wFollowerPaletteSlot")) == shiny_walk
         g.snapshot("field-shiny")
