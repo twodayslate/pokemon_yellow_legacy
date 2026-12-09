@@ -486,6 +486,9 @@ INCLUDE "engine/overworld/map_sprites.asm"
 SECTION "Follower Menu", ROMX, BANK[$43]
 INCLUDE "engine/menus/follower_menu.asm"
 
+SECTION "Capture ball artwork", ROMX, BANK[$43]
+INCLUDE "engine/battle/capture_balls.asm"
+
 SECTION "Red portrait loader", ROMX, BANK[$49]
 INCLUDE "engine/gfx/red_portraits.asm"
 INCLUDE "data/pokemon/red_portrait_pointers.asm"

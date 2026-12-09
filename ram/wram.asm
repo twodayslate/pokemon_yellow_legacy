@@ -687,7 +687,9 @@ wEnemyBideAccumulatedDamage:: dw
 ; Logical colors resident in the four spare battle OBJ palettes.
 wBattleEffectColors:: ds 4
 wBattleEffectTileset:: db
-	ds 3
+wCaptureBallKind:: db
+wCaptureStarsFrame:: db
+wCaptureBallTilesLoaded:: db
 wMiscBattleDataEnd::
 NEXTU
 	ds 2

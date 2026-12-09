@@ -36,6 +36,36 @@ SetBattleEffectTileColor:
 	ld a, [wIsInBattle]
 	and a
 	jp z, .done
+	call IsCaptureBallAnimation
+	jr nc, .ordinaryEffect
+	; Shells retain their own colors during throws, shakes and catch text.
+	; The second layer supplies red/pink/camouflage accents without exceeding
+	; the hardware's three visible colors per sprite.
+	ld a, [wCaptureBallKind]
+	add a
+	add CAPTURE_BALL_COLOR
+	ld c, a
+	ld a, e
+	cp $70 - $31
+	jr c, .shell
+	cp $76 - $31
+	jr nc, .ordinaryEffect
+	inc c
+	jr .color
+.shell
+	cp $33 - $31
+	jr z, .color
+	cp $43 - $31
+	jr z, .color
+	cp $37 - $31
+	jr z, .color
+	cp $38 - $31
+	jr z, .color
+	cp $47 - $31
+	jr z, .color
+	cp $48 - $31
+	jr z, .color
+.ordinaryEffect
 	ld a, [wBattleEffectTileset]
 	cp BITE_TILESET
 	ld c, 0 ; Crystal uses the gray OBJ palette for jaws and impacts
@@ -49,28 +79,6 @@ SetBattleEffectTileColor:
 .sheet
 	add hl, de
 	ld c, [hl]
-	ld a, c
-	cp 2 ; red tiles in a ball animation depict the shell
-	jr nz, .type
-	ld a, [wAnimationID]
-	cp TOSS_ANIM
-	jr c, .type
-	cp ULTRATOSS_ANIM + 1
-	jr nc, .type
-	ld c, 8 ; red and white shell
-	cp TOSS_ANIM
-	jr z, .toss
-	cp GREATTOSS_ANIM
-	jr c, .color ; shaking, opening or deflecting the ball
-.toss
-	ld a, [wcf91]
-	cp ULTRA_BALL + 1
-	jr nc, .color
-	ld a, [wSubAnimCounter]
-	bit 0, a
-	jr z, .color
-	inc c ; exchange the two shell colors during alternate toss frames
-	jr .color
 .type
 	ld a, [wAnimationID]
 	cp TOXIC

@@ -1,6 +1,7 @@
 ; Draws a "frame block". Frame blocks are blocks of tiles that are put
 ; together to form frames in battle animations.
 DrawFrameBlock:
+	call SelectCaptureBallFrame
 	ld l, c
 	ld h, b
 	ld a, [hli]
@@ -377,6 +378,14 @@ GetSubanimationTransform2:
 ; loads tile patterns for battle animations
 LoadMoveAnimationTiles:
 	call ResetBattleEffectColors
+	call IsCaptureBallAnimation
+	jr nc, .load
+	; Every capture stage uses sheet zero. Reusing it avoids overwriting a
+	; visible wobbling shell while loading the breakout poof or block stage.
+	ld a, [wCaptureBallTilesLoaded]
+	and a
+	ret nz
+.load
 	ld a, [wWhichBattleAnimTileset]
 	add a
 	add a
@@ -394,7 +403,10 @@ LoadMoveAnimationTiles:
 	ld b, BANK(MoveAnimationTiles0) ; ROM bank
 	ld a, [wTempTilesetNumTiles]
 	ld c, a ; number of tiles
-	jp CopyVideoData ; load tileset
+	call CopyVideoData ; load tileset
+	call IsCaptureBallAnimation
+	ret nc
+	farjp LoadCaptureBallTiles
 
 MACRO anim_tileset
 	db \1
@@ -411,6 +423,7 @@ DEF BITE_TILESET EQU (@ - MoveAnimationTilesPointers) / 4
 	anim_tileset (BiteTilesEnd - BiteTiles) / 16, BiteTiles
 
 INCLUDE "engine/battle/effect_colors.asm"
+INCLUDE "engine/battle/capture_ball_frames.asm"
 INCLUDE "engine/battle/bite_animation.asm"
 
 AnimationCrystalMove:
@@ -2738,6 +2751,8 @@ BattleAnimCopyTileMapToVRAM:
 	jp Delay3
 
 TossBallAnimation:
+	xor a
+	ld [wCaptureBallTilesLoaded], a
 	ld a, [wIsInBattle]
 	cp 2
 	jr z, .BlockBall ; if in trainer battle, play different animation
@@ -2778,7 +2793,20 @@ TossBallAnimation:
 	pop bc
 	dec c
 	jr nz, .PlayNextAnimation
-	ret
+	ld a, [wPokeBallAnimData]
+	cp $43 ; the successful branch completed all three shakes
+	ret nz
+	; Let the shell settle upright so the markings remain readable in the
+	; success effect and the following text. Reuse the last shake's origin.
+	ld a, HIGH(wShadowOAM)
+	ld [wFBDestAddr], a
+	ld a, LOW(wShadowOAM)
+	ld [wFBDestAddr + 1], a
+	ld a, FRAMEBLOCKMODE_02
+	ld [wFBMode], a
+	ld bc, FrameBlock03
+	call DrawFrameBlock
+	farjp CaptureSuccessStars
 
 .PokeBallAnimations:
 ; sequence of animations that make up the Poké Ball toss

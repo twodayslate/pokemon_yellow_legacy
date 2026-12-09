@@ -1407,3 +1407,18 @@ DEF CRYSTAL_FIRE_COLOR EQU (@ - BattleEffectPalettes) / PALETTE_SIZE
 	RGB 31,31,31, 31,19,24, 30,10,6, 0,0,0
 DEF CRYSTAL_THUNDER_COLOR EQU (@ - BattleEffectPalettes) / PALETTE_SIZE
 	RGB 31,31,31, 31,31,7, 31,16,1, 0,0,0
+
+; Native GBC capture art: paired shell/accent palettes for each ball.
+DEF CAPTURE_BALL_COLOR EQU (@ - BattleEffectPalettes) / PALETTE_SIZE
+	RGB 31,31,31, 31,31,31, 28,5,5, 3,3,3 ; Poké
+	RGB 31,31,31, 31,31,31, 28,5,5, 28,5,5
+	RGB 31,31,31, 31,31,31, 5,12,28, 3,3,3 ; Great
+	RGB 31,31,31, 31,31,31, 5,12,28, 28,5,5
+	RGB 31,31,31, 31,31,31, 31,25,3, 3,3,3 ; Ultra
+	RGB 31,31,31, 31,31,31, 31,25,3, 31,25,3
+	RGB 31,31,31, 31,31,31, 18,6,24, 3,3,3 ; Master
+	RGB 31,31,31, 31,31,31, 18,6,24, 31,12,22
+	RGB 31,31,31, 31,31,31, 11,21,7, 3,3,3 ; Safari
+	RGB 31,31,31, 31,31,31, 11,21,7, 21,15,4
+DEF CAPTURE_STAR_COLOR EQU (@ - BattleEffectPalettes) / PALETTE_SIZE
+	RGB 31,31,31, 31,25,3, 25,14,0, 3,3,3

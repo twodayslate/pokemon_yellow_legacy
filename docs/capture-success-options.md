@@ -1,6 +1,8 @@
 # Capture success effect review
 
-The three proposed finishes below run in an isolated preview build of commit `02a05b8`. They are actual PyBoy 2.9.0 emulator captures with a magnified crop above the complete native screen. The distributed ROM remains unchanged while a finish is selected.
+**Choice C is now implemented, together with distinct GBC ball designs. [See the finished artwork, recordings and test results](capture-balls.md).**
+
+The three earlier proposed finishes below run in an isolated preview build of commit `02a05b8`. They are actual PyBoy 2.9.0 emulator captures with a magnified crop above the complete native screen. This page preserves the original selection review.
 
 ![Current finish and three proposed GBC effects](screenshots/Capture_Success_Options/Capture_Success_Options.gif)
 
@@ -24,7 +26,7 @@ Sources: [Yellow capture sequence](https://github.com/pret/pokeyellow/blob/maste
 
 ## Ball designs
 
-Our current Poké Ball, Great Ball, Ultra Ball and Master Ball use a shared closed-shell design and the same red/white colors after landing. Their throw arcs vary; Ultra and Master Balls exchange the red and white shades on alternate flight frames. They do not currently have their familiar individual designs.
+Before the ball-art update, our Poké Ball, Great Ball, Ultra Ball and Master Ball used a shared closed-shell design and the same red/white colors after landing. Their throw arcs varied; Ultra and Master Balls exchanged the red and white shades on alternate flight frames. The screenshots below document that earlier behavior.
 
 ![Our actual settled sprites and FireRed's source artwork](screenshots/Capture_Success_Options/Ball_Artwork_Comparison.png)
 
@@ -32,4 +34,4 @@ The upper row contains the 16×16 settled shell cropped from four separate emula
 
 [Watch our four current throws](screenshots/Capture_Success_Options/Our_Four_Ball_Throws.gif). FireRed artwork: [Poké](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/graphics/interface/ball/poke.png), [Great](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/graphics/interface/ball/great.png), [Ultra](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/graphics/interface/ball/ultra.png), [Master](https://github.com/pret/pokefirered/blob/ce6406d8c2eaf46d543c8a2606de0c3cb1951982/graphics/interface/ball/master.png).
 
-The shipping portable ROM and Downloads copy both remain SHA-256 `3007de979209fea6b358aae59970be225414a74d62c8100c7a9fd7f0c43b5b28`. No physical cartridge or user save was written for this review.
+At the time of this selection review, the portable ROM and Downloads copy had SHA-256 `3007de979209fea6b358aae59970be225414a74d62c8100c7a9fd7f0c43b5b28`. [Current release hashes](capture-balls.md#validation). No physical cartridge or user save was written for this review.

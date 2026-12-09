@@ -6,9 +6,8 @@ from struct import iter_unpack
 from test_field_colors import MAPS, hardware_colors, remap, rom_bytes
 from test_shinies import Game, SPECIES, SYMBOL
 
-BALL_COLORS = bytes.fromhex("ff7f ff7f bc14 630c")
+from test_capture_balls import catch
 BATTLE_PAL = {52: 2, 54: 6, 55: 1, 71: 5, 75: 5, 78: 4, 84: 4, 92: 7}
-SHELL_TILES = {0x33, 0x43, 0x37, 0x38, 0x47, 0x48}
 
 
 def wild_battle(g):
@@ -19,51 +18,6 @@ def wild_battle(g):
     g.put("wCurEnemyLVL", 5)
     g.put("wCurOpponent", SPECIES["BULBASAUR"])
     g.until("FIGHT")
-
-
-def catch(g, cgb, item):
-    g.put("wBagItems", [item, 40, 255])
-    toss_anim = {4: 193, 3: 197, 2: 198, 1: 198}[item]
-    g.put("wEnemyMonHP", [0, 1])
-    g.put("wEnemyMonStatus", 5)
-    g.put("wEnemyMonActualCatchRate", 255)
-    g.tap("down")
-    g.tap("a", 70)
-    assert "BALL" in g.text()
-    g.gb.button("a", 2)
-    phases = set()
-    toss_colors = set()
-    shimmer = BALL_COLORS[:2] + BALL_COLORS[4:6] + BALL_COLORS[2:4] + BALL_COLORS[6:]
-    for frame in range(1400):
-        g.tick()
-        anim = g.get("wAnimationID")
-        text = g.text()
-        caught = "caught!" in text
-        oam = bytes(g.mem[0xfe00:0xfea0])
-        shell = [(x, y, attr & 7) for y, x, tile, attr in iter_unpack("4B", oam)
-                 if 0 < x < 168 and 0 < y < 160 and tile in SHELL_TILES]
-        if shell and anim in (toss_anim, 194):
-            phases.add(anim)
-            if cgb:
-                for slot in {slot for _, _, slot in shell}:
-                    color = hardware_colors(g, 0xff6a, slot)
-                    if anim == toss_anim:
-                        toss_colors.add(color)
-                    else:
-                        assert color == BALL_COLORS, (item, anim, slot)
-        if caught:
-            g.tick(12)
-            assert len(shell) == 4
-            if cgb:
-                left, top = min(x for x, _, _ in shell) - 8, min(y for _, y, _ in shell) - 16
-                pixels = set(g.gb.screen.image.convert("RGB").crop((left, top, left + 16, top + 16)).getdata())
-                assert pixels == {(224, 40, 40), (248, 248, 248), (24, 24, 24)}, pixels
-                assert toss_colors == ({BALL_COLORS, shimmer} if item in (1, 2) else {BALL_COLORS}), (item, toss_colors)
-            assert phases == {toss_anim, 194}, phases
-            return
-        if frame % 32 == 31:
-            g.gb.button("a", 2)
-    raise AssertionError(g.text())
 
 
 def ghost_reveal(g):
