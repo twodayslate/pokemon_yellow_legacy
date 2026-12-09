@@ -1,0 +1,38 @@
+{
+  "rom_sha256": "ec803bf816d2d6a9ace1d73ad5877d485ec438727d3bb13782995f769541953d",
+  "captures": {
+    "Poke": {
+      "game_frames": 491,
+      "stars_start_frame": 310,
+      "caught_text_frame": 400
+    },
+    "Great": {
+      "game_frames": 491,
+      "stars_start_frame": 311,
+      "caught_text_frame": 400
+    },
+    "Ultra": {
+      "game_frames": 491,
+      "stars_start_frame": 300,
+      "caught_text_frame": 400
+    },
+    "Master": {
+      "game_frames": 491,
+      "stars_start_frame": 301,
+      "caught_text_frame": 400
+    },
+    "Safari": {
+      "game_frames": 491,
+      "stars_start_frame": 301,
+      "caught_text_frame": 400
+    }
+  },
+  "emulator": "PyBoy 2.9.0",
+  "hardware": "CGB emulation",
+  "frame_source": "consecutive actual game frames, sampled every two for GIF output",
+  "fixture": "disposable save, sleeping 1 HP Bulbasaur",
+  "safari": "real Safari Zone battle menu",
+  "individual_scale": 3,
+  "combined_scale": 2,
+  "audio": "silent GIF"
+}

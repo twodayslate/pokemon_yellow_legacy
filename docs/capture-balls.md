@@ -16,7 +16,11 @@ After a successful third shake, the ball settles upright and three gold stars ri
 
 ![All five success finishes before and after](screenshots/Capture_Balls/Capture_Before_After.gif)
 
-Complete throws: [Poké](screenshots/Capture_Balls/Poke_Throw.gif), [Great](screenshots/Capture_Balls/Great_Throw.gif), [Ultra](screenshots/Capture_Balls/Ultra_Throw.gif), [Master](screenshots/Capture_Balls/Master_Throw.gif), [Safari](screenshots/Capture_Balls/Safari_Throw.gif). These are actual PyBoy 2.9.0 captures of the native SRAM builds, using disposable battle fixtures and a sleeping 1 HP Bulbasaur. The before build is the first distinct-ball release, `9509374d33baef8267b80b5fd26390dfc9e5a444e653ef108cacd88a7c91960f`; the after build appears below. Magnified crops use nearest-neighbor scaling. GIF playback uses 20 ms per emulated frame for inspection. The Safari recording uses a Safari Ball supplied to the bag; the regression also tests the real Safari Zone battle menu and ball counter.
+Full current throws through the **“caught!” confirmation**: [Poké](screenshots/Capture_Balls/Full/Poke.gif), [Great](screenshots/Capture_Balls/Full/Great.gif), [Ultra](screenshots/Capture_Balls/Full/Ultra.gif), [Master](screenshots/Capture_Balls/Full/Master.gif), [Safari](screenshots/Capture_Balls/Full/Safari.gif), or [all five together](screenshots/Capture_Balls/Full/All_Five.gif).
+
+These full recordings show actual PyBoy 2.9.0 playback of the current portable release, using a disposable save and a sleeping 1 HP Bulbasaur. The capture result is calculated by the game. The Safari clip uses the real Safari Zone battle menu and Safari Ball counter. Each recording contains 491 consecutive game frames: the throw, absorption, three shakes, three-star finish, catch confirmation and a brief hold. Individual clips use 3× nearest-neighbor enlargement, and the combined view uses 2×. Two game frames per GIF sample, timed at alternating 30/30/40 ms, give approximately normal-speed playback. GIFs are silent. [Recording metadata](screenshots/Capture_Balls/Full/recording.json).
+
+The earlier before/after comparisons above use the native SRAM builds and the same easy target. Their before build is the first distinct-ball release, `9509374d33baef8267b80b5fd26390dfc9e5a444e653ef108cacd88a7c91960f`; the after build appears below. Those comparison GIFs use 20 ms per emulated frame for inspection. Their Safari recording supplied the ball to the ordinary bag; the full Safari clip linked above records the real Safari encounter.
 
 ## Art and compatibility
 
