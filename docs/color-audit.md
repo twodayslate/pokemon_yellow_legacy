@@ -103,29 +103,32 @@ PyBoy compared the rendered opponent and player portraits and their hardware pal
 
 ## Pikachu at the Pokémon Center
 
-The striped back wall now uses gray throughout. Previously, the separate wall tiles
-were blue while the wall pixels drawn into the PC tiles stayed gray, leaving a
-patchwork behind the healing station. The shared Mart wall and its corner use the
-same correction. The counter remains blue; equipment, characters and healing
-effects keep their existing colors. Only two tile palette assignments changed.
+The striped back wall uses Crystal's two darker gray shades and one-pixel
+alternating rows. The initial gray correction retained Yellow's lighter, wider
+bands; this version also replaces the exposed wall pixels inside the PC tiles,
+so the pattern stays continuous around the equipment. Four graphics tiles change
+88 source pixels. The counter stays blue and the equipment keeps its colors.
+The shared Mart wall and its corner use the same pattern.
 
-![Viridian Pokémon Center wall before and after, captured in the emulator](screenshots/Pokecenter_Wall_Before_After.png)
+![Previous gray wall, updated Crystal wall and actual Crystal reference](screenshots/Pokecenter_Crystal_Wall.png)
 
-For this correction, PyBoy compared the old and new scenes in all 11 Pokémon
-Centers, Indigo Plateau's lobby and eight Marts. Every changed CGB pixel belonged
-to a wall tile; all 20 monochrome scenes were identical. The full 227-map palette
-audit, 11 doorway transitions, healing pulses and 151 Pokédex palette checks also
-passed. SameBoy with a simulated flash bus passed the portable and red-cart save
-suites, including interrupted writes, corrupt copies and reinstall preservation.
-The BPS patch reproduced the portable ROM exactly. No physical cartridge was
-written during these checks.
+PyBoy compared the old and new scenes in all 11 Pokémon Centers, Indigo Plateau's
+lobby and eight Marts, in both CGB and DMG modes. Every changed screen pixel was
+part of the wall. The CGB wall pattern matched the reference Crystal emulator's
+RGB values exactly: `(104, 104, 104)` and `(56, 56, 56)`. The equipment, floor,
+characters and counter were unchanged. The darker pattern also appears in DMG.
+The full 227-map palette audit, 11 doorway transitions, healing pulses and 151
+Pokédex palette checks passed. SameBoy with a simulated flash bus passed the
+portable and red-cart save suites, including interrupted writes, corrupt copies
+and reinstall preservation. The BPS patch reproduced the portable ROM exactly.
+No physical cartridge was written during these checks.
 
-| Wall-fix release | SHA-256 |
+| Crystal-wall release | SHA-256 |
 | --- | --- |
-| Native SRAM | `8188da80eb166254958eb598c3002199264d83e86dbd34980923694357fd653e` |
-| Portable | `1d5f3a24aa08af21c38eaf90fad1fac067806406fc8d2223fcf2029331eb9ba7` |
-| Dedicated red cartridge | `f5882fc426971b579ce4fb00b78ca9f42a002ceae75c1e2856963a69ed78c3f3` |
-| BPS patch | `e2f4487ea282709d407e8172918dc2db94dced7dd02738217ad6e0bfad2d47e3` |
+| Native SRAM | `49d5b1d9aab3a22e570fda197aebef4336151316a233b1c60ac457dd8a4503bd` |
+| Portable | `2703bc0ab4924cee5239cb060253f94b0b6e6922d6e61ad53fef8188fb3894b7` |
+| Dedicated red cartridge | `c9f11c4e5d8076d3a0ba0d96618b4386351da26c8fae0bae4cce33f208e8ecd7` |
+| BPS patch | `fea93c3554d430566c88d232ca3b5c9611275fecdbbed16a82fdb89c0ae20676` |
 
 The healing machine adds one Poké Ball per party member. During the jingle, the balls and the monitor now brighten and dim together four times. In Viridian, the previous build showed the same frame throughout. With six Pokémon, all 154 pixels that change between the two phases now match Red Full Color in both states. The comparison uses emulator captures and shows the original ten-frame interval between changes.
 
