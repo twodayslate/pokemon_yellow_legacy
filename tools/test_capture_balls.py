@@ -7,12 +7,15 @@ from test_field_colors import hardware_colors
 from test_machines import warp
 from test_shinies import Game, SPECIES, SYMBOL
 
-SHELL_TILES = {0x33, 0x43, 0x37, 0x38, 0x47, 0x48}
-ACCENT_TILES = set(range(0x70, 0x76))
+SHELL_TILES = {0x33, 0x43, 0x37, 0x38, 0x47, 0x48, 0x78, 0x79}
+ACCENT_TILES = set(range(0x70, 0x78))
 KINDS = {4: 0, 3: 1, 2: 2, 1: 3, 8: 4}
 BODY = {4: (28, 5, 5), 3: (5, 12, 28), 2: (31, 25, 3),
         1: (18, 6, 24), 8: (11, 21, 7)}
-ACCENT = {4: BODY[4], 3: BODY[4], 2: BODY[2], 1: (31, 12, 22), 8: (21, 15, 4)}
+SHADE = (21, 23, 25)
+HIGHLIGHT = {4: (31, 14, 12), 3: (13, 22, 31), 2: (31, 29, 14),
+             1: (27, 16, 31), 8: (21, 28, 12)}
+ACCENT = {4: (19, 3, 5), 3: (29, 6, 7), 2: (21, 15, 1), 1: (31, 13, 23), 8: (19, 13, 5)}
 
 
 def palette(*colors):
@@ -46,7 +49,7 @@ def catch(g, cgb, item, safari=False):
     patterns = []
     shell_at_success = []
     expected_body = palette((31, 31, 31), (31, 31, 31), BODY[item], (3, 3, 3))
-    expected_accent = palette((31, 31, 31), (31, 31, 31), BODY[item], ACCENT[item])
+    expected_accent = palette((31, 31, 31), SHADE, HIGHLIGHT[item], ACCENT[item])
 
     def drawn(_):
         if g.get("wAnimationID") not in (193, 194, 196, 197, 198):
@@ -114,9 +117,9 @@ def catch(g, cgb, item, safari=False):
             oam = sprites(g)[:8]
             left, top = oam[0][1] - 8, oam[0][0] - 16
             pixels = set(g.gb.screen.image.convert("RGB").crop((left, top, left+16, top+16)).get_flattened_data())
-            expected = {(248, 248, 248), (24, 24, 24), tuple(n * 8 for n in BODY[item])}
-            if item in (3, 1, 8):
-                expected.add(tuple(n * 8 for n in ACCENT[item]))
+            expected = {(248, 248, 248), (24, 24, 24)}
+            expected.update(tuple(n * 8 for n in color)
+                            for color in (BODY[item], SHADE, HIGHLIGHT[item], ACCENT[item]))
             assert pixels == expected, (item, pixels, expected)
         if safari:
             assert g.get("wNumSafariBalls") == before - 1

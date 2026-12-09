@@ -33,7 +33,7 @@ LoadCaptureBallTiles:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	; Six shell tiles: upright left half, then a complete tilted pose.
+	; Eight shell tiles: upright left half, tilted pose, upright right half.
 	ld hl, vSprites tile $33
 	ld c, 1
 	call .copy
@@ -46,8 +46,11 @@ LoadCaptureBallTiles:
 	ld hl, vSprites tile $47
 	ld c, 2
 	call .copy
+	ld hl, vSprites tile $78
+	ld c, 2
+	call .copy
 	ld hl, vSprites tile $70
-	ld c, 6
+	ld c, 8
 	call .copy
 	ld a, 1
 	ld [wCaptureBallTilesLoaded], a

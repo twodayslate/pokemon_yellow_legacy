@@ -48,11 +48,15 @@ SetBattleEffectTileColor:
 	ld a, e
 	cp $70 - $31
 	jr c, .shell
-	cp $76 - $31
-	jr nc, .ordinaryEffect
+	cp $78 - $31
+	jr nc, .shell
 	inc c
-	jr .color
+	jp .color
 .shell
+	cp $78 - $31
+	jr z, .color
+	cp $79 - $31
+	jr z, .color
 	cp $33 - $31
 	jr z, .color
 	cp $43 - $31

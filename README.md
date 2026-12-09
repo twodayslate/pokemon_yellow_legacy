@@ -22,7 +22,7 @@ In the **Pokédex**, press **Select** on the species list to open **HERE**. Use 
 
 When your party and current PC box are full, a successful wild catch goes to the next box with room. The message names the destination box. As with a manual box change, the game saves the adventure. For a catch, it saves when you return to the overworld. If every box is full, you keep your ball.
 
-Poké, Great, Ultra, Master and Safari Balls have individual GBC capture sprites and colors. After the third successful shake, the ball settles upright and three gold stars rise away with a chime before the catch confirmation. [Before/after artwork and animations](docs/capture-balls.md)
+Poké, Great, Ultra, Master and Safari Balls have rounded, shaded capture sprites adapted from FireRed to GBC palettes. After the third successful shake, the ball settles upright and three gold stars rise away with a chime before the catch confirmation. [Before/after artwork and animations](docs/capture-balls.md)
 
 All 151 species can be shiny. The game recognizes the Generation II shiny DVs already stored in each Pokémon, so existing saves work immediately. Newly generated wild and gift Pokémon have the classic 1 in 8,192 rate. On Game Boy Color, a shiny uses its Crystal colors in battles, on Stats, in the party list and while following you. On both Game Boy models, watch for three sparkles and a chime when it enters battle, or look for the ★ next to its name on Stats and in Bill’s PC. [In-game screenshots](docs/screenshots/Shiny_Pokemon.png?raw=1) · [Crystal palette source](https://github.com/pret/pokecrystal/tree/96e5274b540c3b7f82be6622c18b6c419ea81f72/gfx/pokemon)
 

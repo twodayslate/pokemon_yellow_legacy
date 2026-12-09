@@ -53,20 +53,20 @@ SelectCaptureBallFrame:
 CaptureBallFrame03:
 	db 8
 	dbsprite 0, 0, 0, 0, $3f, 0
-	dbsprite 1, 0, 0, 0, $3f, OAM_HFLIP
-	dbsprite 0, 1, 0, 0, $40, 0
-	dbsprite 1, 1, 0, 0, $40, OAM_HFLIP
+	dbsprite 1, 0, 0, 0, $40, 0
+	dbsprite 0, 1, 0, 0, $41, 0
+	dbsprite 1, 1, 0, 0, $42, 0
 	dbsprite 0, 0, 0, 0, $02, 0
-	dbsprite 1, 0, 0, 0, $02, OAM_HFLIP
+	dbsprite 1, 0, 0, 0, $47, 0
 	dbsprite 0, 1, 0, 0, $12, 0
-	dbsprite 1, 1, 0, 0, $12, OAM_HFLIP
+	dbsprite 1, 1, 0, 0, $48, 0
 
 CaptureBallFrame04:
 	db 8
-	dbsprite 0, 0, 0, 0, $41, 0
-	dbsprite 1, 0, 0, 0, $42, 0
-	dbsprite 0, 1, 0, 0, $43, 0
-	dbsprite 1, 1, 0, 0, $44, 0
+	dbsprite 0, 0, 0, 0, $43, 0
+	dbsprite 1, 0, 0, 0, $44, 0
+	dbsprite 0, 1, 0, 0, $45, 0
+	dbsprite 1, 1, 0, 0, $46, 0
 	dbsprite 0, 0, 0, 0, $06, 0
 	dbsprite 1, 0, 0, 0, $07, 0
 	dbsprite 0, 1, 0, 0, $16, 0
@@ -74,10 +74,10 @@ CaptureBallFrame04:
 
 CaptureBallFrame05:
 	db 8
-	dbsprite 0, 0, 0, 0, $42, OAM_HFLIP
-	dbsprite 1, 0, 0, 0, $41, OAM_HFLIP
-	dbsprite 0, 1, 0, 0, $44, OAM_HFLIP
-	dbsprite 1, 1, 0, 0, $43, OAM_HFLIP
+	dbsprite 0, 0, 0, 0, $44, OAM_HFLIP
+	dbsprite 1, 0, 0, 0, $43, OAM_HFLIP
+	dbsprite 0, 1, 0, 0, $46, OAM_HFLIP
+	dbsprite 1, 1, 0, 0, $45, OAM_HFLIP
 	dbsprite 0, 0, 0, 0, $07, OAM_HFLIP
 	dbsprite 1, 0, 0, 0, $06, OAM_HFLIP
 	dbsprite 0, 1, 0, 0, $17, OAM_HFLIP

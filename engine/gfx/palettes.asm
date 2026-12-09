@@ -1411,14 +1411,14 @@ DEF CRYSTAL_THUNDER_COLOR EQU (@ - BattleEffectPalettes) / PALETTE_SIZE
 ; Native GBC capture art: paired shell/accent palettes for each ball.
 DEF CAPTURE_BALL_COLOR EQU (@ - BattleEffectPalettes) / PALETTE_SIZE
 	RGB 31,31,31, 31,31,31, 28,5,5, 3,3,3 ; Poké
-	RGB 31,31,31, 31,31,31, 28,5,5, 28,5,5
+	RGB 31,31,31, 21,23,25, 31,14,12, 19,3,5 ; shade, highlight, accent
 	RGB 31,31,31, 31,31,31, 5,12,28, 3,3,3 ; Great
-	RGB 31,31,31, 31,31,31, 5,12,28, 28,5,5
+	RGB 31,31,31, 21,23,25, 13,22,31, 29,6,7
 	RGB 31,31,31, 31,31,31, 31,25,3, 3,3,3 ; Ultra
-	RGB 31,31,31, 31,31,31, 31,25,3, 31,25,3
+	RGB 31,31,31, 21,23,25, 31,29,14, 21,15,1
 	RGB 31,31,31, 31,31,31, 18,6,24, 3,3,3 ; Master
-	RGB 31,31,31, 31,31,31, 18,6,24, 31,12,22
+	RGB 31,31,31, 21,23,25, 27,16,31, 31,13,23
 	RGB 31,31,31, 31,31,31, 11,21,7, 3,3,3 ; Safari
-	RGB 31,31,31, 31,31,31, 11,21,7, 21,15,4
+	RGB 31,31,31, 21,23,25, 21,28,12, 19,13,5
 DEF CAPTURE_STAR_COLOR EQU (@ - BattleEffectPalettes) / PALETTE_SIZE
 	RGB 31,31,31, 31,25,3, 25,14,0, 3,3,3
