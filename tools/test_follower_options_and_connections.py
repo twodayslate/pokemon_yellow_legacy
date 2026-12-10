@@ -18,8 +18,8 @@ CROSSINGS = [
 ]
 
 
-def assert_hidden(g):
-    assert g.get("wPreferredFollowerSlot") == 255
+def assert_hidden(g, preference=255):
+    assert g.get("wPreferredFollowerSlot") == preference
     assert g.get("wFollowerSpecies") == g.get("wFollowerDex") == 0
     assert g.get("wFollowerPartySlot") == 255
     sprites = iter_unpack("4B", bytes(g.mem[0xfe00:0xfea0]))
@@ -34,6 +34,73 @@ def select_follower(g, choice, slot=0, capture=None):
     if capture:
         g.gb.screen.image.save(capture)
     g.action(choice, 150)
+
+
+def fainted_follower(rom, cgb):
+    g = Game(rom, cgb, None)
+    original = g.state()
+    # Both ordinary companions and the starter's special scripts must retain
+    # the manual choice instead of borrowing another healthy party member.
+    for species, starter in (("LAPRAS", False), ("PIKACHU", False), ("PIKACHU", True)):
+        g.restore(original)
+        g.put("wPartyMon6", SPECIES[species])
+        g.put("wPartySpecies", [SPECIES["LAPRAS"]] * 5 + [SPECIES[species], 255])
+        if starter:
+            g.put("wPartyMon6OT", g.get("wPlayerName", 11))
+            g.put("wPartyMon6OTID", g.get("wPlayerID", 2))
+        select_follower(g, "THIS MON", 5)
+        assert g.get("wFollowerPartySlot") == 5
+        g.put("wPartyMon6HP", [0, 0])
+        g.tick(40)
+        assert_hidden(g, 6)
+        assert not g.get("wd472") & 128
+        warp(g, "VIRIDIAN_POKECENTER", 3, 3)
+        assert_hidden(g, 6)
+        g.tap("up")
+        g.tap("a", 80)
+        for _ in range(40):
+            g.tap("a", 90)
+            if "fighting fit" in g.text():
+                break
+        else:
+            raise AssertionError(g.text())
+        return_to_field(g)
+        assert g.get("wPartyMon6HP", 2) != bytes(2)
+        assert g.get("wPreferredFollowerSlot") == 6 and g.get("wFollowerPartySlot") == 5
+        assert g.get("wFollowerSpecies") == SPECIES[species]
+        assert bool(g.get("wd472") & 128) == starter
+
+    # The manual choice must survive a normal Save and fresh boot while fainted.
+    g.restore(original)
+    select_follower(g, "THIS MON", 5)
+    g.put("wPartyMon6HP", [0, 0])
+    g.tick(40)
+    g.start_item("SAVE")
+    g.tap("a", 220)
+    save = io.BytesIO()
+    g.gb.stop(ram_file=save)
+    g = Game(rom, cgb, None, save.getvalue())
+    assert_hidden(g, 6)
+    # Reordering follows the same fainted member without enabling AUTO.
+    g.party(5)
+    g.action("SWITCH", 45)
+    g.choose(1)
+    g.tap("a", 70)
+    return_to_field(g)
+    assert_hidden(g, 2)
+    g.put("wPartyMon2HP", [0, 1])
+    g.tick(40)
+    assert g.get("wFollowerPartySlot") == 1 and g.get("wFollowerShiny") == 1
+
+    select_follower(g, "AUTO")
+    g.put("wPartyMon1HP", [0, 0])
+    g.tick(40)
+    assert g.get("wPreferredFollowerSlot") == 0 and g.get("wFollowerPartySlot") == 1
+    g.put("wPartyMon2HP", [0, 0])
+    g.tick(40)
+    assert g.get("wFollowerPartySlot") == 2
+    g.gb.stop(False)
+    print(("CGB" if cgb else "DMG"), "manual fainting, starter Pikachu, healing, save/reload, reordering and AUTO fallback passed", flush=True)
 
 
 def follower_options(rom, cgb, output):
@@ -190,6 +257,7 @@ if __name__ == "__main__":
     connection_fallbacks(args.rom)
     measurements = []
     for color in (True, False):
+        fainted_follower(args.rom, color)
         follower_options(args.rom, color, args.output)
         measurements.extend(measure_connections(args.rom, color))
     (args.output / "connections.json").write_text(json.dumps(measurements, indent=2) + "\n")

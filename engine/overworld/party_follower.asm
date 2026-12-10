@@ -19,7 +19,9 @@ SyncPartyFollower::
 	call AddNTimes
 	pop bc
 	call .eligibleDex
-	jr nz, .haveFollower
+	; A manually chosen companion waits until healed. Only AUTO scans the party.
+	jr z, .noFollower
+	jr .haveFollower
 .fromLead
 	ld c, 0
 	ld hl, wPartyMon1
