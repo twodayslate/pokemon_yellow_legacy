@@ -103,6 +103,47 @@ def fainted_follower(rom, cgb):
     print(("CGB" if cgb else "DMG"), "manual fainting, starter Pikachu, healing, save/reload, reordering and AUTO fallback passed", flush=True)
 
 
+def battle_fainted_follower(rom, cgb):
+    g = Game(rom, cgb, None)
+    try:
+        select_follower(g, "THIS MON", 0)
+        # Set up a vulnerable lead, then let an actual enemy attack knock it
+        # out. Forced switching must not change the manually selected follower.
+        g.put("wOptions", 0x81)
+        g.put("wPartyMon1HP", [0, 1])
+        g.put("wPartyMon1Moves", [150, 0, 0, 0])  # Splash
+        g.put("wPartyMon1PP", [40, 0, 0, 0])
+        g.put("wNumBagItems", 1)
+        g.put("wBagItems", [0x33, 3, 255])  # Poke Doll ends the battle
+        g.put("wCurEnemyLVL", 14)
+        g.put("wCurOpponent", SPECIES["RATTATA"])
+        g.until("FIGHT")
+        for _ in range(80):
+            if "Use next" in g.text():
+                break
+            g.tap("a", 60)
+        else:
+            raise AssertionError(g.text())
+        assert g.get("wPartyMon1HP", 2) == bytes(2)
+        assert g.get("wPreferredFollowerSlot") == 1
+        g.tap("a", 100)
+        assert "Bring out which" in g.text(), g.text()
+        g.choose(1)
+        g.tap("a", 130)
+        g.until("FIGHT")
+        assert g.get("wPlayerMonNumber") == 1
+        g.tap("down")
+        g.tap("a", 65)
+        assert "DOLL" in g.text(), g.text()
+        g.tap("a", 180)
+        return_to_field(g)
+        assert not g.get("wIsInBattle")
+        assert_hidden(g, 1)
+        print(("CGB" if cgb else "DMG"), "actual enemy knockout, forced switch and hidden manual follower passed", flush=True)
+    finally:
+        g.gb.stop(False)
+
+
 def follower_options(rom, cgb, output):
     g = Game(rom, cgb, None)
     original = g.state()
@@ -257,6 +298,7 @@ if __name__ == "__main__":
     connection_fallbacks(args.rom)
     measurements = []
     for color in (True, False):
+        battle_fainted_follower(args.rom, color)
         fainted_follower(args.rom, color)
         follower_options(args.rom, color, args.output)
         measurements.extend(measure_connections(args.rom, color))

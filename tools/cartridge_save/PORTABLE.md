@@ -1,6 +1,6 @@
 # Classic Color Followers with portable saves
 
-Use the **2 MiB game ending in `_PortableSave.gbc`** and the normal in-game **SAVE**. The distributed ROM has SHA-256 `ec803bf816d2d6a9ace1d73ad5877d485ec438727d3bb13782995f769541953d`. On compatible Game Boy and Game Boy Color carts, EverDrive and emulators, it uses ordinary 32 KiB save RAM. Flashcarts that manage saves on an SD card follow their usual backup procedure.
+Use the **2 MiB game ending in `_PortableSave.gbc`** and the normal in-game **SAVE**. The distributed ROM has SHA-256 `5185a611a23046c35afe13a0f43a4012c5a2e5acf8b23fcbb85a75a0ff091809`. On compatible Game Boy and Game Boy Color carts, EverDrive and emulators, it uses ordinary 32 KiB save RAM. Flashcarts that manage saves on an SD card follow their usual backup procedure.
 
 ### On the red reproduction cartridge
 

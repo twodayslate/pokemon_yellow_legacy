@@ -40,6 +40,8 @@ In **Bill’s PC**, choose **RENAME BOX** to give any of the 12 boxes a name of 
 
 Badge boosts add 25% to the affected stat for Pikachu and 12.5% for other species. Link battles skip badge boosts. EXP.ALL displays the total experience it distributes to the party after the participants receive their own awards.
 
+Evolution keeps each Pokémon's shiny colors before and after the silhouette animation, including when canceled. A selected follower remains hidden while fainted and returns when healed; only AUTO chooses another healthy party member. [Evolution color comparison and battle regression results](docs/evolution-colors.md)
+
 Apply the BPS patch to a Yellow Legacy v1.0.10 ROM to get the portable edition. Press **SAVE** normally on a compatible cartridge, EverDrive or emulator. On the supported red reproduction, the Chromatic installer automatically enables a flash backup from the first save. [Download the patch](patches/Yellow_Legacy_Classic_Color_Followers.bps?raw=1) · [Cartridge save instructions](tools/cartridge_save/PORTABLE.md)
 
 See all 151 front sprites side by side in Pokédex order. Each trio shows retail Yellow with its Game Boy Color palette, retail Red/Blue with their shared Super Game Boy palette, and this build’s battle sprite. [Open the full-resolution front sprite chart](docs/screenshots/Kanto_Front_Sprites_Yellow_Red_Blue_Ours.png?raw=1)

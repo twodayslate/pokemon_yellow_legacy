@@ -1,5 +1,15 @@
 # Save verification
 
+## Evolution colors and manual follower fainting
+
+Portable SHA-256: `5185a611a23046c35afe13a0f43a4012c5a2e5acf8b23fcbb85a75a0ff091809`. Dedicated red-cart SHA-256: `b9c49bf251278eac3bebfcd481630d53f414ffcce77354d754780325c60ac68f`. The BPS applied to Yellow Legacy v1.0.10 reproduces the portable output exactly. Both files pass the installer's offline check.
+
+Both outputs passed the full SameBoy v1.0.3 cartridge suite. This includes in-game Save and cold Continue, native SRAM with zero flash unlocks, title and field Options saves, interrupted erase/payload/metadata/completion writes, corrupt-newest recovery, intentional deletion, generation wrap, PC changes and transfers, the post-trade save call, Hall of Fame, and a save-preserving simulated reinstall. No storage code or save layout changed.
+
+PyBoy separately passed the actual enemy-knockout/forced-switch follower regression on native and portable builds in CGB and DMG modes, plus the existing healing, save/reload and selection tests. Evolution tests cover ordinary/shiny Caterpie and Metapod, cancellation, and a real battle experience award. [Evolution screenshots and validation](../../docs/evolution-colors.md)
+
+All checks were emulated or simulated. No physical cartridge or personal save was changed for this release.
+
 ## Bonemerang, Tri Attack and Surf, December 6, 2026
 
 The portable SHA-256 is `61dccded9f032657398490d402b5fb0e50780dee1f017ecb18f473bdedf8d400`. The dedicated red-cart SHA-256 is `72e51e01fa8412f4750400fb7b4c6517f80c64a3da9e1f6135bfef56b7d102d4`. The BPS applied to Yellow Legacy v1.0.10 reproduces the portable build.

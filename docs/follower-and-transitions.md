@@ -51,11 +51,13 @@ Tests use disposable saves. No physical cartridge was written or power-cycled fo
 
 The SameBoy v1.0.3 suite also passes on both the portable and dedicated red-cart builds. Native SRAM saving, title/field Options saves, interrupted flash erase/payload/metadata/completion writes, corrupt-newest recovery, intentional deletion, generation wrap, PC box changes and transfers, trades, Hall of Fame, and save-preserving reinstall all pass on the simulated cartridge bus. This does not establish physical battery retention.
 
-## Release hashes
+The [evolution color revision](evolution-colors.md) retains this behavior and adds an actual battle knockout and forced-switch regression.
+
+## Current release hashes
 
 | Artifact | SHA-256 |
 | --- | --- |
-| Native SRAM `pokeyellow.gbc` | `a756447c590a7f9c381588e21d596e71e1684a61644b89dc0e0d0dfdf931f2e1` |
-| Portable `pokeyellow_portable.gbc` | `cd73f327ea01e5a1223a0fe1c95c56e4bb18647058b0a7dfbe734bf1b82aa60c` |
-| Dedicated red-cart build | `3bfb47a40c6759ae9a22f37710929edbae6a62e63e56657ee3598f96c6f94659` |
-| BPS patch | `74d5904a147d7aa2c3fe622376c387f59b146f2e2b64be601f31ad1646107e46` |
+| Native SRAM `pokeyellow.gbc` | `dfe6d9bd5f28c1c532b9c27f1cd2b92718d873403d3e3b3208b80236c205ff4b` |
+| Portable `pokeyellow_portable.gbc` | `5185a611a23046c35afe13a0f43a4012c5a2e5acf8b23fcbb85a75a0ff091809` |
+| Dedicated red-cart build | `b9c49bf251278eac3bebfcd481630d53f414ffcce77354d754780325c60ac68f` |
+| BPS patch | `9f07fab6a4ad810f0180408663d142134ad8eb9cb3edba343d50c293c3315258` |

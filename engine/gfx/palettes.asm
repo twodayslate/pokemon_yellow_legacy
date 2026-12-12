@@ -328,14 +328,26 @@ SetPal_PokemonWholeScreen:
 	ld bc, $10
 	call CopyData
 	pop bc
+	ld de, PAL_BLACK
 	ld a, c
-	and a
-	ld a, PAL_BLACK
-	jr nz, .next
+	cp WHOLE_SCREEN_PAL_BLACK
+	jr z, .next
 	ld a, [wWholeScreenPaletteMonSpecies]
 	call DeterminePaletteIDOutOfBattle
+	ld e, a
+	ld d, 0
+	ld a, c
+	cp WHOLE_SCREEN_PAL_INDIVIDUAL
+	jr nz, .next
+	; Evolution keeps this individual's DVs while showing either species.
+	ld a, e
+	ld hl, wLoadedMonDVs
+	call GetIndividualPalette
 .next
-	ld [wPalPacket + 1], a
+	ld hl, wPalPacket + 1
+	ld [hl], e
+	inc hl
+	ld [hl], d
 	ld hl, wPalPacket
 	ld de, BlkPacket_WholeScreen
 	ret

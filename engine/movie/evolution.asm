@@ -20,7 +20,7 @@ EvolveMon:
 	ldh [hTileAnimations], a
 	ld a, [wEvoOldSpecies]
 	ld [wWholeScreenPaletteMonSpecies], a
-	ld c, 0
+	ld c, WHOLE_SCREEN_PAL_INDIVIDUAL
 	call EvolutionSetWholeScreenPalette
 	ld a, [wEvoNewSpecies]
 	ld [wcf91], a
@@ -44,7 +44,7 @@ EvolveMon:
 	call PlayMusic
 	ld c, 80
 	call DelayFrames
-	ld c, 1 ; set PAL_BLACK instead of mon palette
+	ld c, WHOLE_SCREEN_PAL_BLACK
 	call EvolutionSetWholeScreenPalette
 	lb bc, $1, $10
 .animLoop
@@ -68,7 +68,7 @@ EvolveMon:
 	call StopAllMusic
 	ld a, [wWholeScreenPaletteMonSpecies]
 	call PlayCry
-	ld c, 0
+	ld c, WHOLE_SCREEN_PAL_INDIVIDUAL
 	call EvolutionSetWholeScreenPalette
 	pop af
 	ld [wd0b5], a
