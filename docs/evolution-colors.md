@@ -2,7 +2,7 @@
 
 Evolution previously chose a palette by species alone. A shiny Caterpie therefore turned ordinary green for the evolution scene, and its shiny Metapod result appeared green too. The scene now uses the evolving individual's DVs for both species. Canceling evolution restores that same individual's original palette. The black silhouettes in the middle of the animation remain intentional.
 
-Ordinary Caterpie already used its correct green palette in the tested scenes. Its ordinary Metapod result remains green. This change also applies to other shiny evolutions through the shared animation, without changing DVs or shiny odds. Trading and Hall of Fame portraits retain their existing species-palette behavior.
+Ordinary Caterpie uses the expected green/pink palette values, and its ordinary Metapod result remains green. A follow-up [ordinary Caterpie artwork comparison](normal-caterpie-comparison.md) found a separate issue missed in the palette-only check: evolution and Stats still use Yellow's original drawing with the palette intended for the imported Red Full Color drawing, putting too much pink on its face and body. The shiny fix does not correct that artwork mismatch. It applies to other shiny evolutions through the shared animation, without changing DVs or shiny odds. Trading and Hall of Fame portraits retain their existing species-palette behavior.
 
 ![Actual emulator frames before and after the shiny evolution fix](screenshots/Shiny_Evolution_Before_After.png)
 
