@@ -6,7 +6,9 @@ In **OPTION → INTRO**, press Left or Right to choose **YELLOW**, **RED**, or *
 
 The rotating Pokémon on the Red and Blue title screens use Red Full Color’s front portraits and species palettes. Both title rotations were checked against the corresponding Full Color ROM. [Three starters side by side](docs/screenshots/Title_Starter_Comparison.png?raw=1) · [Full title screens across editions](docs/screenshots/Title_Screen_References.png?raw=1)
 
-On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs and the following Pokémon have separate palettes. For all 151 species, battles use Red Full Color’s opponent fronts and player backs, and the Pokédex uses its front portraits. The sprites use Red Full Color’s species palettes on Game Boy Color. Original Game Boy mode displays the artwork in monochrome. [Portrait artwork and palettes](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93)
+On Game Boy Color, all 25 field tilesets use per-tile colors. Town roofs, NPCs and the following Pokémon have separate palettes. For all 151 species, battles use Red Full Color’s opponent fronts and player backs. Evolution, Stats, trades, the Hall of Fame and the Pokédex use the matching portraits too. The sprites use Red Full Color’s species palettes on Game Boy Color. Original Game Boy mode displays the artwork in monochrome. [Portrait artwork and palettes](https://github.com/dannye/pokered-gbc/tree/c1a3b6c5a7591472241036d0cf09c3817f841f93)
+
+[Before/after for all 151 corrected portraits](docs/portrait-consistency.md) · [Full-resolution chart](docs/screenshots/All_Pokemon_Portrait_Fixes.png?raw=1) · [Searchable viewer](docs/screenshots/All_Pokemon_Portrait_Fixes.html?raw=1)
 
 The border trees in towns and on routes use the Kanto canopy from Pokémon Crystal with our existing field colors. [Compare the canopy in Viridian City](docs/screenshots/Crystal_Tree_Canopy.png?raw=1) · [Crystal’s Kanto artwork](https://github.com/pret/pokecrystal/blob/96e5274b540c3b7f82be6622c18b6c419ea81f72/gfx/tilesets/kanto.png)
 

@@ -108,7 +108,7 @@ LoadFrontSpriteByMonIndex::
 .validDexNumber
 	push hl
 	ld de, vFrontPic
-	call LoadMonFrontSprite
+	call LoadStandardMonFrontSprite
 	pop hl
 	ldh a, [hLoadedROMBank]
 	push af

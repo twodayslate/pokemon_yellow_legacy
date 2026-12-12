@@ -192,12 +192,9 @@ LoadMonBackPic:
 	hlcoord 1, 5
 	lb bc, 7, 8
 	call ClearScreenArea
-	ld a, [wIsInBattle]
-	and a
-	jr z, .legacyBack ; Hall of Fame
+	; The Hall of Fame uses this loader too, with the same species palettes.
 	farcall LoadRedBackPic
 	jr c, .copyToSprites
-.legacyBack
 	ld hl,  wMonHBackSprite - wMonHeader
 	call UncompressMonSprite
 	predef ScaleSpriteByTwo

@@ -57,7 +57,7 @@ The [evolution color revision](evolution-colors.md) retains this behavior and ad
 
 | Artifact | SHA-256 |
 | --- | --- |
-| Native SRAM `pokeyellow.gbc` | `dfe6d9bd5f28c1c532b9c27f1cd2b92718d873403d3e3b3208b80236c205ff4b` |
-| Portable `pokeyellow_portable.gbc` | `5185a611a23046c35afe13a0f43a4012c5a2e5acf8b23fcbb85a75a0ff091809` |
-| Dedicated red-cart build | `b9c49bf251278eac3bebfcd481630d53f414ffcce77354d754780325c60ac68f` |
-| BPS patch | `9f07fab6a4ad810f0180408663d142134ad8eb9cb3edba343d50c293c3315258` |
+| Native SRAM `pokeyellow.gbc` | `a0a2ee09d6f4eb2ca8150a6e71ca681ccfe5a2f3770246f4d5fdfed9c3af2fb1` |
+| Portable `pokeyellow_portable.gbc` | `2e8bfe2880873432220bba694e771c6b460b440cf673a124f2bc71b8599266ee` |
+| Dedicated red-cart build | `771f284c4fb6faf9cba08546a510cb7be09b90bfd6c704fafaba0530496f51b8` |
+| BPS patch | `043d4f04f2294e4daadb4eb777439322ed8f1016af8004e3b9343da605b89caf` |

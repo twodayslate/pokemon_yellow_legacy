@@ -2,7 +2,7 @@
 
 Evolution previously chose a palette by species alone. A shiny Caterpie therefore turned ordinary green for the evolution scene, and its shiny Metapod result appeared green too. The scene now uses the evolving individual's DVs for both species. Canceling evolution restores that same individual's original palette. The black silhouettes in the middle of the animation remain intentional.
 
-Ordinary Caterpie uses the expected green/pink palette values, and its ordinary Metapod result remains green. A follow-up [ordinary Caterpie artwork comparison](normal-caterpie-comparison.md) found a separate issue missed in the palette-only check: evolution and Stats still use Yellow's original drawing with the palette intended for the imported Red Full Color drawing, putting too much pink on its face and body. The shiny fix does not correct that artwork mismatch. It applies to other shiny evolutions through the shared animation, without changing DVs or shiny odds. Trading and Hall of Fame portraits retain their existing species-palette behavior.
+The initial palette-only check missed a separate artwork mismatch: ordinary Caterpie and other Pokémon still used Yellow drawings during evolution and on Stats with palettes intended for the imported Red Full Color portraits. The [all-species portrait fix](portrait-consistency.md) now corrects the shared loader and verifies actual portrait pixels, including ordinary and shiny evolution. It does not change DVs or shiny odds. The historical image below illustrates the earlier shiny-palette fix.
 
 ![Actual emulator frames before and after the shiny evolution fix](screenshots/Shiny_Evolution_Before_After.png)
 
@@ -27,10 +27,10 @@ These are emulator checks. No physical cartridge was written, and no personal sa
 
 | Artifact | SHA-256 |
 | --- | --- |
-| Native SRAM | `dfe6d9bd5f28c1c532b9c27f1cd2b92718d873403d3e3b3208b80236c205ff4b` |
-| Portable | `5185a611a23046c35afe13a0f43a4012c5a2e5acf8b23fcbb85a75a0ff091809` |
-| Dedicated red-cart | `b9c49bf251278eac3bebfcd481630d53f414ffcce77354d754780325c60ac68f` |
-| BPS patch | `9f07fab6a4ad810f0180408663d142134ad8eb9cb3edba343d50c293c3315258` |
+| Native SRAM | `a0a2ee09d6f4eb2ca8150a6e71ca681ccfe5a2f3770246f4d5fdfed9c3af2fb1` |
+| Portable | `2e8bfe2880873432220bba694e771c6b460b440cf673a124f2bc71b8599266ee` |
+| Dedicated red-cart | `771f284c4fb6faf9cba08546a510cb7be09b90bfd6c704fafaba0530496f51b8` |
+| BPS patch | `043d4f04f2294e4daadb4eb777439322ed8f1016af8004e3b9343da605b89caf` |
 
 Applying the BPS to Yellow Legacy v1.0.10 reproduces the portable ROM byte for byte. Both cartridge outputs pass the installer's offline checks.
 

@@ -1,0 +1,908 @@
+[
+  {
+    "number": 1,
+    "species": "BULBASAUR",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 2,
+    "species": "IVYSAUR",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 3,
+    "species": "VENUSAUR",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 4,
+    "species": "CHARMANDER",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 5,
+    "species": "CHARMELEON",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 6,
+    "species": "CHARIZARD",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 7,
+    "species": "SQUIRTLE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 8,
+    "species": "WARTORTLE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 9,
+    "species": "BLASTOISE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 10,
+    "species": "CATERPIE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 11,
+    "species": "METAPOD",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 12,
+    "species": "BUTTERFREE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 13,
+    "species": "WEEDLE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 14,
+    "species": "KAKUNA",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 15,
+    "species": "BEEDRILL",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 16,
+    "species": "PIDGEY",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 17,
+    "species": "PIDGEOTTO",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 18,
+    "species": "PIDGEOT",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 19,
+    "species": "RATTATA",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 20,
+    "species": "RATICATE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 21,
+    "species": "SPEAROW",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 22,
+    "species": "FEAROW",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 23,
+    "species": "EKANS",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 24,
+    "species": "ARBOK",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 25,
+    "species": "PIKACHU",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 26,
+    "species": "RAICHU",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 27,
+    "species": "SANDSHREW",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 28,
+    "species": "SANDSLASH",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 29,
+    "species": "NIDORAN_F",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 30,
+    "species": "NIDORINA",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 31,
+    "species": "NIDOQUEEN",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 32,
+    "species": "NIDORAN_M",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 33,
+    "species": "NIDORINO",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 34,
+    "species": "NIDOKING",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 35,
+    "species": "CLEFAIRY",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 36,
+    "species": "CLEFABLE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 37,
+    "species": "VULPIX",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 38,
+    "species": "NINETALES",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 39,
+    "species": "JIGGLYPUFF",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 40,
+    "species": "WIGGLYTUFF",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 41,
+    "species": "ZUBAT",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 42,
+    "species": "GOLBAT",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 43,
+    "species": "ODDISH",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 44,
+    "species": "GLOOM",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 45,
+    "species": "VILEPLUME",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 46,
+    "species": "PARAS",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 47,
+    "species": "PARASECT",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 48,
+    "species": "VENONAT",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 49,
+    "species": "VENOMOTH",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 50,
+    "species": "DIGLETT",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 51,
+    "species": "DUGTRIO",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 52,
+    "species": "MEOWTH",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 53,
+    "species": "PERSIAN",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 54,
+    "species": "PSYDUCK",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 55,
+    "species": "GOLDUCK",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 56,
+    "species": "MANKEY",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 57,
+    "species": "PRIMEAPE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 58,
+    "species": "GROWLITHE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 59,
+    "species": "ARCANINE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 60,
+    "species": "POLIWAG",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 61,
+    "species": "POLIWHIRL",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 62,
+    "species": "POLIWRATH",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 63,
+    "species": "ABRA",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 64,
+    "species": "KADABRA",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 65,
+    "species": "ALAKAZAM",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 66,
+    "species": "MACHOP",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 67,
+    "species": "MACHOKE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 68,
+    "species": "MACHAMP",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 69,
+    "species": "BELLSPROUT",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 70,
+    "species": "WEEPINBELL",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 71,
+    "species": "VICTREEBEL",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 72,
+    "species": "TENTACOOL",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 73,
+    "species": "TENTACRUEL",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 74,
+    "species": "GEODUDE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 75,
+    "species": "GRAVELER",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 76,
+    "species": "GOLEM",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 77,
+    "species": "PONYTA",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 78,
+    "species": "RAPIDASH",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 79,
+    "species": "SLOWPOKE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 80,
+    "species": "SLOWBRO",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 81,
+    "species": "MAGNEMITE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 82,
+    "species": "MAGNETON",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 83,
+    "species": "FARFETCHD",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 84,
+    "species": "DODUO",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 85,
+    "species": "DODRIO",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 86,
+    "species": "SEEL",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 87,
+    "species": "DEWGONG",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 88,
+    "species": "GRIMER",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 89,
+    "species": "MUK",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 90,
+    "species": "SHELLDER",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 91,
+    "species": "CLOYSTER",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 92,
+    "species": "GASTLY",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 93,
+    "species": "HAUNTER",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 94,
+    "species": "GENGAR",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 95,
+    "species": "ONIX",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 96,
+    "species": "DROWZEE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 97,
+    "species": "HYPNO",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 98,
+    "species": "KRABBY",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 99,
+    "species": "KINGLER",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 100,
+    "species": "VOLTORB",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 101,
+    "species": "ELECTRODE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 102,
+    "species": "EXEGGCUTE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 103,
+    "species": "EXEGGUTOR",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 104,
+    "species": "CUBONE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 105,
+    "species": "MAROWAK",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 106,
+    "species": "HITMONLEE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 107,
+    "species": "HITMONCHAN",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 108,
+    "species": "LICKITUNG",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 109,
+    "species": "KOFFING",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 110,
+    "species": "WEEZING",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 111,
+    "species": "RHYHORN",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 112,
+    "species": "RHYDON",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 113,
+    "species": "CHANSEY",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 114,
+    "species": "TANGELA",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 115,
+    "species": "KANGASKHAN",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 116,
+    "species": "HORSEA",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 117,
+    "species": "SEADRA",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 118,
+    "species": "GOLDEEN",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 119,
+    "species": "SEAKING",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 120,
+    "species": "STARYU",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 121,
+    "species": "STARMIE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 122,
+    "species": "MR_MIME",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 123,
+    "species": "SCYTHER",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 124,
+    "species": "JYNX",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 125,
+    "species": "ELECTABUZZ",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 126,
+    "species": "MAGMAR",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 127,
+    "species": "PINSIR",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 128,
+    "species": "TAUROS",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 129,
+    "species": "MAGIKARP",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 130,
+    "species": "GYARADOS",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 131,
+    "species": "LAPRAS",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 132,
+    "species": "DITTO",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 133,
+    "species": "EEVEE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 134,
+    "species": "VAPOREON",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 135,
+    "species": "JOLTEON",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 136,
+    "species": "FLAREON",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 137,
+    "species": "PORYGON",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 138,
+    "species": "OMANYTE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 139,
+    "species": "OMASTAR",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 140,
+    "species": "KABUTO",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 141,
+    "species": "KABUTOPS",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 142,
+    "species": "AERODACTYL",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 143,
+    "species": "SNORLAX",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 144,
+    "species": "ARTICUNO",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 145,
+    "species": "ZAPDOS",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 146,
+    "species": "MOLTRES",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 147,
+    "species": "DRATINI",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 148,
+    "species": "DRAGONAIR",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 149,
+    "species": "DRAGONITE",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 150,
+    "species": "MEWTWO",
+    "front_changed": true,
+    "hof_back_changed": true
+  },
+  {
+    "number": 151,
+    "species": "MEW",
+    "front_changed": true,
+    "hof_back_changed": true
+  }
+]

@@ -1,5 +1,15 @@
 # Save verification
 
+## All-species portrait consistency
+
+Portable SHA-256: `2e8bfe2880873432220bba694e771c6b460b440cf673a124f2bc71b8599266ee`. Dedicated red-cart SHA-256: `771f284c4fb6faf9cba08546a510cb7be09b90bfd6c704fafaba0530496f51b8`. The BPS applied to Yellow Legacy v1.0.10 reproduces the portable ROM exactly. Both files pass offline installer validation.
+
+Both outputs pass the full SameBoy v1.0.3 suite, including native SRAM with zero NOR unlocks, Options saves, interrupted flash writes, corrupt-newest recovery, deletion, generation wrap, PC changes/transfers, the post-trade save call, Hall of Fame and save-preserving simulated reinstall. Save hooks and the save layout are unchanged.
+
+PyBoy verified all 151 ordinary/shiny CGB Stats portraits and both back-loader contexts, all 151 ordinary DMG portraits, native trade/Hall-of-Fame/League-PC/printer/credits callers, and actual ordinary/shiny/canceled evolutions with pixel and palette assertions. Existing shiny, Leaf and Ghost Marowak regressions pass. [Full chart, scope and commands](../../docs/portrait-consistency.md)
+
+All checks were emulated or simulated. No physical cartridge or personal save was changed.
+
 ## Evolution colors and manual follower fainting
 
 Portable SHA-256: `5185a611a23046c35afe13a0f43a4012c5a2e5acf8b23fcbb85a75a0ff091809`. Dedicated red-cart SHA-256: `b9c49bf251278eac3bebfcd481630d53f414ffcce77354d754780325c60ac68f`. The BPS applied to Yellow Legacy v1.0.10 reproduces the portable output exactly. Both files pass the installer's offline check.

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from test_field_colors import hardware_colors, remap, rom_bytes
 from test_machines import return_to_field
+from test_portrait_consistency import assert_image, expected_image, palette
 from test_shinies import Game, SPECIES, SYMBOL, DEX, SHINY, ORDINARY, addr
 
 
@@ -61,14 +62,21 @@ def run(rom, cgb, case, output):
         phases = []
         checked = []
         canceled = False
+        pictures, ready = [], []
 
         def phase(_):
             phases.append((g.gb.frame_count, g.gb.register_file.C,
                            g.get("wWholeScreenPaletteMonSpecies")))
 
-        label = "EvolutionSetWholeScreenPalette"
-        g.gb.hook_register(*SYMBOL[label], phase, None)
-        hooks.append(label)
+        def cry(_):
+            if len(phases) == 1 and len(pictures) == 2:
+                ready.append(g.gb.frame_count)
+
+        for label, callback in (("EvolutionSetWholeScreenPalette", phase),
+                                ("Evolution_LoadPic", lambda _: pictures.append(True)),
+                                ("PlayCry", cry)):
+            g.gb.hook_register(*SYMBOL[label], callback, None)
+            hooks.append(label)
         g.gb.button("a", 3)
         for frame in range(2400):
             if not phases and frame % 40 == 0:
@@ -82,6 +90,10 @@ def run(rom, cgb, case, output):
             delay = 75 if len(phases) == 1 else 35
             if len(checked) < len(phases) and g.gb.frame_count - phases[-1][0] >= delay:
                 index = len(phases) - 1
+                # The old picture is displayed after both sprites finish
+                # loading. Wait for its real cry and three VBlank transfers.
+                if index == 0 and (not ready or g.gb.frame_count < ready[0] + 6):
+                    continue
                 _, mode, species = phases[-1]
                 assert species == SPECIES[old if index < 2 or cancel else new]
                 if cgb:
@@ -93,6 +105,14 @@ def run(rom, cgb, case, output):
                     assert g.palette(0) == expected, (name, index, mode, hex(g.palette(0)), hex(expected))
                     colors = rom_bytes(g, "GBCBasePalettes", expected - addr("GBCBasePalettes"), 8)
                     assert hardware_colors(g, 0xff68, 0) == remap(colors, g.mem[0xff47])
+                    if index != 1:
+                        species_name = old if index == 0 or cancel else new
+                        dex_index = DEX.index(species_name)
+                        _, rgb = palette(g, dex_index, shiny)
+                        portrait = g.gb.screen.image.convert("RGB").crop((56, 16, 112, 72))
+                        path = output / f"{name}-phase-{index}.png"
+                        assert_image(portrait, expected_image(dex_index, rgb, flipped=True),
+                                     path, (name, index, "evolution portrait pixels"))
                 g.gb.screen.image.save(output / f"{name}-phase-{index}.png")
                 checked.append(dict(phase=index, species=species, mode=mode))
             if len(checked) == 3:

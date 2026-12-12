@@ -97,3 +97,8 @@ PrintMarkedPCLevel::
 	ld d, h
 	ld e, l
 	farjp PrintShinyPCLevel
+
+; Menus, evolution and movies share the same artwork as battle and the Dex.
+; Keep this trampoline at the end of Home so existing save hooks do not move.
+LoadStandardMonFrontSprite::
+	farjp LoadRedFrontPic
